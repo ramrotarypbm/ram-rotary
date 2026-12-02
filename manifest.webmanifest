@@ -1,0 +1,15 @@
+{
+  "name": "RAM Rotary - Prabumulih Field",
+  "short_name": "RAM Rotary",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "id",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
+  "icons": [
+    { "src": "favicon.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
