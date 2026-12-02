@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RAM Rotary">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Rotary Equipment Reliability Portal - RAM Rotary Prabumulih Field.">
 <meta property="og:type" content="website">
@@ -457,9 +458,212 @@ select.sps{min-width:175px}
 .kd{color:#1f7a4d}.ko{color:#b45309}
 @keyframes flashrow{0%,60%{background:#fff3c4}100%{background:transparent}}.flashrow td{animation:flashrow 2.4s ease}
 .rfield{display:flex;flex-direction:column;gap:6px;min-width:0}.rfield .rnew{min-width:0}
+
+/* ===== PWA: tampilan aplikasi HP ===== */
+#boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(135deg,#06101E,#0B1B30 55%,#081526);color:#e2e8f0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:none;transition:opacity .5s ease}
+#boot canvas{position:absolute;inset:0;width:100%;height:100%}
+#boot .bt-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(197,160,89,.16),rgba(11,27,48,.05) 48%,rgba(4,10,20,.7) 100%)}
+#boot .bt-frame{position:absolute;inset:12px;border:1px solid rgba(197,160,89,.14);border-radius:18px;pointer-events:none;margin-top:env(safe-area-inset-top);margin-bottom:env(safe-area-inset-bottom)}
+#boot .bt-top{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.06em}
+#boot .bt-chip{padding:7px 10px;border-radius:999px;border:1px solid rgba(197,160,89,.3);background:rgba(6,16,30,.55);backdrop-filter:blur(6px)}
+#boot .bt-gold{color:#DFC286}
+#boot .bt-on{color:#6ee7b7;border-color:rgba(16,185,129,.3);display:flex;align-items:center;gap:6px}
+#boot .bt-on i{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;animation:btBlink 1.2s infinite}
+#boot .bt-mid{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#boot .bt-emb{width:min(72vw,300px);filter:drop-shadow(0 14px 30px rgba(0,0,0,.55));transition:transform .25s cubic-bezier(.2,.9,.3,1.3);animation:btIn .9s cubic-bezier(.22,1,.36,1) both}
+#boot .bt-emb svg{display:block;width:100%;height:auto;overflow:visible}
+#boot.press .bt-emb{transform:scale(.95)}
+#boot .bt-rpm{font:600 34px/1 'JetBrains Mono',monospace;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:8px}
+#boot .bt-rpm small{font-size:11px;color:#DFC286;letter-spacing:.14em;margin-left:6px}
+#boot .bt-hint{font:500 11px/1.4 'JetBrains Mono',monospace;color:#94a3b8;letter-spacing:.08em;text-transform:uppercase}
+#boot .bt-bot{position:relative;display:flex;flex-direction:column;gap:9px}
+#boot .bt-log{font:500 11px/1.5 'JetBrains Mono',monospace;color:#94a3b8;min-height:33px}
+#boot .bt-log b{color:#6ee7b7;font-weight:600}
+#boot .bt-bar{height:4px;border-radius:2px;background:rgba(148,163,184,.15);overflow:hidden}
+#boot .bt-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C5A059,#DFC286,#38bdf8);box-shadow:0 0 10px rgba(223,194,134,.6);transition:width .2s linear}
+#boot .bt-name{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#cbd5e1}
+#boot .bt-name b{font-size:15px;color:#fff;font-weight:800}
+#boot.out{opacity:0;pointer-events:none}
+#boot.out .bt-emb{transform:scale(1.25);transition:transform .5s ease}
+@keyframes btBlink{50%{opacity:.35}}
+@keyframes btIn{from{opacity:0;transform:translateY(14px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){#boot .bt-emb{animation:none}#boot .bt-on i{animation:none}}
+@keyframes dropUp{from{transform:translateY(100%)}}@keyframes dropDown{from{transform:translateY(-110%);opacity:.4}}.mmenu{display:none}.msub{display:none}.mmore,.mfrow,.mseg,.drf .mfh{display:none}#tabbar,#mscrim{display:none}.mlogo{display:none}@media(max-width:860px){.main>.bar .mlogo{display:block;flex:none;border:0;background:none;padding:0;margin:0;width:58px;height:28px;cursor:pointer}.mlogo svg{width:100%;height:100%;display:block}}
+.pwa-inst{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.pwa-inst button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:11px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.pwa-inst button svg{width:20px;height:20px;flex:none}
+.pwa-out{display:none!important}@media(max-width:860px){.pwa-out{display:flex!important;color:#ffb3ba!important}}.pwa-inst p{margin:0;color:#aab3c2;font-size:12.5px;line-height:1.45}
+@media(max-width:860px){
+  #app{display:block;min-height:100dvh}
+  #app>aside,#app.app-in>aside,#app.app-out>aside{position:fixed;top:0;left:0;bottom:0;right:auto;width:min(84vw,320px);height:100dvh;max-height:none;z-index:95;flex-direction:column;align-items:stretch;gap:18px;overflow-x:hidden;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));border-radius:0 26px 26px 0;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);animation:none!important;opacity:1;box-shadow:none}
+
+  #app.mnav>aside{transform:none;box-shadow:20px 0 50px rgba(0,0,0,.35)}
+  aside .logo{flex-direction:column}
+  .sidewing{width:130px}
+  .menu{display:grid;gap:4px}
+  .menu button{width:100%;white-space:normal;gap:12px}
+  .menu button .t{font-size:15px}
+  .menu .gb .chev{transform:none}.menu .gb[aria-expanded=true] .chev{transform:rotate(180deg)}
+  #mscrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(11,15,23,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+  #app.mnav #mscrim{opacity:1;pointer-events:auto}
+  .main{padding:0 16px calc(96px + env(safe-area-inset-bottom));border-top:0}
+  .main>.bar{position:sticky;top:0;z-index:30;margin:0 -16px 10px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:56px;transition:box-shadow .2s}
+  .main>.bar{background:rgba(245,247,251,.97)}
+  .main>.bar.mscr{box-shadow:0 1px 0 var(--line)}
+  .main>.bar:has(.drop:not(.hide)){z-index:90}
+  .main>.bar .msub{display:none}
+  .main>.bar h1{flex:1;color:#0f172a;font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin:0}
+
+  .main>.bar .bell{color:#0f172a;width:40px;height:40px;background:#fff;border:1px solid var(--line)}
+  .main>.bar .bell:hover{background:#fff}
+  .main>.bar .bell em{border:2px solid #f5f7fb;top:-3px;right:-3px}
+  .main>.bar .me{display:none}
+  .main>.bar .mmenu{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#0f172a;cursor:pointer;padding:0}
+  .main>.bar .mmenu svg{width:21px;height:21px}
+  .main>.bar .me>div:last-child{display:none}
+  .main>.bar .logout{display:none}
+  .drop{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));bottom:auto;width:auto;max-height:calc(78dvh - env(safe-area-inset-top));border-radius:24px;padding:10px 10px 8px;z-index:80;box-shadow:0 0 0 100vmax rgba(11,15,23,.42),0 18px 40px rgba(0,0,0,.25);animation:dropDown .34s cubic-bezier(.2,.9,.3,1.15);transform-origin:top center}
+  .drop::after{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#d4dae4;margin:8px auto 0}
+  .card{border-radius:20px}
+  .ntoast{left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:none;padding:10px 12px;border-radius:16px;gap:8px;align-items:center}
+  .ntoast p{font-size:13px;margin:2px 0 0}.ntoast small{display:none}.ntoast b{font-size:13px}
+  #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:#8a93a3;font-size:11px;font-weight:700;padding:6px 0 4px;cursor:pointer;min-height:54px;position:relative;-webkit-tap-highlight-color:transparent}
+  #tabbar button span.p{display:grid;place-items:center;width:54px;height:30px;border-radius:15px;transition:background .2s}
+  #tabbar svg{width:23px;height:23px}
+  #tabbar button.on{color:#2453e6}
+  #tabbar button.on span.p{background:#e9eefc}
+  #tabbar button:active span.p{transform:scale(.92)}
+  #tabbar em{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d62839;color:#fff;font:700 10.5px/18px sans-serif;font-style:normal;border:2px solid #fff;box-sizing:content-box}
+  /* --- isi halaman bergaya aplikasi --- */
+  #pg>p.hint,.card>p.hint{font-size:12.5px;line-height:1.5}
+  .mclamp:not(.open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mmore{display:inline-block;border:0;background:none;color:#2453e6;font-weight:700;font-size:12.5px;padding:2px 0 10px;cursor:pointer}
+  .dhello{margin:-4px 0 12px;font-size:13px}
+  .eq{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .eq .card{padding:14px;gap:6px;border-radius:20px}
+  .eq span{font-size:12.5px;padding-top:4px;line-height:1.3}
+  .eq b{font-size:26px}
+  .eq small{font-size:11.5px;line-height:1.35;margin-top:0}
+  .eq .ic{width:36px;height:36px;border-radius:11px}.eq .ic svg{width:19px;height:19px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .stats .stat{padding:14px;border-radius:20px}
+  .stats .stat:first-child{grid-column:1/-1}
+  .stat span{font-size:12.5px}.stat b{font-size:24px;margin:2px 0}.stat small{font-size:11.5px;line-height:1.35;display:block}
+  .card{padding:16px;border-radius:20px}
+  .card h2{font-size:16px}
+  .dg{gap:12px}
+  .tabs.chips,.chips.mrow{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs.chips::-webkit-scrollbar{display:none}
+  .tabs.chips button{flex:none;min-height:36px;padding:0 14px;font-size:13.5px;white-space:nowrap}
+  .mfrow{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .mfbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#0f172a;font-weight:700;font-size:14px;cursor:pointer}
+  .mfbtn svg{width:18px;height:18px}
+  .mfbtn em{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#2453e6;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+  .mfrow small{color:var(--mute);font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drf.mcoll{display:none}
+  .drf.mopen{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;top:auto;z-index:85;max-height:82dvh;overflow:auto;margin:0;border-radius:26px 26px 0 0;background:#fff;padding:12px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(11,15,23,.42),0 -10px 40px rgba(0,0,0,.2);animation:dropUp .3s cubic-bezier(.2,.8,.2,1)}
+  .drf.mopen .mfh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+  .drf.mopen .mfh::before{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);width:40px;height:5px;border-radius:3px;background:#d4dae4}
+  .drf.mopen .mfh b{font-size:19px;color:#0f172a;padding-top:8px}
+  .drf.mopen .mfh button{border:0;background:#2453e6;color:#fff;font-weight:700;border-radius:999px;padding:8px 16px;cursor:pointer;margin-top:8px}
+  .drf .mfh{display:none}
+  .drf.mopen .opmb{position:static;justify-self:start;grid-column:1/-1}
+  .mlock{overflow:hidden}
+  .stack tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .stack thead{display:none}.stack tbody{display:block}.stack table,.stack{border-collapse:separate}
+  .stack td{padding:0;min-width:0;overflow-wrap:anywhere;background:transparent}
+  .stack td:first-child{grid-column:1/-1;font-weight:700;color:#0f172a}
+  .stack td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:700;color:#8a93a3;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+  .stack td:empty{display:none}
+  .stack td[colspan]{grid-column:1/-1}
+  .stack td:has(.meter){grid-column:1/-1}.stack td .meter{height:7px;margin-top:4px}
+  .stack td.num.low{color:#d62839;font-weight:800}
+  .mseg{display:flex;background:#e9edf4;border-radius:13px;padding:3px;margin:0 0 14px}
+  .mseg button{flex:1;border:0;background:none;height:34px;border-radius:10px;font-weight:700;font-size:13.5px;color:#8a8f94;cursor:pointer}
+  .mseg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  #app.app-in .main>.bar{animation:none!important}
+}
+@media(max-width:860px) and (prefers-reduced-motion:reduce){#app>aside{transition:none}}
+@media (display-mode:standalone){html,body{overscroll-behavior-y:none}body{-webkit-user-select:none;user-select:none}input,textarea,select,[contenteditable],td,.drop,.ntoast,p{-webkit-user-select:text;user-select:text}}
+.pwa-out{display:none!important}@media(max-width:860px){.pwa-out{display:flex!important;color:#ffb3ba!important}}
 </style>
 </head>
 <body>
+<div id="boot" hidden aria-hidden="true">
+  <canvas id="btCanvas"></canvas><div class="bt-glow"></div><div class="bt-frame"></div>
+  <div class="bt-top"><span class="bt-chip bt-gold">PRABUMULIH FIELD // ZONA 4</span><span class="bt-chip bt-on"><i></i>SYSTEM BOOT</span></div>
+  <div class="bt-mid">
+    <div class="bt-emb"><svg viewBox="0 0 600 290"><use href="#lpWingSvg"/></svg></div>
+    <div class="bt-rpm"><span id="btRpm">0</span><small>RPM</small></div>
+    <div class="bt-hint" id="btHint">Sentuh &amp; geser untuk memutar turbin</div>
+  </div>
+  <div class="bt-bot">
+    <div class="bt-log" id="btLog">&gt; Menyalakan mesin…</div>
+    <div class="bt-bar"><i id="btBar"></i></div>
+    <div class="bt-name"><b>RAM Rotary</b><span>Rotary Equipment Reliability Portal</span></div>
+  </div>
+</div>
+<script>
+/* Layar pembuka aplikasi (hanya saat dibuka dari ikon layar utama): kanvas engineering seperti panel kiri login, interaktif */
+(function(){
+  var el=document.getElementById('boot');
+  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(!sa){el.remove();return}
+  el.hidden=false;
+  var cv=document.getElementById('btCanvas'),ctx=cv.getContext('2d'),RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W=0,H=0,dpr=1,nodes=[],rip=[],a1=0,a2=0,a3=0,boost=0,prog=0,loaded=false,done=false,t0=performance.now(),raf=0;
+  var P={x:-999,y:-999,on:false,lx:0,ly:0,spin:0};
+  var rpmEl=document.getElementById('btRpm'),bar=document.getElementById('btBar'),log=document.getElementById('btLog'),hint=document.getElementById('btHint');
+  var steps=[[0,'&gt; Menyalakan mesin…'],[22,'&gt; Cek tekanan &amp; suhu bearing… <b>OK</b>'],[48,'&gt; Memuat Daily Report &amp; Schedule PM…'],[74,'&gt; Sinkron stok gudang… <b>OK</b>'],[96,'&gt; <b>Siap.</b> Selamat bekerja!']],si=-1;
+  function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(!nodes.length)for(var i=0;i<26;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.5+1.2,g:i%3===0})}
+  function pt(e){var t=e.touches?e.touches[0]:e;return t?[t.clientX,t.clientY]:null}
+  function down(e){var p=pt(e);if(!p)return;P.on=true;P.x=P.lx=p[0];P.y=P.ly=p[1];el.classList.add('press');rip.push({x:p[0],y:p[1],r:8,a:.7});boost=Math.min(boost+1.2,4);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}
+  function move(e){var p=pt(e);if(!p||!P.on)return;var dx=p[0]-P.lx,dy=p[1]-P.ly;P.spin=Math.min(Math.hypot(dx,dy)/6,4);boost=Math.min(boost+P.spin*.25,5);P.x=P.lx=p[0];P.y=P.ly=p[1]}
+  function up(){P.on=false;el.classList.remove('press')}
+  el.addEventListener('touchstart',down,{passive:true});el.addEventListener('touchmove',move,{passive:true});el.addEventListener('touchend',up);
+  el.addEventListener('mousedown',down);addEventListener('mousemove',move);addEventListener('mouseup',up);
+  addEventListener('resize',size);size();
+  function draw(dt){
+    ctx.clearRect(0,0,W,H);
+    var g=44,px=P.on?(P.x/W-.5)*-12:0,py=P.on?(P.y/H-.5)*-12:0,ox=((px%g)+g)%g,oy=((py%g)+g)%g;
+    if(P.on){var s=ctx.createRadialGradient(P.x,P.y,0,P.x,P.y,220);s.addColorStop(0,'rgba(197,160,89,.18)');s.addColorStop(.5,'rgba(56,189,248,.06)');s.addColorStop(1,'rgba(6,16,30,0)');ctx.fillStyle=s;ctx.fillRect(0,0,W,H)}
+    ctx.strokeStyle='rgba(148,163,184,.06)';ctx.lineWidth=1;ctx.beginPath();for(var x=ox;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(var y=oy;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();
+    var m=1+boost*1.8+prog/60;a1+=.004*m;a2-=.006*m;a3+=.01*m;
+    var cx=W/2,cy=H*.42,R=Math.min(W,H)*.46;
+    ctx.save();ctx.translate(cx,cy);
+    ctx.save();ctx.rotate(a1);ctx.strokeStyle='rgba(56,189,248,.16)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,R,0,6.2832);ctx.stroke();
+    for(var i=0;i<72;i++){var a=i/72*6.2832,mj=i%6===0,r0=R-(mj?13:6),r1=R+(mj?7:3);ctx.strokeStyle=mj?'rgba(223,194,134,.45)':'rgba(148,163,184,.22)';ctx.lineWidth=mj?1.5:.9;ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke()}
+    ctx.restore();
+    // progress arc
+    ctx.strokeStyle='rgba(223,194,134,.85)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,R+14,-Math.PI/2,-Math.PI/2+prog/100*6.2832);ctx.stroke();
+    ctx.save();ctx.rotate(a2);var mr=R*.74;ctx.strokeStyle='rgba(56,189,248,.22)';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,0,mr+14,0,6.2832);ctx.stroke();ctx.beginPath();ctx.arc(0,0,mr-14,0,6.2832);ctx.stroke();
+    for(i=0;i<20;i++){a=i/20*6.2832;ctx.strokeStyle=i%5===0?'rgba(223,194,134,.5)':'rgba(56,189,248,.25)';ctx.lineWidth=i%5===0?2:1.2;ctx.beginPath();ctx.moveTo(Math.cos(a)*(mr-13),Math.sin(a)*(mr-13));ctx.quadraticCurveTo(Math.cos(a+.08)*mr,Math.sin(a+.08)*mr,Math.cos(a+.18)*(mr+13),Math.sin(a+.18)*(mr+13));ctx.stroke()}
+    ctx.restore();
+    ctx.save();ctx.rotate(a3);var hr=R*.4;ctx.strokeStyle='rgba(197,160,89,.35)';ctx.lineWidth=2;ctx.setLineDash([12,8]);ctx.beginPath();ctx.arc(0,0,hr,0,6.2832);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    ctx.restore();
+    for(i=0;i<nodes.length;i++){var n=nodes[i];n.x+=n.vx*(1+boost*.5);n.y+=n.vy*(1+boost*.5);if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+      if(P.on){var d=Math.hypot(n.x-P.x,n.y-P.y);if(d<150){ctx.strokeStyle='rgba(223,194,134,'+(.5*(1-d/150))+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(P.x,P.y);ctx.stroke()}}
+      for(var j=i+1;j<nodes.length;j++){var o=nodes[j],e=Math.hypot(n.x-o.x,n.y-o.y);if(e<110){ctx.strokeStyle='rgba(56,189,248,'+(.14*(1-e/110))+')';ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(o.x,o.y);ctx.stroke()}}
+      ctx.fillStyle=n.g?'rgba(223,194,134,.8)':'rgba(56,189,248,.65)';ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.2832);ctx.fill()}
+    for(i=rip.length-1;i>=0;i--){var r=rip[i];r.r+=6;r.a*=.95;ctx.strokeStyle='rgba(223,194,134,'+r.a+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.2832);ctx.stroke();if(r.a<.02)rip.splice(i,1)}
+  }
+  var last=performance.now();
+  function loop(now){var dt=Math.min(now-last,50);last=now;
+    boost+=((P.on?1.2:0)-boost)*.03;
+    var el2=now-t0,target=Math.min(100,(el2/2200)*100*(loaded?1:.85)+boost*3);prog=Math.max(prog,Math.min(target,loaded?100:92));
+    var rpm=Math.round(prog/100*3600+boost*180);rpmEl.textContent=rpm.toLocaleString('en-US');bar.style.width=prog+'%';
+    for(var k=steps.length-1;k>=0;k--)if(prog>=steps[k][0]){if(k!==si){si=k;log.innerHTML=steps[k][1]}break}
+    if(!RM)draw(dt);
+    if(prog>=100&&!done){done=true;hint.textContent='Siap';setTimeout(finish,350)}
+    if(!done||!el.classList.contains('out'))raf=requestAnimationFrame(loop)}
+  function finish(){el.classList.add('out');setTimeout(function(){cancelAnimationFrame(raf);el.remove()},550)}
+  addEventListener('load',function(){loaded=true});
+  setTimeout(function(){loaded=true},6000);
+  if(RM)draw(0);
+  raf=requestAnimationFrame(loop);
+})();
+</script>
 
 <!-- LOGIN -->
 <section id="login" class="view">
@@ -473,7 +677,7 @@ select.sps{min-width:175px}
     </div>
     <div class="lp-mid">
       <div class="lp-halo" aria-hidden="true"></div>
-      <div class="lp-emblem wing" id="lpEmblem" title="RAM Rotary"><svg viewBox="0 0 600 290" class="lp-wing" xmlns="http://www.w3.org/2000/svg">
+      <div class="lp-emblem wing" id="lpEmblem" title="RAM Rotary"><svg id="lpWingSvg" viewBox="0 0 600 290" class="lp-wing" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <pattern id="fabricWeave" width="6" height="6" patternUnits="userSpaceOnUse">
                 <rect width="6" height="6" fill="#121418" />
@@ -627,7 +831,7 @@ select.sps{min-width:175px}
 <!-- DASHBOARD -->
 <div id="app" class="hide">
   <aside>
-    <div class="logo"><div class="brandimg sidewing"><svg viewBox="0 0 600 290" class="lp-wing side-wing" xmlns="http://www.w3.org/2000/svg">
+    <div class="logo" id="homeLogo" role="link" tabindex="0" title="Kembali ke Dashboard" style="cursor:pointer"><div class="brandimg sidewing"><svg id="sideWingSvg" viewBox="0 0 600 290" class="lp-wing side-wing" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <pattern id="fabricWeaveS" width="6" height="6" patternUnits="userSpaceOnUse">
                 <rect width="6" height="6" fill="#121418" />
@@ -751,9 +955,13 @@ select.sps{min-width:175px}
             </g>
           </svg></div></div>
     <nav class="menu" id="menu"></nav>
+    <div class="pwa-inst"><button type="button" id="pwaBtn" class="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="5" y="17" width="14" height="4" rx="1"/></svg><span>Pasang aplikasi di HP</span></button><p class="hide" id="pwaIos">Di iPhone: ketuk tombol Bagikan di Safari, lalu pilih <b>Tambah ke Layar Utama</b>.</p><button type="button" id="out2" class="pwa-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button></div>
   </aside>
   <main class="main">
     <div class="bar">
+      <button type="button" class="mmenu" id="mMenu" aria-label="Buka menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h12"/></svg></button>
+      <button type="button" class="mlogo" id="mLogo" aria-label="Kembali ke Dashboard" title="Kembali ke Dashboard"><svg viewBox="40 20 520 255"><use href="#sideWingSvg"/></svg></button>
+      <span class="msub" id="msub">RAM Rotary · Prabumulih Field</span>
       <h1 id="ttl">Dashboard</h1>
       <div class="nwrap"><button class="bell" id="bell" aria-label="Notifikasi" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><em id="bn">0</em></button><div class="drop hide" id="drop"></div></div>
       <div class="me" id="me" role="button" tabindex="0" title="Profil saya" style="cursor:pointer"><div class="av" id="av">A</div><div><span id="nm">Pengguna</span><small id="rlv">Sr. Technician Mechanical Rotary</small></div></div>
@@ -762,6 +970,14 @@ select.sps{min-width:175px}
     <div id="pg" class="view"></div>
     <p class="hint hide" id="sample" style="margin-top:20px">Semua nama dan angka di dasbor ini adalah data contoh.</p>
   </main>
+  <div id="mscrim"></div>
+  <nav id="tabbar" aria-label="Navigasi utama">
+    <button data-tab="dasbor"><span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Beranda</button>
+    <button data-tab="daily"><span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>Laporan</button>
+    <button data-tab="spm"><span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>Jadwal<em id="tbJ" class="hide">0</em></button>
+    <button data-tab="stok"><span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.6L12 12.5l8.7-4.9M12 22V12.5"/></svg></span>Stok<em id="tbS" class="hide">0</em></button>
+    <button data-tab="profil"><span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Akun</button>
+  </nav>
 </div>
 
 <script src="config.js"></script>
@@ -871,6 +1087,7 @@ const nAlertable=n=>n.filter(x=>!x.info);
 function paintBell(){
   const N=notes(),A=nAlertable(N),un=A.filter(x=>!nSeen.has(x.id));
   const bn=$('#bn');bn.textContent=un.length;bn.classList.toggle('hide',!un.length);
+  [['#tbJ','Jadwal perawatan'],['#tbS','Stok gudang']].forEach(([id,sec])=>{const e=$(id);if(!e)return;const c=A.filter(x=>x.sec===sec).length;e.textContent=c>99?'99+':c;e.classList.toggle('hide',!c)});
   const secs=[...new Set(N.map(x=>x.sec))];
   const perm=typeof Notification!=='undefined'?Notification.permission:'na';
   $('#drop').innerHTML=`<div class="nh"><b>Notifikasi</b><label>Ingatkan jadwal <select id="remd">${[0,1,3,7,14].map(d=>`<option value="${d}"${d===remDays?' selected':''}>${d?'H-'+d:'hari H'}</option>`).join('')}</select></label></div>
@@ -2623,6 +2840,7 @@ pg.innerHTML=views[p]();
   if(!keep){pg.classList.remove('view');void pg.offsetWidth;pg.classList.add('view')}
   document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',!!b.dataset.p&&b.dataset.p===p));
   pages.forEach(g=>{if(g.items){const has=g.items.some(i=>i[0]===p);document.querySelector(`[data-g="${g.g}"]`).classList.toggle('in',has);if(has)openGrp(g.g,true)}});
+  const tg={daily:'daily',spm:'spm',kcm:'spm',kpdm:'spm',stok:'stok',masuk:'stok',keluar:'stok',habis:'stok',dasbor:'dasbor',profil:'profil'}[p]||'';document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tg));$('#app').classList.remove('mnav');
   const on=$('#menu .on'),as=$('aside');if(on&&as.scrollWidth>as.clientWidth)as.scrollLeft=on.offsetLeft-40;
 }
 const pg=$('#pg');
@@ -2844,7 +3062,50 @@ function enter(name,role,admin){
 }
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){openGrp(b.dataset.g,b.getAttribute('aria-expanded')!=='true');return}location.hash=b.dataset.p});
 addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show(location.hash.slice(1))});
-/* PWA: service worker (cache offline + notifikasi di HP). Tampilan tidak berubah. */
+
+/* PWA: tab bawah, menu samping, tombol pasang aplikasi (hanya tampil di layar HP) */
+{
+  const app=$('#app'),openNav=v=>app.classList.toggle('mnav',v);
+  $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;openNav(false);if(location.hash.slice(1)===t)show(t,true);else location.hash=t;scrollTo(0,0)});
+  $('#mscrim').addEventListener('click',()=>openNav(false));
+  $('#mMenu').addEventListener('click',e=>{e.stopPropagation();openNav(!app.classList.contains('mnav'))});
+  $('#menu').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){openNav(false);scrollTo(0,0)}});
+  $('#out2').addEventListener('click',()=>{openNav(false);$('#out').click()});
+  const bar=document.querySelector('.main>.bar');addEventListener('scroll',()=>{if(bar)bar.classList.toggle('mscr',scrollY>24)},{passive:true});
+  {const d=new Date(),D=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],M=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];$('#msub').textContent=D[d.getDay()]+', '+d.getDate()+' '+M[d.getMonth()]}
+  /* desain ulang isi halaman untuk HP: filter jadi bottom sheet, teks panjang diringkas, label kolom tabel */
+  const mq=matchMedia('(max-width:860px)');let mFlt=false;
+  const fIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+  function mEnhance(){
+    const pg=$('#pg');if(!pg)return;
+    pg.querySelectorAll('p.hint').forEach(p=>{if(p.dataset.mc||p.closest('.drf,form,.drop'))return;p.dataset.mc=1;if((p.textContent||'').length>150){p.classList.add('mclamp');const b=document.createElement('button');b.type='button';b.className='mmore';b.textContent='Selengkapnya';b.onclick=()=>{const o=p.classList.toggle('open');b.textContent=o?'Ringkas':'Selengkapnya'};p.after(b)}});
+    if(WHP.has(cur)&&!pg.querySelector('.mseg')){const sg=document.createElement('div');sg.className='mseg';sg.innerHTML=[['habis','Menipis'],['stok','Semua'],['masuk','Masuk'],['keluar','Keluar']].map(([k,l])=>`<button type="button" data-mseg="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');sg.onclick=e=>{const b=e.target.closest('[data-mseg]');if(b&&b.dataset.mseg!==cur){location.hash=b.dataset.mseg;scrollTo(0,0)}};pg.prepend(sg)}
+    pg.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.querySelectorAll('tbody tr').forEach(tr=>{let i=0;[...tr.children].forEach(td=>{if(!td.hasAttribute('data-l')&&hs[i])td.setAttribute('data-l',hs[i]);i+=+(td.getAttribute('colspan')||1)})})});
+    pg.querySelectorAll('.drf').forEach(f=>{
+      if(!f.querySelector('.mfh')){const h=document.createElement('div');h.className='mfh';h.innerHTML='<b>Filter</b><button type="button">Selesai</button>';h.querySelector('button').onclick=()=>{mFlt=false;mSync()};f.prepend(h)}
+      let row=f.previousElementSibling;if(!row||!row.classList.contains('mfrow')){row=document.createElement('div');row.className='mfrow';f.before(row)}
+      const act=[...f.querySelectorAll('select')].filter(s=>s.selectedIndex>0&&!/^Semua/.test(s.value));
+      const dt=[...f.querySelectorAll('input[type=date]')].map(i=>i.value).filter(Boolean);
+      row.innerHTML=`<button type="button" class="mfbtn">${fIcon}Filter${act.length?`<em>${act.length}</em>`:''}</button><small>${esc([dt.length===2?dt.map(d=>d.split('-').reverse().slice(0,2).join('/')).join('–'):'',...act.map(s=>s.value)].filter(Boolean).join(' · ')||'Semua data')}</small>`;
+      row.querySelector('.mfbtn').onclick=()=>{mFlt=true;mSync()}});
+    mSync()}
+  function mSync(){const on=mq.matches;document.querySelectorAll('#pg .drf').forEach(f=>{f.classList.toggle('mcoll',on&&!mFlt);f.classList.toggle('mopen',on&&mFlt)});document.querySelectorAll('#pg .mfrow').forEach(r=>r.hidden=!on);document.documentElement.classList.toggle('mlock',on&&mFlt)}
+  new MutationObserver(()=>mEnhance()).observe($('#pg'),{childList:true});
+  mq.addEventListener?mq.addEventListener('change',mSync):mq.addListener(mSync);
+  document.addEventListener('click',e=>{if(mFlt&&mq.matches&&!e.target.closest('.drf,.mfbtn,.opm,.opmc')){const f=document.querySelector('#pg .drf.mopen');if(f){const r=f.getBoundingClientRect();if(e.clientY<r.top){mFlt=false;mSync()}}}});
+  const goHome=()=>{openNav(false);if(location.hash.slice(1)==='dasbor')show('dasbor');else location.hash='dasbor';scrollTo(0,0)};
+  $('#homeLogo').addEventListener('click',goHome);$('#homeLogo').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}});$('#mLogo').addEventListener('click',goHome);
+  let wasHidden=app.classList.contains('hide');new MutationObserver(()=>{const h=app.classList.contains('hide');if(wasHidden&&!h)scrollTo(0,0);wasHidden=h}).observe(app,{attributes:true,attributeFilter:['class']});
+  addEventListener('keydown',e=>{if(e.key==='Escape')openNav(false)});
+  const isSA=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let dp=null;const box=$('#pwaBtn');
+  if(!isSA()&&isIOS){box.classList.remove('hide');box.onclick=()=>$('#pwaIos').classList.toggle('hide')}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!isSA())box.classList.remove('hide')});
+  box.addEventListener('click',()=>{if(!dp)return;dp.prompt();dp.userChoice.finally(()=>{dp=null;box.classList.add('hide')})});
+  addEventListener('appinstalled',()=>{box.classList.add('hide');dp=null});
+}
+/* PWA: service worker (cache offline + notifikasi di HP). */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='buka-notif'&&!$('#app').classList.contains('hide')){const d=$('#drop');if(d&&d.classList.contains('hide'))$('#bell').click()}})}
 $('#lf').addEventListener('submit',e=>{
   e.preventDefault();
