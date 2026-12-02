@@ -367,6 +367,24 @@ aside .logo::after{background:linear-gradient(90deg,transparent,#C5A059,#DFC286,
 @keyframes phrFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotateX(2deg) rotateY(2deg)}}
 @media(prefers-reduced-motion:reduce){.phr-in,.phr-shine::before{animation:none}.phr-shine{display:none}}
 
+/* konfirmasi dan transisi saat keluar */
+#loq{position:fixed;z-index:9998;width:min(280px,calc(100vw - 24px));padding:16px;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 22px 48px -12px rgba(2,12,27,.45);animation:loqIn .24s cubic-bezier(.22,1,.36,1);transform-origin:top right}
+#loq.bye{animation:loqOut .18s ease forwards}
+#loq .loq-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fde5e5;color:#d02a2a;margin-bottom:10px}#loq .loq-i svg{width:20px;height:20px}
+#loq .loq-h{font-weight:800;font-size:16px;margin:0 0 4px}#loq .loq-s{font-size:13px;opacity:.75;margin:0 0 14px;line-height:1.45}
+#loq .loq-b{display:flex;gap:8px}#loq .loq-b button{flex:1;min-height:40px;border-radius:10px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);transition:transform .15s,filter .15s}
+#loq .loq-b button:hover{transform:translateY(-1px)}#loq .loq-b [data-loq="1"]{background:#d02a2a;border-color:#d02a2a;color:#fff}
+#loqbg{position:fixed;inset:0;z-index:9997;background:rgba(6,16,30,.25);backdrop-filter:blur(2px);animation:loqFade .2s ease}
+@keyframes loqIn{from{opacity:0;transform:translateY(-8px) scale(.95)}}
+@keyframes loqOut{to{opacity:0;transform:translateY(-6px) scale(.96)}}
+@keyframes loqFade{from{opacity:0}}
+#app.app-out>aside{animation:aOut .6s cubic-bezier(.6,0,.4,1) forwards}
+#app.app-out .main{animation:mOut .6s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes aOut{to{transform:translateX(-60px);opacity:0}}
+@keyframes mOut{to{transform:scale(.97) translateY(12px);opacity:0;filter:blur(4px)}}
+#lt.bye .lt-bar i{transform-origin:right;animation:ltBarOut 1.1s .3s cubic-bezier(.4,0,.2,1) both}
+@keyframes ltBarOut{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#loq,#loqbg{animation:none}#app.app-out *{animation:none!important}}
 /* transisi setelah login */
 #lt{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;color:#E8DCC0;overflow:hidden;
  background:radial-gradient(circle at 50% 45%,rgba(197,160,89,.16),rgba(6,16,30,0) 45%),linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(160deg,#06101E,#0B1B30 55%,#081526);
@@ -2978,6 +2996,34 @@ document.addEventListener('click',e=>{if(!e.target.closest('.nwrap'))drop.classL
     return true;
   };
 })();
+/* ---------- konfirmasi dan transisi saat keluar (log out) ---------- */
+(function(){
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let pass=false,busy=false;
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function emblem(){const src=document.querySelector('#lpEmblem svg');if(!src)return'';let h=src.outerHTML;const ids=[...h.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);ids.forEach(id=>{const q=id.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('id="'+q+'"','g'),'id="'+id+'_O"').replace(new RegExp('#'+q+'([)"])','g'),'#'+id+'_O$1')});return h}
+  function close(){const p=document.getElementById('loq'),bg=document.getElementById('loqbg');if(bg)bg.remove();if(p){p.classList.add('bye');setTimeout(()=>p.remove(),180)}document.removeEventListener('keydown',key,true)}
+  function key(e){if(e.key==='Escape'){e.preventDefault();close();const b=document.getElementById('out');if(b)b.focus()}}
+  function ask(btn){if(document.getElementById('loq'))return;const r=btn.getBoundingClientRect();
+    const bg=document.createElement('div');bg.id='loqbg';bg.addEventListener('click',close);document.body.appendChild(bg);
+    const p=document.createElement('div');p.id='loq';p.setAttribute('role','alertdialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-labelledby','loqh');
+    p.innerHTML='<div class="loq-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></div><p class="loq-h" id="loqh">Yakin mau keluar?</p><p class="loq-s">Anda akan keluar dari akun ini. Data yang sudah disimpan tetap aman.</p><div class="loq-b"><button type="button" data-loq="0">Tidak</button><button type="button" data-loq="1">Iya, keluar</button></div>';
+    const w=Math.min(280,innerWidth-24);let left=Math.min(Math.max(12,r.right-w),innerWidth-w-12),top=r.bottom+10;if(top+190>innerHeight)top=Math.max(12,r.top-200);
+    p.style.left=left+'px';p.style.top=top+'px';document.body.appendChild(p);
+    p.addEventListener('click',e=>{const b=e.target.closest('[data-loq]');if(!b)return;if(b.dataset.loq==='1'){close();go(btn)}else{close();btn.focus()}});
+    document.addEventListener('keydown',key,true);setTimeout(()=>{const n=p.querySelector('[data-loq="0"]');if(n)n.focus()},30)}
+  function go(btn){if(busy)return;busy=true;const nm=document.getElementById('nm'),name=nm?nm.textContent.trim():'';
+    if(RM){pass=true;btn.click();busy=false;return}
+    const r=btn.getBoundingClientRect();document.documentElement.style.setProperty('--lx',(r.left+r.width/2)+'px');document.documentElement.style.setProperty('--ly',(r.top+r.height/2)+'px');
+    const app=document.getElementById('app');app.classList.add('app-out');
+    const ov=document.createElement('div');ov.id='lt';ov.className='bye';ov.setAttribute('aria-live','polite');
+    ov.innerHTML='<div class="lt-c"><div class="lt-em"><span class="lt-ring r1"></span><span class="lt-ring r2"></span>'+emblem()+'</div><p class="lt-h">Sampai jumpa'+(name?', '+esc(name):'')+'</p><p class="lt-r">Sesi diakhiri dengan aman</p><div class="lt-bar"><i></i></div></div>';
+    setTimeout(()=>document.body.appendChild(ov),350);
+    setTimeout(()=>{pass=true;btn.click();app.classList.remove('app-out')},1700);
+    setTimeout(()=>ov.classList.add('out'),1900);
+    setTimeout(()=>{ov.remove();busy=false},2650)}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#out');if(!b)return;if(pass){pass=false;return}e.preventDefault();e.stopImmediatePropagation();if(!busy)ask(b)},true);
+})();
 </script>
 </body>
+
 </html>
