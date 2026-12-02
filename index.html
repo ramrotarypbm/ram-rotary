@@ -181,6 +181,7 @@ aside{overflow-y:auto}
 .me div:last-child{line-height:1.2}
 .me small{display:block;font-size:12px;color:var(--blue-d)}
 .av.img{background-size:cover;background-position:center;color:transparent}.me:hover{border-color:var(--blue)}
+.pfcrop{margin:0 0 14px}.pfvp{width:240px;height:240px;border-radius:50%;overflow:hidden;position:relative;background:#0B2A5B;cursor:grab;touch-action:none;box-shadow:0 0 0 3px var(--blue-s)}.pfvp:active{cursor:grabbing}.pfvp img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;max-width:none}
 .pfav{width:96px;height:96px;border-radius:50%;background:#0B2A5B center/cover no-repeat;color:#fff;display:grid;place-items:center;font-size:36px;font-weight:800;flex:none}
 .logout{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#fde5e5;color:#d02a2a;font-weight:700;cursor:pointer}
 .logout svg{width:18px;height:18px}
@@ -2588,13 +2589,16 @@ $('#pg').addEventListener('click',e=>{
   if(t.dataset.udelok){umDo({action:'delete',id:t.dataset.udelok},'User berhasil dihapus.');return}
   if(t.dataset.ucancel){UM.del=null;UM.pw=null;show('users',true);return}
 });
-let MYAV='',MYEMAIL='',PF={msg:'',err:'',busy:false,av:null};
+let MYAV='',MYEMAIL='',PF={msg:'',err:'',busy:false,av:null,src:''};
 function paintAv(){const a=$('#av');if(!a||!user)return;a.textContent=String(user.name||'?')[0].toUpperCase();a.classList.toggle('img',!!MYAV);a.style.backgroundImage=MYAV?`url("${MYAV}")`:''}
 function profView(){
   if(!SB)return `<div class="card"><p class="empty">Edit profil hanya tersedia di website utama (ram-rotary.vercel.app), karena perlu login akun.</p></div>`;
   const av=PF.av!==null?PF.av:MYAV;
   return `<div class="two"><div class="card"><h2>Profil saya</h2>${PF.msg?`<p class="hint" style="color:#1F7A4D">${esc(PF.msg)}</p>`:''}${PF.err?`<p class="err" role="alert">${esc(PF.err)}</p>`:''}
-  <form class="addf" id="pff" style="grid-template-columns:minmax(0,1fr)">
+  ${PF.src?`<div class="pfcrop"><p class="hint" style="margin:0 0 8px">Geser foto untuk mengatur posisi, dan pakai slider untuk zoom.</p><div class="pfvp" id="pfvp"><img id="pfci" src="${PF.src}" alt="" draggable="false"></div>
+    <label style="max-width:260px">Zoom<input type="range" id="pfz" min="1" max="4" step="0.01" value="1"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="button" data-pfcropok="1" style="width:auto">Pakai foto ini</button><button class="btn lite" type="button" data-pfcropno="1" style="width:auto">Batal</button></div></div>`:''}
+  <form class="addf" id="pff" style="grid-template-columns:minmax(0,1fr)${PF.src?';display:none':''}">
     <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="pfav" style="${av?`background-image:url('${av}');color:transparent`:''}">${esc(String(user.name||'?')[0].toUpperCase())}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lite" type="button" data-pfpick="1" style="width:auto">Ganti foto</button><input type="file" id="pfimg" accept="image/*" class="hide">${av?'<button class="btn lite" type="button" data-pfnoav="1" style="width:auto">Hapus foto</button>':''}</div></div>
     <label>Email<input value="${esc(MYEMAIL)}" disabled></label>
@@ -2610,7 +2614,20 @@ function profView(){
 function pfImg(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=()=>no(new Error('Foto gagal dibaca'));r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('Format foto tidak didukung'));im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);ok(c.toDataURL('image/jpeg',0.82))};im.src=r.result};r.readAsDataURL(file)})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pfpick]')){const i=document.getElementById('pfimg');if(i)i.click();return}if(e.target.closest('#me')){location.hash='profil';show('profil');return}if(e.target.closest('[data-pfnoav]')){PF.av='';PF.msg='Foto akan dihapus setelah Anda klik Simpan profil.';show('profil',true)}});
 document.addEventListener('keydown',e=>{if(e.target.id==='me'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='profil';show('profil')}});
-document.addEventListener('change',e=>{if(e.target.id!=='pfimg'||!e.target.files[0])return;pfImg(e.target.files[0]).then(d=>{PF.av=d;PF.err='';PF.msg='Foto siap. Klik Simpan profil untuk menyimpan.';show('profil',true)}).catch(er=>{PF.err=er.message;show('profil',true)})});
+document.addEventListener('change',e=>{if(e.target.id!=='pfimg'||!e.target.files[0])return;const fl=e.target.files[0];const r=new FileReader();r.onerror=()=>{PF.err='Foto gagal dibaca';show('profil',true)};r.onload=()=>{PF.src=r.result;PF.err='';PF.msg='';show('profil',true);pfCropInit()};r.readAsDataURL(fl)});
+const PC={V:240,w:0,h:0,s0:1,z:1,x:0,y:0};
+function pfCropInit(){const im=document.getElementById('pfci');if(!im)return;const go=()=>{if(!im.naturalWidth){PF.err='Format foto tidak didukung';PF.src='';show('profil',true);return}PC.w=im.naturalWidth;PC.h=im.naturalHeight;PC.s0=PC.V/Math.min(PC.w,PC.h);PC.z=1;const s=PC.s0;PC.x=(PC.V-PC.w*s)/2;PC.y=(PC.V-PC.h*s)/2;pfCropPaint()};if(im.complete)go();else{im.onload=go;im.onerror=go}
+  const vp=document.getElementById('pfvp');let d=null;
+  vp.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,ox:PC.x,oy:PC.y};vp.setPointerCapture(e.pointerId)});
+  vp.addEventListener('pointermove',e=>{if(!d)return;PC.x=d.ox+e.clientX-d.x;PC.y=d.oy+e.clientY-d.y;pfCropPaint()});
+  const up=()=>{d=null};vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+  vp.addEventListener('wheel',e=>{e.preventDefault();pfZoom(PC.z*(e.deltaY<0?1.08:1/1.08))},{passive:false});
+  document.getElementById('pfz').addEventListener('input',e=>pfZoom(+e.target.value))}
+function pfZoom(z){z=Math.max(1,Math.min(4,z));const so=PC.s0*PC.z,sn=PC.s0*z,c=PC.V/2;const cx=(c-PC.x)/so,cy=(c-PC.y)/so;PC.z=z;PC.x=c-cx*sn;PC.y=c-cy*sn;const r=document.getElementById('pfz');if(r&&+r.value!==z)r.value=z;pfCropPaint()}
+function pfCropPaint(){const s=PC.s0*PC.z,V=PC.V;PC.x=Math.min(0,Math.max(V-PC.w*s,PC.x));PC.y=Math.min(0,Math.max(V-PC.h*s,PC.y));const im=document.getElementById('pfci');if(im)im.style.transform=`translate(${PC.x}px,${PC.y}px) scale(${s})`}
+function pfCropOut(){const im=document.getElementById('pfci'),S=256,s=PC.s0*PC.z,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,-PC.x/s,-PC.y/s,PC.V/s,PC.V/s,0,0,S,S);return c.toDataURL('image/jpeg',0.85)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pfcropok]')){try{PF.av=pfCropOut();PF.msg='Foto siap. Klik Simpan profil untuk menyimpan.'}catch(er){PF.err='Foto gagal diproses: '+er.message}PF.src='';show('profil',true);return}
+  if(e.target.closest('[data-pfcropno]')){PF.src='';show('profil',true)}});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='pff'&&f.id!=='pwf')return;e.preventDefault();e.stopPropagation();if(!SB)return;PF.msg='';PF.err='';
   if(f.id==='pff'){const n=f.n.value.replace(/\s+/g,' ').trim();if(n.length<2){PF.err='Nama minimal 2 karakter.';show('profil',true);return}const av=PF.av!==null?PF.av:MYAV;
     PF.busy=true;show('profil',true);try{const {error}=await SB.rpc('update_my_profile',{p_name:n,p_avatar:av||''});if(error)throw new Error(error.message);user.name=n;MYAV=av||'';PF.av=null;$('#nm').textContent=n;paintAv();PF.msg='Profil tersimpan.'}catch(er){PF.err='Gagal menyimpan: '+er.message}PF.busy=false;show('profil',true);return}
