@@ -493,6 +493,54 @@ select.sps{min-width:175px}
 @keyframes mlgIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
 .mlg-phr{display:none}
 
+
+/* ===== PWA: grafik ringkas dan interaktif di HP ===== */
+.mro,.hbmore,.mhm{display:none}
+@media(max-width:860px){
+ .mro{display:block;margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:#f3f6fc}
+ .mro .mrt{display:flex;align-items:baseline;gap:8px}
+ .mro .mrt b{font-size:24px;line-height:1.1;color:var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+ .mro .mrt span{font-size:13px;color:var(--mute);font-weight:600}
+ .mro .mrt small{margin-left:auto;font-size:10.5px;color:#9aa6b8;white-space:nowrap}
+ .mro .mrb{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--mute)}
+ .mro .mrb span{display:inline-flex;align-items:center;gap:5px}.mro .mrb i{width:8px;height:8px;border-radius:50%;display:inline-block}
+ .mro .mrb em{font-style:normal;font-weight:700;color:var(--head)}
+ .mint+.sbars,.sbars.mi{height:170px!important;gap:4px;padding-top:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+ .sbars.mi .sb em{display:none}
+ .sbars.mi .sb span{font-size:10px}
+ .sbars.mi .stk{max-width:22px;border-radius:7px 7px 3px 3px;transform-origin:bottom;animation:mGrow .7s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*35ms);transition:opacity .2s}
+ .sbars.mi .sb:not(.on) .stk{opacity:.38}
+ .sbars.mi .sb.on span{color:var(--head);font-weight:700}
+ p.legend.mlg{display:none}
+ .hb.mi{gap:12px}
+ .hb.mi>div{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;font-size:13.5px;padding:2px 0}
+ .hb.mi>div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .hb.mi>div>i{grid-column:1/-1;grid-row:2;height:8px;border-radius:5px}
+ .hb.mi>div>em{grid-column:2;grid-row:1}
+ .hb.mi b{transform-origin:left;animation:mGrowX .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*50ms)}
+ .hb.mi>div.mhid{display:none}
+ .hbmore{display:block;margin:10px auto 0;padding:8px 14px;border-radius:999px;border:0;background:#eaf0fb;color:#1D54B8;font:600 13px/1 inherit;cursor:pointer}
+ .scroll:has(>table.hm.mi){display:none}
+ .mimp{display:none!important}
+ .mhm{display:grid;gap:8px}
+ .mhm>button{all:unset;display:block;padding:10px 12px;border-radius:12px;background:#f6f8fc;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .mhm>button.mhid{display:none}
+ .mhm .mht{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;color:var(--head)}
+ .mhm .mht span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mhm .msp{display:flex;align-items:flex-end;gap:3px;height:30px;margin-top:8px}
+ .mhm .msp i{flex:1;border-radius:3px 3px 1px 1px;background:#9fb3d6;min-height:2px;transform-origin:bottom;animation:mGrow .6s cubic-bezier(.22,1,.36,1) both}
+ .mhm .msp i.pk{background:#0B2A5B}
+ .mhm .mvl{display:none;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:4px;margin-top:8px}
+ .mhm>button.on .mvl{display:grid}.mhm>button.on{background:#eaf0fb}
+ .mhm .mvl span{text-align:center;font-size:10.5px;color:var(--mute);line-height:1.3}.mhm .mvl b{display:block;font-size:12.5px;color:var(--head)}
+ .card>.calhead{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px}
+ .card>.calhead>h2{margin:0;min-width:0}
+ #pg .card>.calhead .btn{width:auto!important;flex:none;min-height:0;padding:7px 12px;font-size:12.5px;border-radius:999px;white-space:nowrap}
+}
+@keyframes mGrow{from{transform:scaleY(0)}}
+@keyframes mGrowX{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.sbars.mi .stk,.hb.mi b{animation:none}}
+
 /* ===== PWA: tampilan aplikasi HP ===== */
 #boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(135deg,#06101E,#0B1B30 55%,#081526);color:#e2e8f0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:none;transition:opacity .5s ease}
 #boot canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -1410,7 +1458,7 @@ function whiView(kind){const isW=kind==='wh',ttl=isW?'Import barang dari file':'
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" data-whisave="1" style="width:auto"${P.list.length?'':' disabled'}>💾 Simpan ${nf(P.list.length)} perubahan</button><button class="btn lite" type="button" data-whino="1" style="width:auto">Batal</button></div>`}
   else body=`<label class="up"><span>Pilih file (Excel, CSV, ODS atau PDF, bisa beberapa sekaligus)</span><input type="file" id="whfile" data-k="${kind}" multiple accept="application/pdf,.pdf,${XLS_ACC}"></label>
     <p class="hint" style="margin:6px 0 0">Website mencari baris judul tabel secara otomatis di semua sheet dan halaman. ${isW?'Kolom yang dikenali: Kode / Part number, Nama barang / Deskripsi, Kategori, Satuan / UoM, Stok / Qty, Stok minimal, Lokasi rak, Keterangan. Barang yang kode atau namanya sudah ada akan diperbarui, yang belum ada ditambahkan.':`Kolom yang dikenali: Tanggal, Kode / Part number, Nama barang, Jumlah / Qty, Satuan, ${kind==='masuk'?'Pemasok / Vendor, No. PO / dokumen':'Penerima / PIC, No. WO'}, Keterangan. Stok otomatis ${kind==='masuk'?'bertambah. Barang yang belum ada di Stok gudang otomatis ditambahkan.':'berkurang. Barang yang belum ada atau stoknya tidak cukup dilewati.'}`} File hasil Export Excel dari halaman ini juga bisa diupload lagi. Sebelum disimpan, hasilnya ditampilkan dulu untuk dicek.</p>${whiErr?`<p class="hint" style="color:#c0392b">${esc(whiErr)}</p>`:''}`;
-  return `<div class="card" id="whimp" style="margin-bottom:16px"><div class="calhead"><h2>${ttl}</h2></div>${body}</div>`}
+  return `<div class="card mimp" id="whimp" style="margin-bottom:16px"><div class="calhead"><h2>${ttl}</h2></div>${body}</div>`}
 const W_X=x=>WHI.x[x.i]?' style="opacity:.5"':'';
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.matches&&t.matches('[data-whimode]')&&WHI){WHI.mode=t.value;show(cur,true);return}
@@ -2065,7 +2113,7 @@ function drUpload(){
     ${I.fresh.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Pekerjaan (sudah dirapikan)</th><th>Tipe</th><th>Status</th></tr></thead><tbody>${I.fresh.slice(0,15).map(x=>`<tr><td>${fmtD(x.d)}</td><td>${esc(x.l)}</td><td>${esc(tidyTitle(x.jt||x.t))}</td><td>${esc(x.ty)}</td><td>${esc(x.stat)}</td></tr>`).join('')}</tbody></table></div>${I.fresh.length>15?`<p class="hint">dan ${nf(I.fresh.length-15)} baris lainnya.</p>`:''}`:''}
     <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px">${I.fresh.length?`<button class="btn" data-upsave="1">Simpan ${nf(I.fresh.length)} baris baru</button>`:''}<button class="btn lite" data-upcancel="1">${I.fresh.length?'Batal':'Tutup'}</button></div>`}
   else imp=`<label class="up">Pilih file Daily Report (bisa beberapa sekaligus)<input type="file" id="drx" multiple accept="${XLS_ACC}"></label><p class="hint">Bisa file Excel (.xlsx, .xlsm, .xlsb, .xls), CSV, atau ODS, dan bisa pilih beberapa file sekaligus. Website membaca sheet "Mechanical Rotary", lalu otomatis mengisi kategori, unit, merk, tipe, SN, dan merapikan ejaan sesuai PUEBI/EYD. Baris yang sudah ada tidak akan dobel.</p>${upErr?`<p class="err">${esc(upErr)}</p>`:''}`;
-  return `<div class="two"><div class="card"><h2>Upload Excel Daily Report</h2>${flashP()}${imp}</div>
+  return `<div class="two"><div class="card mimp"><h2>Upload Excel Daily Report</h2>${flashP()}${imp}</div>
   <div class="card"><h2>Kamus koreksi ejaan</h2><p class="hint">Tambahkan kata atau frasa yang sering salah. Koreksi ini otomatis dipakai di semua teks (Daily Report, History, Laporan harian) selama "Rapikan teks otomatis" aktif. Sudah ada ±360 koreksi bawaan.</p>
   <form class="addf" id="tyf" style="grid-template-columns:1fr 1fr auto"><label>Tulisan salah<input name="a" required placeholder="mis. kompersi"></label><label>Tulisan benar<input name="b" required placeholder="mis. konversi"></label><button class="btn" type="submit">Tambah</button></form>
   ${K.length?`<div class="scroll"><table class="stack"><thead><tr><th>Salah</th><th>Benar</th><th></th></tr></thead><tbody>${K.map(([k,v])=>`<tr><td>${esc(v.from)}</td><td>${esc(v.to)}</td><td><button class="btn lite" style="min-height:0;padding:6px 12px" data-tydel="${esc(k)}">Hapus</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Belum ada koreksi tambahan.</p>'}</div></div>`;
@@ -2095,7 +2143,7 @@ function drView(){
   if(drErr)return `<div class="card"><p class="empty">${esc(drErr)}</p></div>`;
   if(!DR){loadDR();return `<div class="card"><p class="empty">Memuat data Daily Report…</p></div>`}
   const B=drBase();
-  const tabs=[['tren','Ringkasan & tren'],['ulang','Kejadian berulang'],['data','Data laporan'],['harian','Laporan harian'],...(CANED()?[['upload','Upload Excel & kamus']]:[])];if(drTab==='upload'&&!CANED())drTab='tren';
+  const tabs=[['tren','Ringkasan & tren'],['ulang','Kejadian berulang'],['data','Data laporan'],['harian','Laporan harian'],...(CANED()?[['upload',matchMedia('(max-width:860px)').matches?'Kamus ejaan':'Upload Excel & kamus']]:[])];if(drTab==='upload'&&!CANED())drTab='tren';
   return `<p class="hint" style="margin:-12px 0 14px">Sumber: sheet Mechanical Rotary, Daily Report Mekanikal ${(()=>{let a='9',b='0';DR.forEach(x=>{if(x.d<a)a=x.d;if(x.d>b)b=x.d});const m=d=>DMF[+d.slice(5,7)-1]+' '+d.slice(0,4);return a.slice(0,7)===b.slice(0,7)?m(a):m(a).replace(' '+a.slice(0,4),a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(0,4))+'–'+m(b)})()} (${nf(DR.length)} entri).</p>
   ${drFilters()}<div class="tabs chips" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-drt="${k}" class="${k===drTab?'on':''}">${t}</button>`).join('')}</div>
   ${drTab==='tren'?drTrend(B):drTab==='ulang'?drRepeat(B):drTab==='harian'?drDaily():drTab==='upload'?drUpload():drData(B)}`;
@@ -2484,7 +2532,7 @@ function eqImpView(){
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-eqisave="1">Simpan sebagai data terbaru</button><button class="btn lite" type="button" data-eqicancel="1">Batal</button></div>`}
   else body=`<label class="up"><span>Pilih file Excel equipment</span><input type="file" id="eqfile" multiple accept="${XLS_ACC}"></label><p class="hint" style="margin:6px 0 0">Bisa Excel (.xlsx, .xlsm, .xlsb, .xls), CSV, atau ODS. Kalau memilih beberapa file sekaligus, isinya digabung jadi satu daftar.</p><p class="hint">Bisa file RA-MTBF-MTTR (otomatis memakai sheet bulan terbaru, misalnya NOV 26) atau sheet Excel biasa dengan kolom UNIT, LOKASI, STRUKTUR, DESCR., TYPE, MANUFACTURE, MODEL, SN, SAP TAG, REMARKS. Ejaan remarks dirapikan otomatis.</p>${m&&m.v?'<button class="btn lite" type="button" data-eqirevert="1" style="margin-top:6px">Kembali ke data bawaan</button>':''}`;
   const al=((typeof EDITS!=='undefined'&&EDITS||{})['sn:alias']||{}).map||[];
-  return `<div class="card" style="margin-top:16px"><h2>Upload daftar equipment dari Excel</h2>${info}${body}</div>
+  return `<div class="card mimp" style="margin-top:16px"><h2>Upload daftar equipment dari Excel</h2>${info}${body}</div>
   <div class="card" style="margin-top:16px"><h2>SN yang dianggap sama</h2><p class="hint">Untuk unit yang ganti mesin atau SN-nya pernah salah ketik. SN lama otomatis dibaca dan ditampilkan sebagai SN baru di Daily Report, Equipment, dan Schedule PM.</p>
   ${al.length?`<div class="scroll"><table class="stack"><thead><tr><th>SN lama</th><th>Dibaca sebagai</th><th></th></tr></thead><tbody>${al.map((p,i)=>`<tr><td>${esc(p.a)}</td><td><b>${esc(p.b)}</b></td><td><button class="btn lite" type="button" data-snadel="${i}" style="min-height:0;padding:6px 12px">Hapus</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Belum ada.</p>'}
   <form class="addf" id="snaf" style="grid-template-columns:1fr 1fr auto;margin-top:10px"><label>SN lama<input name="a" required placeholder="mis. CTL00823"></label><label>Dibaca sebagai SN<input name="b" required placeholder="mis. CSZ00855"></label><button class="btn" type="submit" style="width:auto">Tambah</button></form></div>`;
@@ -2805,7 +2853,7 @@ function spmView(){
   <div class="scroll"><table class="spt"><thead><tr><th rowspan="2">No</th><th rowspan="2">Unit</th><th rowspan="2">Type</th><th rowspan="2">Manufacture</th><th rowspan="2">Model</th><th rowspan="2">SN</th>${months.map(mk=>`<th colspan="4">${esc(mkName(mk))}</th><th rowspan="2">Tanggal realisasi</th>`).join('')}<th rowspan="2">Keterangan</th></tr><tr>${months.map(()=>'<th>1</th><th>2</th><th>3</th><th>4</th>').join('')}</tr></thead><tbody>${body}</tbody></table></div>`:'<p class="empty">Belum ada jadwal PM. Upload PDF jadwal di bawah atau tambah jadwal manual.</p>'}</div>
   <div class="card" style="margin-bottom:16px"><h2>Status jadwal (${nf(LL.length)})</h2><p class="hint">Status otomatis mengikuti Daily Report. Pilih Selesai atau Outstanding untuk mengatur manual, atau pilih Otomatis untuk kembali mengikuti Daily Report. Centang beberapa jadwal (atau centang di judul kolom untuk memilih semua) untuk mengedit sekaligus.</p>
   ${spBulk(LL)}<div class="scroll"><table class="stack"><thead><tr><th class="ckc"><input type="checkbox" class="ck" data-spselall="1" aria-label="Pilih semua jadwal di filter ini"${LL.length&&LL.every(e=>SPSEL.has(e.k))?' checked':''}></th><th>Tanggal</th><th>Unit</th><th>SN</th><th>Jadwal</th><th>Status</th><th>Realisasi</th><th>Keterangan</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="empty">Tidak ada jadwal di filter ini.</td></tr>'}</tbody></table></div></div>
-  <div class="two"><div class="card"><h2>Upload jadwal PM dari PDF</h2>${calImportView()}</div>
+  <div class="two"><div class="card mimp"><h2>Upload jadwal PM dari PDF</h2>${calImportView()}</div>
   <div class="card"><h2>Tambah jadwal PM manual</h2><form class="addf" id="cf" style="grid-template-columns:minmax(0,1fr)"><input type="hidden" name="t" value="PM"><label>Tanggal<input name="d" type="date" value="${key(now)}" required></label><label>Equipment<input name="u" list="cfu" required placeholder="Ketik atau pilih unit"><datalist id="cfu">${(EQ?EQ.map(u=>u.u+(u.l?' · '+u.l:'')):[]).map(u=>`<option value="${esc(u)}">`).join('')}</datalist></label><label>Pekerjaan<input name="j" required placeholder="PM 3"></label><label>Teknisi<input name="tk" placeholder="Opsional"></label><button class="btn" type="submit">Simpan jadwal</button></form></div></div>`;
 }
 {
@@ -3116,6 +3164,25 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     pg.querySelectorAll('p.hint').forEach(p=>{if(p.dataset.mc||p.closest('.drf,form,.drop'))return;p.dataset.mc=1;if((p.textContent||'').length>150){p.classList.add('mclamp');const b=document.createElement('button');b.type='button';b.className='mmore';b.textContent='Selengkapnya';b.onclick=()=>{const o=p.classList.toggle('open');b.textContent=o?'Ringkas':'Selengkapnya'};p.after(b)}});
     if(WHP.has(cur)&&!pg.querySelector('.mseg')){const sg=document.createElement('div');sg.className='mseg';sg.innerHTML=[['habis','Menipis'],['stok','Semua'],['masuk','Masuk'],['keluar','Keluar']].map(([k,l])=>`<button type="button" data-mseg="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');sg.onclick=e=>{const b=e.target.closest('[data-mseg]');if(b&&b.dataset.mseg!==cur){location.hash=b.dataset.mseg;scrollTo(0,0)}};pg.prepend(sg)}
     pg.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.querySelectorAll('tbody tr').forEach(tr=>{let i=0;[...tr.children].forEach(td=>{if(!td.hasAttribute('data-l')&&hs[i])td.setAttribute('data-l',hs[i]);i+=+(td.getAttribute('colspan')||1)})})});
+    pg.querySelectorAll('.sbars').forEach(c=>{if(c.classList.contains('mi'))return;c.classList.add('mi');const bars=[...c.querySelectorAll('.sb')];if(!bars.length)return;
+      const lg=c.previousElementSibling&&c.previousElementSibling.matches('p.legend')?c.previousElementSibling:null,cm={};
+      if(lg){lg.classList.add('mlg');lg.querySelectorAll('span').forEach(sp=>{const i=sp.querySelector('i');if(i)cm[i.style.background]=sp.textContent.trim()})}
+      const ro=document.createElement('div');ro.className='mro';c.before(ro);bars.forEach((b,i)=>{const k=b.querySelector('.stk');if(k)k.style.setProperty('--i',i)});
+      const pick=b=>{if(!b||b.classList.contains('on'))return;bars.forEach(x=>x.classList.toggle('on',x===b));const t=b.getAttribute('title')||'',v=(b.querySelector('em')||{}).textContent||'',m=t.split(':')[0];
+        const seg=[...b.querySelectorAll('.stk i')].map(i=>({c:i.style.background,n:parseFloat(i.style.flex)||0,l:cm[i.style.background]})).filter(x=>x.l&&x.n);
+        const rest=t.slice(t.indexOf(':')+1).trim();
+        ro.innerHTML=`<div class="mrt"><b>${esc(v)}</b><span>${esc(m)}</span><small>Geser grafik</small></div><div class="mrb">${seg.length?seg.sort((a,b)=>b.n-a.n).map(x=>`<span><i style="background:${x.c}"></i>${esc(x.l)} <em>${nf(x.n)}</em></span>`).join(''):`<span>${esc(rest)}</span>`}</div>`};
+      const at=x=>{let best=null,d=1e9;bars.forEach(b=>{const r=b.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-x);if(dd<d){d=dd;best=b}});return best};
+      c.addEventListener('pointerdown',e=>pick(at(e.clientX)));c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)pick(at(e.clientX))});
+      pick(bars[bars.length-1])});
+    pg.querySelectorAll('.hb').forEach(h=>{if(h.classList.contains('mi'))return;h.classList.add('mi');const rows=[...h.children].filter(x=>x.tagName==='DIV');rows.forEach((r,i)=>{const b=r.querySelector('b');if(b)b.style.setProperty('--i',i)});
+      if(rows.length>5){rows.slice(5).forEach(r=>r.classList.add('mhid'));const bt=document.createElement('button');bt.type='button';bt.className='hbmore';const lbl=o=>o?'Tampilkan lebih sedikit':`Lihat semua (${rows.length})`;bt.textContent=lbl(false);let o=false;bt.onclick=()=>{o=!o;rows.slice(5).forEach(r=>r.classList.toggle('mhid',!o));bt.textContent=lbl(o)};h.after(bt)}});
+    pg.querySelectorAll('table.hm').forEach(t=>{if(t.classList.contains('mi'))return;t.classList.add('mi');const ms=[...t.querySelectorAll('thead th')].slice(1,-1).map(x=>x.textContent.trim());
+      const rows=[...t.querySelectorAll('tbody tr')].map(tr=>{const c=[...tr.children];return{n:c[0].textContent.trim(),v:c.slice(1,-1).map(x=>+x.textContent||0),t:c[c.length-1].textContent.trim()}}).filter(r=>r.v.length);
+      if(!rows.length)return;const L=document.createElement('div');L.className='mhm';
+      L.innerHTML=rows.map((r,k)=>{const mx=Math.max(1,...r.v),pk=r.v.indexOf(Math.max(...r.v));return `<button type="button"${k>=5?' class="mhid"':''}><div class="mht"><span>${esc(r.n)}</span><b>${esc(r.t)}</b></div><div class="msp">${r.v.map((v,i)=>`<i${i===pk&&v?' class="pk"':''} style="height:${Math.max(4,v/mx*100)}%;animation-delay:${i*30}ms"></i>`).join('')}</div><div class="mvl">${r.v.map((v,i)=>`<span>${esc(ms[i]||'')}<b>${v}</b></span>`).join('')}</div></button>`}).join('');
+      L.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&L.contains(b))b.classList.toggle('on')});t.closest('.scroll').after(L);
+      if(rows.length>5){const bt=document.createElement('button');bt.type='button';bt.className='hbmore';let o=false;const lbl=()=>o?'Tampilkan lebih sedikit':`Lihat semua (${rows.length})`;bt.textContent=lbl();bt.onclick=()=>{o=!o;[...L.children].slice(5).forEach(x=>x.classList.toggle('mhid',!o));bt.textContent=lbl()};L.after(bt)}});
     pg.querySelectorAll('.drf').forEach(f=>{
       if(!f.querySelector('.mfh')){const h=document.createElement('div');h.className='mfh';h.innerHTML='<b>Filter</b><button type="button">Selesai</button>';h.querySelector('button').onclick=()=>{mFlt=false;mSync()};f.prepend(h)}
       let row=f.previousElementSibling;if(!row||!row.classList.contains('mfrow')){row=document.createElement('div');row.className='mfrow';f.before(row)}
