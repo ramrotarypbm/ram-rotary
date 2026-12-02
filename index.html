@@ -459,6 +459,40 @@ select.sps{min-width:175px}
 @keyframes flashrow{0%,60%{background:#fff3c4}100%{background:transparent}}.flashrow td{animation:flashrow 2.4s ease}
 .rfield{display:flex;flex-direction:column;gap:6px;min-width:0}.rfield .rnew{min-width:0}
 
+/* ===== PWA: login HP satu layar, kotak login di tengah ===== */
+@media(max-width:860px){
+ #login{position:fixed;inset:0;height:100vh;height:100dvh;min-height:0;overflow:hidden;display:block;background:#06101E;--wh:min(104px,12.5dvh)}
+ #login .lp{position:absolute;inset:0;min-height:0;height:auto;border:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);justify-content:flex-start}
+ #login .lp-frame{inset:8px;border-radius:22px}
+ #login .lp-top{font-size:9.5px;gap:6px;justify-content:space-between;flex-wrap:nowrap}
+ #login .lp-chip{padding:6px 9px;gap:6px;white-space:nowrap;min-width:0}
+ #login .lp-mid{flex:none;padding:clamp(8px,2.2dvh,22px) 0 0}
+ #login .lp-emblem.wing{width:calc(var(--wh)*2.07)}
+ #login .lp-halo{top:14%;width:260px;height:130px}
+ #login .lp-pill,#login .lp-tag,#login .lp-cards,#login .lp-foot h2,#login .lp-foot .lp-line{display:none}
+ #login .lp-foot{margin-top:auto;text-align:center}
+ #login .lp-foot p{font-size:11px;letter-spacing:.06em;color:#7f8ea6;margin:0}
+ #login .l-form{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 50px + clamp(8px,2.2dvh,22px) + var(--wh));bottom:calc(env(safe-area-inset-bottom,0px) + 34px);height:auto;background:none;padding:10px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+ #login .l-form .phr{display:none}
+ #login .l-form form{pointer-events:auto;width:100%;max-width:360px;gap:clamp(8px,1.4dvh,12px);padding:clamp(18px,3dvh,26px) 22px clamp(16px,2.6dvh,22px);background:rgba(255,255,255,.97);border-radius:20px;border:1px solid rgba(197,160,89,.35);box-shadow:0 24px 60px -18px rgba(0,0,0,.75),0 0 0 6px rgba(197,160,89,.06);animation:mlgIn .6s cubic-bezier(.22,1,.36,1) both}
+ #login .l-form form>div:first-child{text-align:center;margin-bottom:2px}
+ #login .mlg-phr{display:block;width:118px;height:auto;margin:0 auto clamp(6px,1.2dvh,10px)}
+ #login .l-form h1{font-size:clamp(22px,3.2dvh,26px);margin:0}
+ #login .l-form form>div:first-child .hint{margin:2px 0 0;font-size:13px}
+ #login .l-form label[for]{font-size:0;gap:0}
+ #login .l-form label[for] input{font-size:15px}
+ #login input[type=email],#login input[type=password],#login input[type=text]{min-height:clamp(40px,5.6dvh,46px);background:#f4f6fa;border-color:#dbe2ec;border-radius:11px}
+ #login input:focus{background:#fff}
+ #login .row{font-size:12.5px}
+ #login .lbtn{min-height:clamp(40px,5.6dvh,46px);border-radius:11px;margin-top:2px}
+ #login .err:empty{display:none}
+ #login #lh{font-size:11.5px;text-align:center;margin:0;line-height:1.4}
+}
+@media(max-width:370px){#login .lp-top{justify-content:center}#login .lp-top>:first-child{display:none}}
+@media(max-width:860px) and (max-height:600px){#login .lp-mid,#login .lp-halo{display:none}#login .l-form{top:calc(env(safe-area-inset-top,0px) + 44px)}}
+@keyframes mlgIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.mlg-phr{display:none}
+
 /* ===== PWA: tampilan aplikasi HP ===== */
 #boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(135deg,#06101E,#0B1B30 55%,#081526);color:#e2e8f0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:none;transition:opacity .5s ease}
 #boot canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -817,7 +851,7 @@ select.sps{min-width:175px}
   <div class="l-form">
     <div class="phr" id="phrLogo" title="PT Pertamina Hulu Rokan — Zona 4"><div class="phr-in"><img src="phr-logo-t.png" alt="Pertamina Hulu Rokan"><span class="phr-shine" aria-hidden="true"></span></div></div>
     <form id="lf" novalidate>
-      <div><h1>Masuk</h1><p class="hint">Silakan masuk dengan akun Anda.</p></div>
+      <div><img class="mlg-phr" src="phr-logo-t.png" alt="Pertamina Hulu Rokan"><h1>Masuk</h1><p class="hint">Silakan masuk dengan akun Anda.</p></div>
       <label for="em">Email<input id="em" type="email" autocomplete="username" placeholder="nama@email.com"></label>
       <label for="pw">Kata sandi<span class="pwrap"><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="pwt" id="pwt" aria-label="Tampilkan atau sembunyikan kata sandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C3.7 7.9 7.5 5 12 5s8.3 2.9 9.5 7c-1.2 4.1-5 7-9.5 7s-8.3-2.9-9.5-7z"/><circle cx="12" cy="12" r="3"/><path class="pw-x" d="M3 3l18 18"/></svg></button></span></label>
       <div class="row"><label><input type="checkbox" id="rm"> Ingat saya</label><a href="#login" id="lfpw">Lupa kata sandi?</a></div>
@@ -3066,6 +3100,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
 /* PWA: tab bawah, menu samping, tombol pasang aplikasi (hanya tampil di layar HP) */
 {
   const app=$('#app'),openNav=v=>app.classList.toggle('mnav',v);
+  {const mq=matchMedia('(max-width:860px)'),ph=()=>{$('#em').placeholder=mq.matches?'Email':'nama@email.com';$('#pw').placeholder=mq.matches?'Kata sandi':'••••••••'};ph();mq.addEventListener&&mq.addEventListener('change',ph)}
   $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;openNav(false);if(location.hash.slice(1)===t)show(t,true);else location.hash=t;scrollTo(0,0)});
   $('#mscrim').addEventListener('click',()=>openNav(false));
   $('#mMenu').addEventListener('click',e=>{e.stopPropagation();openNav(!app.classList.contains('mnav'))});
