@@ -7,14 +7,10 @@ const VERSI = 'ram-rotary-v1';
 const INTI = [
   './',
   'config.js',
-  'manifest.webmanifest',
   'logo.png',
   'favicon.png',
   'phr-logo.png',
-  'phr-logo-t.png',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/apple-touch-icon.png'
+  'phr-logo-t.png'
 ];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
