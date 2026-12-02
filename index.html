@@ -36,7 +36,7 @@ button,input,select{font:inherit;font-size:16px}
 .spt input.spx{min-height:30px;padding:4px 6px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:#fff}.spt input.spx.chg{background:#FFF8D6;border-color:#E0B100}.spt .spnew td{background:#F4F8FF}.spt td input.spx[type=date]{padding:2px 4px}.spxbar{display:flex;gap:8px;flex-wrap:wrap}
 .spue{border:0;background:var(--blue-s);color:var(--blue-d);border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer;min-height:0}.spbar{background:var(--blue-s);border-radius:12px;padding:12px;margin:0 0 12px}.ckc{width:34px}
 .opmb{position:absolute;top:8px;right:12px;border:0;background:var(--blue-s);color:var(--blue-d);cursor:pointer;font:inherit;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;z-index:2}.opmb.inl{position:static;padding:8px 12px}.opmb:hover{filter:brightness(.95)}.drf{position:relative}.drf:has(.opmb){padding-top:38px}
-.ro [data-spxon],.ro .spue,.ro .spbar,.ro [data-spsel],.ro [data-spselall],.ro .ckc,.ro .edb,.ro [data-bulk],.ro [data-sel],.ro [data-selall],.ro [data-selfilter],.ro [data-selnone],.ro [data-edreset],.ro [data-eedit],.ro [data-qedit],.ro [data-qreset],.ro [data-lhedit],.ro [data-lhreset],.ro [data-mved],.ro [data-mvdel],.ro [data-whed],.ro [data-whdel],.ro [data-spe],.ro [data-caldel],.ro [data-tydel],.ro [data-eqisave],.ro [data-eqirevert],.ro [data-upsave],.ro [data-opm],.ro #edf,.ro #bef,.ro #spf,.ro #tyf,.ro #qef,.ro #whtop,.ro .card:has(#cf),.ro .card:has(#calpdf),.ro .card:has(#drx),.ro .card:has(#eqfile){display:none!important}
+.ro [data-spxon],.ro .spue,.ro .spbar,.ro [data-spsel],.ro [data-spselall],.ro .ckc,.ro .edb,.ro [data-bulk],.ro [data-sel],.ro [data-selall],.ro [data-selfilter],.ro [data-selnone],.ro [data-edreset],.ro [data-eedit],.ro [data-qedit],.ro [data-qreset],.ro [data-lhedit],.ro [data-lhreset],.ro [data-mved],.ro [data-mvdel],.ro [data-whed],.ro [data-whdel],.ro [data-spe],.ro [data-caldel],.ro [data-tydel],.ro [data-eqisave],.ro [data-eqirevert],.ro [data-upsave],.ro [data-opm],.ro #edf,.ro #bef,.ro #spf,.ro #tyf,.ro #qef,.ro #whtop,.ro .card:has(#cf),.ro .card:has(#calpdf),.ro .card:has(#drx),.ro .card:has(#eqfile),.ro #whimp{display:none!important}
 .ro [data-sps],.ro [data-spr],.ro [data-done]{pointer-events:none}.ro select[data-sps]{appearance:none;-webkit-appearance:none;background-image:none}
 .opm{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:900;display:grid;place-items:center;padding:16px}.opmc{width:min(640px,100%);max-height:88vh;display:flex;flex-direction:column;gap:10px}.opsw{overflow:auto;display:grid;gap:8px;align-content:start}.ops{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.ops summary{cursor:pointer;padding:4px 0}.ops[open]{display:grid;gap:8px}.opml{display:grid;gap:6px;max-height:44vh;overflow:auto}.opr{display:grid;grid-template-columns:1fr 92px auto;gap:8px;align-items:center}.opr .btn{min-height:0;padding:7px 12px;width:auto}.opr.del input{text-decoration:line-through;opacity:.5}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
@@ -957,7 +957,7 @@ function whView(){
     <div class="card stat"><span>Habis</span><b>${nf(I.filter(s=>s.q===0).length)}</b><small>stok 0</small></div>
     <div class="card stat"><span>Hampir habis</span><b>${nf(I.filter(s=>s.q>0&&s.q<=s.m).length)}</b><small>di bawah atau sama dengan stok minimal</small></div>
     <div class="card stat"><span>Mutasi bulan ini</span><b>${nf(mv.length)}</b><small>${nf(mv.filter(m=>m.dir==='masuk').length)} masuk · ${nf(mv.filter(m=>m.dir==='keluar').length)} keluar</small></div></div>
-  <div class="card" style="margin-bottom:16px" id="whtop">${whForm(ed)}${flashP()}${whHint()}</div>
+  <div class="card" style="margin-bottom:16px" id="whtop">${whForm(ed)}${flashP()}${whHint()}</div>${CANED()?whiView('wh'):''}
   <div class="card"><div class="calhead"><h2>Database stok gudang (${nf(L.length)})</h2><button class="btn lite" data-xl="wh">⬇ Export Excel</button></div>
   <div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap;margin:0 0 12px"><input id="whq" placeholder="Cari kode, nama, kategori, lokasi…" value="${esc(whQ)}" style="flex:1;min-width:200px"><select id="whk"><option>Semua</option>${opOpts('wh:kat',kats).map(k=>`<option${k===whK?' selected':''}>${esc(k)}</option>`).join('')}</select>${opBar(['wh:kat'],1)}</div>
   ${I.length?L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Kode</th><th>Barang</th><th>Kategori</th><th>Lokasi</th><th class="num">Stok</th><th class="num">Minimal</th><th>Tingkat stok</th><th>Status</th><th></th></tr></thead><tbody>${stockRows(L,true)}</tbody></table></div>`:'<p class="empty">Tidak ada barang yang cocok.</p>':'<p class="empty">Belum ada barang. Tambahkan barang pertama lewat formulir di atas.</p>'}</div>`;
@@ -983,7 +983,7 @@ function moveView(dir){
     <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" style="width:auto">${ed?'Simpan perubahan':'Simpan'}</button>${ed?'<button class="btn lite" type="button" data-mvcancel="1" style="width:auto">Batal</button>':''}</div>
     <p class="hint" style="grid-column:1/-1;margin:0">Stok barang otomatis ${isIn?'bertambah':'berkurang'} saat disimpan. Mengedit atau menghapus catatan ini juga otomatis menyesuaikan stok.</p></form>`;
   const act=m=>mvDel===m.id?`<div class="row" style="gap:6px;justify-content:flex-start"><span class="hint" style="margin:0">Hapus?</span><button class="btn" style="min-height:0;padding:6px 10px;background:#c0392b" data-mvdelok="${m.id}">Ya, hapus</button><button class="btn lite" style="min-height:0;padding:6px 10px" data-mvdelno="1">Batal</button></div>`:`<div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:nowrap"><button class="btn lite" style="min-height:0;padding:6px 10px" data-mved="${m.id}">✎ Edit</button><button class="btn lite" style="min-height:0;padding:6px 10px" data-mvdel="${m.id}">Hapus</button></div>`;
-  return `<div class="card" style="margin-bottom:16px" id="whtop">${form}${flashP()}${whHint()}</div>
+  return `<div class="card" style="margin-bottom:16px" id="whtop">${form}${flashP()}${whHint()}</div>${CANED()?whiView(dir):''}
   <div class="card"><div class="calhead"><h2>Riwayat barang ${dir} (${nf(L.length)})</h2><button class="btn lite" data-xl="wm">⬇ Export Excel</button></div>
   <div class="row" style="margin:0 0 12px"><input id="mvq" placeholder="Cari barang, keterangan, ${isIn?'pemasok':'penerima'}…" value="${esc(mvQ)}" style="flex:1;min-width:200px"></div>
   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Barang</th><th class="num">Jumlah</th>${isIn?'<th>Pemasok</th><th>No. PO / dokumen</th><th>Keterangan</th>':'<th>Keterangan (ke mana)</th><th>Penerima / PIC</th><th>No. WO</th>'}<th></th></tr></thead>
@@ -1041,6 +1041,119 @@ P.addEventListener('submit',e=>{const f=e.target;if(f.id!=='whf'&&f.id!=='mf')re
   mvSave(old,nm,id).then(()=>{const s=whItems().find(x=>x.id===nm.it);flash=`Tersimpan.${s?` Stok ${s.n} sekarang ${nf(s.q)} ${s.u||''}.`:''}`;mvEd='';show(cur,true)}).catch(whErr);
 });
 }
+/* ---------- import gudang dari file (Excel/CSV/ODS/PDF, bisa beberapa file) ---------- */
+let WHI=null,whiBusy='',whiErr='';
+const whNorm=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const WHSYN=Object.fromEntries(Object.entries({
+  kode:['kode','kode barang','kode material','part number','part no','p n','pn','no part','nomor part','item code','material','material no','material number','sku','stock code'],
+  n:['nama barang','nama','barang','nama material','deskripsi','description','item','item name','material description','uraian','spare part','sparepart','nama item'],
+  kat:['kategori','category','kelompok','group','jenis','jenis barang'],
+  u:['satuan','uom','unit','sat','unit of measure','base unit'],
+  q:['stok','stock','qty','quantity','jumlah','jml','stok sekarang','stok awal','stok akhir','on hand','saldo','sisa','stock on hand','unrestricted'],
+  m:['stok minimal','stok minimum','minimal','min','minimum','min stock','min stok','safety stock','rop','reorder point'],
+  lok:['lokasi rak','lokasi','rak','bin','location','storage','storage bin','lokasi penyimpanan'],
+  ket:['keterangan','ket','catatan','remarks','remark','note','notes','keperluan'],
+  d:['tanggal','tgl','date','tanggal masuk','tanggal keluar','posting date','tgl masuk','tgl keluar'],
+  w:['pemasok','supplier','vendor','toko','penerima','pic','penerima pic','diterima oleh','requester','pengambil','diambil oleh'],
+  doc:['no po dokumen','no po','po','po number','dokumen','no dokumen','nomor dokumen','no wo','wo','no wo notifikasi','notifikasi','surat jalan','no surat jalan','do','no do','reservasi','no reservasi']
+}).map(([k,a])=>[k,a.map(whNorm)]));
+function whHead(row,kind){const F=kind==='wh'?['kode','n','kat','u','q','m','lok','ket']:['d','kode','n','q','u','w','doc','ket'];const C=[];
+  (row||[]).forEach((h,i)=>{if(h instanceof Date)return;const t=whNorm(h);if(!t||t.length>45)return;F.forEach(f=>{let sc=0;WHSYN[f].forEach(s=>{if(t===s)sc=3;else if(sc<2&&(t.startsWith(s+' ')||t.endsWith(' '+s)))sc=2});if(sc)C.push({i,f,sc})})});
+  C.sort((a,b)=>b.sc-a.sc||a.i-b.i);const M={},used=new Set();C.forEach(c=>{if(M[c.f]!=null||used.has(c.i))return;M[c.f]=c.i;used.add(c.i)});return M}
+function whNum(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;if(v instanceof Date)return null;let s=String(v).replace(/[^\d.,-]/g,'');if(!/\d/.test(s))return null;
+  const ld=s.lastIndexOf('.'),lc=s.lastIndexOf(',');
+  if(ld>=0&&lc>=0)s=lc>ld?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(lc>=0)s=/^-?\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
+  else if(ld>=0&&/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=parseFloat(s);return isFinite(n)?n:null}
+function whDate(v){if(v==null||v==='')return '';if(v instanceof Date)return isNaN(v)?'':key(new Date(v.getTime()+432e5));
+  if(typeof v==='number'){if(v>20000&&v<80000){const D=new Date(Math.round((v-25569)*864e5));return `${D.getUTCFullYear()}-${pad(D.getUTCMonth()+1)}-${pad(D.getUTCDate())}`}return ''}
+  const s=String(v).trim();let m;const yy=y=>{y=+y;return y<100?2000+y:y};
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)))return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  if((m=s.match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{2,4})\b/))&&+m[2]>=1&&+m[2]<=12)return `${yy(m[3])}-${pad(+m[2])}-${pad(+m[1])}`;
+  if((m=s.match(/^(\d{1,2})[-\/. ]+([A-Za-z]{3})[A-Za-z]*[-\/. ,]+(\d{2,4})\b/))&&MON3[m[2].toUpperCase()])return `${yy(m[3])}-${pad(MON3[m[2].toUpperCase()])}-${pad(+m[1])}`;
+  return ''}
+async function whRowsXL(buf){const X=await loadLib('lib/xlsx.full.min.js','XLSX');const h=new Uint8Array(buf.slice(0,4)),bin=(h[0]===0x50&&h[1]===0x4B)||(h[0]===0xD0&&h[1]===0xCF)||h[0]===0x09||h[0]===0x03;const wb=X.read(buf,bin?{type:'array',cellDates:true}:{type:'array',raw:true});
+  return wb.SheetNames.map(n=>({name:n,rows:wb.Sheets[n]&&wb.Sheets[n]['!ref']?X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false}):[]}))}
+async function whRowsPDF(buf){const pages=await pdfItems(buf);const out=[];let cols=null;
+  pages.forEach(I=>{const L=[];[...I].sort((a,b)=>b.y-a.y||a.x-b.x).forEach(i=>{const l=L.find(l=>Math.abs(l.y-i.y)<3);if(l)l.it.push(i);else L.push({y:i.y,it:[i]})});let py=null;
+    L.forEach(l=>{l.it.sort((a,b)=>a.x-b.x);const txt=l.it.map(i=>i.s);const M=whHead(txt,'wh'),M2=whHead(txt,'masuk');
+      if((M.n!=null||M.kode!=null)&&Math.max(Object.keys(M).length,Object.keys(M2).length)>=2){cols=l.it;out.push(txt);py=l.y;return}
+      if(!cols)return;const row=cols.map(()=>'');l.it.forEach(i=>{let b=0;cols.forEach((c,j)=>{if(Math.abs(c.xc-i.xc)<Math.abs(cols[b].xc-i.xc))b=j});row[b]=(row[b]+' '+i.s).trim()});
+      row.gap=py==null?99:py-l.y;py=l.y;out.push(row)})});
+  return [{name:'PDF',rows:out}]}
+function whRecs(rows,kind,fname,pdf){let best=null;
+  for(let i=0;i<Math.min(rows.length,60);i++){const M=whHead(rows[i],kind);if(M.n==null&&M.kode==null)continue;if(kind!=='wh'&&M.q==null)continue;const c=Object.keys(M).length;if(c>=2&&(!best||c>best.c))best={i,M,c}}
+  if(!best)return null;const out=[];let lastGap=null;
+  for(let i=best.i+1;i<rows.length;i++){const R=rows[i];const g=f=>best.M[f]==null?'':R[best.M[f]];const t=f=>{const v=g(f);return v instanceof Date?'':String(v==null?'':v).replace(/\s+/g,' ').trim()};
+    const r={f:fname,kode:t('kode'),n:t('n'),kat:t('kat'),u:t('u'),lok:t('lok'),ket:t('ket'),w:t('w'),doc:t('doc')};
+    if(!r.n&&!r.kode)continue;
+    if(/^(sub\s*)?total\b|^grand\s*total|^jumlah\b/i.test(r.n||r.kode))continue;
+    if(WHSYN.n.includes(whNorm(r.n))||WHSYN.kode.includes(whNorm(r.kode)))continue;
+    const qv=g('q'),q=whNum(qv);if(q!=null)r.q=q;if(!r.u&&typeof qv==='string'){const m=qv.trim().match(/\d\s*([a-z]{2,8})\.?$/i);if(m)r.u=m[1].toLowerCase()}
+    const m=whNum(g('m'));if(m!=null)r.m=m;if(best.M.d!=null)r.d=whDate(g('d'));
+    if(pdf&&out.length&&r.n&&!r.kode&&r.q==null&&!r.d&&R.gap!=null&&lastGap!=null&&R.gap<=lastGap*0.8){out[out.length-1].n+=' '+r.n;continue}
+    if(pdf&&r.q==null&&!r.kode)continue;if(pdf)lastGap=R.gap;out.push(r)}
+  return out}
+function whiPlan(){const W=WHI,kind=W.kind,I=whItems(),today=key(new Date());const byK={},byN={};
+  const reg=s=>{if(s.kode)byK[String(s.kode).toLowerCase()]=s;byN[String(s.n).toLowerCase()]=s};I.forEach(reg);
+  const find=r=>{const k=r.kode&&r.kode.toLowerCase(),n=r.n&&r.n.toLowerCase();if(k&&byK[k])return byK[k];const s=n&&byN[n];return s&&(!k||!s.kode)?s:null};
+  const st={},orig={},isNew=new Set(),rows=[],moves=[];let seq=0;const nid=p=>p+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,4);
+  const R=W.rows.map((r,i)=>({r,i}));if(kind!=='wh')R.sort((a,b)=>(a.r.d||today)<(b.r.d||today)?-1:(a.r.d||today)>(b.r.d||today)?1:a.i-b.i);
+  R.forEach(({r,i})=>{if(W.x[i]){rows.push({r,i,st:'Tidak dipakai',c:''});return}
+    if(kind!=='wh'&&!(r.q>0)){rows.push({r,i,st:'Dilewati',c:'r',info:'jumlah kosong'});return}
+    let s=find(r);
+    if(!s){if(kind==='keluar'){rows.push({r,i,st:'Dilewati',c:'r',info:'barang belum ada di Stok gudang'});return}
+      if(!r.n){rows.push({r,i,st:'Dilewati',c:'r',info:'nama barang kosong'});return}
+      s={id:nid('wh:'),kode:r.kode||'',n:r.n,kat:'',u:r.u||'pcs',q:0,m:0,lok:'',ket:''};isNew.add(s.id);reg(s)}
+    if(!st[s.id]){st[s.id]={...s};orig[s.id]=JSON.stringify(whData(s))}
+    const c=st[s.id],b4=c.q,snap=JSON.stringify(whData(c));
+    if(kind==='wh'){['kode','kat','u','lok','ket'].forEach(f=>{if(r[f])c[f]=r[f]});if(r.n)c.n=r.n;if(r.m!=null)c.m=r.m;
+      if(W.mode==='add'){if(r.q>0){c.q=Math.round((c.q+r.q)*1000)/1000;moves.push({d:today,it:s.id,q:r.q,dir:'masuk',ket:'Import dari '+r.f})}}else if(r.q!=null)c.q=r.q}
+    else{const d=r.d||today;
+      if(whMoves(kind).some(m=>m.it===s.id&&m.d===d&&+m.q===r.q&&(m.doc||'')===(r.doc||''))){rows.push({r,i,st:'Sudah ada',c:'q',info:'catatan yang sama sudah tercatat'});return}
+      if(kind==='keluar'&&c.q<r.q){rows.push({r,i,st:'Dilewati',c:'r',info:`stok ${c.n} hanya ${nf(c.q)} ${c.u||''}`});return}
+      if(isNew.has(s.id)&&r.u)c.u=r.u;
+      c.q=Math.round((c.q+(kind==='masuk'?1:-1)*r.q)*1000)/1000;const o={d,it:s.id,q:r.q,dir:kind};['w','doc','ket'].forEach(k=>{if(r[k])o[k]=r[k]});if(kind==='keluar'&&!o.ket)o.ket='Import dari '+r.f;moves.push(o)}
+    const ch=JSON.stringify(whData(c))!==snap;
+    rows.push({r,i,id:s.id,st:isNew.has(s.id)?'Baru':kind!=='wh'?'OK':ch?'Diperbarui':'Sama',c:isNew.has(s.id)||ch||kind!=='wh'?'d':'',info:`${nf(b4)} → ${nf(c.q)} ${c.u||''}`})});
+  const list=[];let nNew=0,nUpd=0;
+  Object.entries(st).forEach(([id,c])=>{const d=whData(c);if(isNew.has(id)){nNew++;list.push([id,d])}else if(JSON.stringify(d)!==orig[id]){nUpd++;list.push([id,d])}});
+  moves.forEach(m=>{const c=st[m.it];list.push([nid('wm:'),{...m,n:c.n,u:c.u||'',by:(typeof user!=='undefined'&&user&&user.name)||''}])});
+  rows.sort((a,b)=>a.i-b.i);return {rows,list,nNew,nUpd,nMv:moves.length}}
+function whiView(kind){const isW=kind==='wh',ttl=isW?'Import barang dari file':'Import barang '+kind+' dari file';let body;
+  if(whiBusy)body=`<p class="hint">${esc(whiBusy)}</p>`;
+  else if(WHI&&WHI.kind===kind){const P=whiPlan(),S=P.rows,cnt=t=>S.filter(x=>x.st===t).length,MX=500;
+    const sm=isW?`${nf(P.nNew)} barang baru, ${nf(P.nUpd)} barang diperbarui${P.nMv?`, ${nf(P.nMv)} catatan barang masuk`:''}`:`${nf(P.nMv)} catatan barang ${kind}${P.nNew?`, ${nf(P.nNew)} barang baru ditambahkan ke Stok gudang`:''}`;
+    const sk=['Dilewati','Sudah ada','Tidak dipakai','Sama'].map(t=>cnt(t)?`${nf(cnt(t))} ${t.toLowerCase()}`:'').filter(Boolean).join(', ');
+    const cell=v=>`<td>${esc(v==null||v===''?'—':v)}</td>`;
+    const head=isW?'<th>Kode</th><th>Nama barang</th><th>Kategori</th><th>Satuan</th><th class="num">Stok di file</th><th class="num">Minimal</th><th>Lokasi rak</th><th>Stok lama → baru</th>':`<th>Tanggal</th><th>Kode</th><th>Barang</th><th class="num">Jumlah</th><th>Satuan</th><th>${kind==='masuk'?'Pemasok':'Penerima / PIC'}</th><th>Dokumen</th><th>Keterangan</th><th>Stok lama → baru</th>`;
+    const tr=S.slice(0,MX).map(x=>{const r=x.r;return `<tr${W_X(x)}><td><input type="checkbox" data-whix="${x.i}"${WHI.x[x.i]?'':' checked'}></td><td><span class="pill ${x.c}">${esc(x.st)}</span></td>${isW?[r.kode,r.n,r.kat,r.u,r.q!=null?nf(r.q):'',r.m!=null?nf(r.m):'',r.lok].map(cell).join(''):[r.d?fmtD(r.d):'hari ini',r.kode,r.n,nf(r.q||0),r.u,r.w,r.doc,r.ket].map(cell).join('')}<td>${esc(x.info||'')}</td></tr>`}).join('');
+    body=`<p style="margin:0 0 6px"><b>${nf(WHI.rows.length)} baris</b> terbaca dari ${WHI.ok.map(esc).join(', ')}.</p>${WHI.bad.length?`<p class="hint" style="color:#c0392b;margin:0 0 6px">Tidak terbaca: ${WHI.bad.map(esc).join(' · ')}</p>`:''}
+    ${isW?`<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">Angka stok di file dianggap<select data-whimode style="width:auto"><option value="set"${WHI.mode==='set'?' selected':''}>Stok sekarang (stok opname, stok diganti)</option><option value="add"${WHI.mode==='add'?' selected':''}>Barang masuk (ditambahkan ke stok dan dicatat di Barang masuk)</option></select></label>`:''}
+    <p class="hint" style="margin:0 0 10px">Akan disimpan: ${sm}.${sk?' Tidak ikut: '+sk+'.':''} Hilangkan centang untuk baris yang tidak mau dipakai.</p>
+    <div class="scroll" style="max-height:440px"><table class="stack"><thead><tr><th><input type="checkbox" data-whiall${Object.keys(WHI.x).length?'':' checked'}></th><th>Status</th>${head}</tr></thead><tbody>${tr}</tbody></table></div>${S.length>MX?`<p class="hint">Menampilkan ${MX} baris pertama dari ${nf(S.length)}. Semua baris tetap ikut disimpan.</p>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" data-whisave="1" style="width:auto"${P.list.length?'':' disabled'}>💾 Simpan ${nf(P.list.length)} perubahan</button><button class="btn lite" type="button" data-whino="1" style="width:auto">Batal</button></div>`}
+  else body=`<label class="up"><span>Pilih file (Excel, CSV, ODS atau PDF, bisa beberapa sekaligus)</span><input type="file" id="whfile" data-k="${kind}" multiple accept="application/pdf,.pdf,${XLS_ACC}"></label>
+    <p class="hint" style="margin:6px 0 0">Website mencari baris judul tabel secara otomatis di semua sheet dan halaman. ${isW?'Kolom yang dikenali: Kode / Part number, Nama barang / Deskripsi, Kategori, Satuan / UoM, Stok / Qty, Stok minimal, Lokasi rak, Keterangan. Barang yang kode atau namanya sudah ada akan diperbarui, yang belum ada ditambahkan.':`Kolom yang dikenali: Tanggal, Kode / Part number, Nama barang, Jumlah / Qty, Satuan, ${kind==='masuk'?'Pemasok / Vendor, No. PO / dokumen':'Penerima / PIC, No. WO'}, Keterangan. Stok otomatis ${kind==='masuk'?'bertambah. Barang yang belum ada di Stok gudang otomatis ditambahkan.':'berkurang. Barang yang belum ada atau stoknya tidak cukup dilewati.'}`} File hasil Export Excel dari halaman ini juga bisa diupload lagi. Sebelum disimpan, hasilnya ditampilkan dulu untuk dicek.</p>${whiErr?`<p class="hint" style="color:#c0392b">${esc(whiErr)}</p>`:''}`;
+  return `<div class="card" id="whimp" style="margin-bottom:16px"><div class="calhead"><h2>${ttl}</h2></div>${body}</div>`}
+const W_X=x=>WHI.x[x.i]?' style="opacity:.5"':'';
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.matches&&t.matches('[data-whimode]')&&WHI){WHI.mode=t.value;show(cur,true);return}
+  if(t.matches&&t.matches('[data-whix]')&&WHI){const i=+t.dataset.whix;if(t.checked)delete WHI.x[i];else WHI.x[i]=1;show(cur,true);return}
+  if(t.matches&&t.matches('[data-whiall]')&&WHI){WHI.x={};if(!t.checked)WHI.rows.forEach((_,i)=>WHI.x[i]=1);show(cur,true);return}
+  if(t.id!=='whfile'||!t.files.length)return;if(!CANED())return;const kind=t.dataset.k,fs=[...t.files];
+  WHI=null;whiErr='';flash='';const rows=[],ok=[],bad=[];
+  for(const f of fs){whiBusy=`Membaca ${f.name}${fs.length>1?` (${ok.length+bad.length+1} dari ${fs.length} file)`:''}…`;show(cur,true);
+    try{const buf=await f.arrayBuffer();const pdf=isPDFbuf(buf);const tabs=pdf?await whRowsPDF(buf):await whRowsXL(buf);let n=0;
+      tabs.forEach(tb=>{const R=whRecs(tb.rows,kind,f.name,pdf);if(R){R.forEach(x=>rows.push(x));n+=R.length}});
+      if(!n)throw new Error('tabel barang tidak ditemukan (perlu kolom nama atau kode barang'+(kind==='wh'?'':' dan jumlah')+')');ok.push(`${f.name} (${nf(n)} baris)`)}catch(er){bad.push(f.name+': '+(er.message||er))}}
+  whiBusy='';if(rows.length)WHI={kind,rows,ok,bad,mode:'set',x:{}};else whiErr='Tidak ada data yang terbaca. '+bad.join(' · ');show(cur,true)});
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-whino]')){WHI=null;whiErr='';show(cur,true);return}
+  const b=t.closest('[data-whisave]');if(!b||!WHI)return;if(!CANED())return;const P=whiPlan();if(!P.list.length)return;const kind=WHI.kind;
+  b.disabled=true;b.textContent='Menyimpan…';
+  (typeof saveMany==='function'?saveMany(P.list,b):calSaveList(P.list)).then(()=>{WHI=null;flash=kind==='wh'?`Import selesai: ${nf(P.nNew)} barang baru, ${nf(P.nUpd)} barang diperbarui${P.nMv?`, ${nf(P.nMv)} catatan barang masuk`:''}.`:`Import selesai: ${nf(P.nMv)} catatan barang ${kind} tersimpan${P.nNew?`, ${nf(P.nNew)} barang baru ditambahkan`:''}. Stok sudah disesuaikan.`;show(cur,true);const f=document.getElementById('whtop');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}).catch(er=>{b.disabled=false;b.textContent='💾 Simpan';flash=er&&er.message?er.message:String(er);show(cur,true)})});
 /* ---------- Dashboard maintenance ---------- */
 const GRC={pompa:['Pompa','#2f6fd0'],engine:['Engine','#0B2A5B'],bpu:['BPU','#8e7cc3']};
 function sbarsHTML(per,cols,labels,unit){
@@ -1506,7 +1619,7 @@ document.addEventListener('click',e=>{
     sv.disabled=true;sv.textContent='Menyimpan…';
     calSaveList(list).then(()=>{opClose();flash=`Pilihan ${ch.join(', ')} diperbarui.`;show(cur,true)}).catch(er=>{sv.disabled=false;sv.textContent='Simpan semua';alertEd(er)});return}
 });
-const EDSEL='[data-spxon],[data-spxsave],[data-spu],[data-snadel],[data-spsel],[data-spselall],[data-spbdelok],.edb,[data-bulk],[data-sel],[data-selall],[data-selfilter],[data-selnone],[data-edreset],[data-eedit],[data-qedit],[data-qreset],[data-lhedit],[data-lhreset],[data-mved],[data-mvdel],[data-mvdelok],[data-whed],[data-whdel],[data-whdelok],[data-spe],[data-caldel],[data-caldelok],[data-calsave],[data-tydel],[data-eqisave],[data-eqirevert],[data-upsave],[data-opm],[data-sps],[data-spr],[data-done],#calpdf,#drx,#eqfile';
+const EDSEL='[data-spxon],[data-spxsave],[data-spu],[data-snadel],[data-spsel],[data-spselall],[data-spbdelok],.edb,[data-bulk],[data-sel],[data-selall],[data-selfilter],[data-selnone],[data-edreset],[data-eedit],[data-qedit],[data-qreset],[data-lhedit],[data-lhreset],[data-mved],[data-mvdel],[data-mvdelok],[data-whed],[data-whdel],[data-whdelok],[data-spe],[data-caldel],[data-caldelok],[data-calsave],[data-tydel],[data-eqisave],[data-eqirevert],[data-upsave],[data-opm],[data-sps],[data-spr],[data-done],#calpdf,#drx,#eqfile,#whfile,[data-whisave]';
 const EDFORMS=new Set(['spuf','snaf','spbf','edf','bef','cf','spf','tyf','qef','whf','mf']);
 ['click','change','input','submit'].forEach(t=>document.addEventListener(t,e=>{if(CANED()||!e.target||!e.target.closest)return;
   const hit=t==='submit'?EDFORMS.has(e.target.id):e.target.closest(EDSEL)||(e.target.form&&EDFORMS.has(e.target.form.id)&&t!=='input');
