@@ -180,6 +180,8 @@ aside{overflow-y:auto}
 .ntoast p{margin:4px 0 2px;font-weight:600;color:var(--head)}.ntoast small{color:var(--mute);font-size:12px;display:block}
 .me div:last-child{line-height:1.2}
 .me small{display:block;font-size:12px;color:var(--blue-d)}
+.av.img{background-size:cover;background-position:center;color:transparent}.me:hover{border-color:var(--blue)}
+.pfav{width:96px;height:96px;border-radius:50%;background:#0B2A5B center/cover no-repeat;color:#fff;display:grid;place-items:center;font-size:36px;font-weight:800;flex:none}
 .logout{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#fde5e5;color:#d02a2a;font-weight:700;cursor:pointer}
 .logout svg{width:18px;height:18px}
 .logout:hover{filter:brightness(.96)}
@@ -729,7 +731,7 @@ select.sps{min-width:175px}
     <div class="bar">
       <h1 id="ttl">Dashboard</h1>
       <div class="nwrap"><button class="bell" id="bell" aria-label="Notifikasi" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><em id="bn">0</em></button><div class="drop hide" id="drop"></div></div>
-      <div class="me"><div class="av" id="av">A</div><div><span id="nm">Pengguna</span><small id="rlv">Sr. Technician Mechanical Rotary</small></div></div>
+      <div class="me" id="me" role="button" tabindex="0" title="Profil saya" style="cursor:pointer"><div class="av" id="av">A</div><div><span id="nm">Pengguna</span><small id="rlv">Sr. Technician Mechanical Rotary</small></div></div>
       <button class="logout" id="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button>
     </div>
     <div id="pg" class="view"></div>
@@ -760,7 +762,7 @@ icons.bpu='<path d="M3 21h18M7 21l4-11 4 11M4 7l14-3M11 10V5.5M18 4v9"/><circle 
 icons.equip='<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>';icons.hist='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 icons.users='<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a7 7 0 0 0-4-6.3"/>';
 const pages=[['dasbor','Dashboard'],['daily','Daily Report'],['equip','Equipment'],'History Equipment',{g:'Pompa',ic:'pompa',items:[['cen','Pompa Centrifugal'],['plg','Pompa Plunger'],['rec','Pompa Reciprocating']]},{g:'Engine',ic:'engine',items:[['cat','Engine Caterpillar'],['mnr','Engine Minor']]},{g:'BPU',ic:'bpu',items:[['bpu','BPU / SRP']]},'Perawatan',{g:'Kalender',ic:'kalender',items:[['spm','Schedule PM'],['kcm','Kalender CM'],['kpdm','Kalender PdM']]},{g:'Gudang',ic:'gudang',items:[['stok','Stok gudang'],['masuk','Barang masuk'],['keluar','Barang keluar'],['habis','Barang habis']]},'Admin',['users','Kelola User']];
-const pageList=pages.flatMap(p=>Array.isArray(p)?[p]:p.items||[]);
+const pageList=pages.flatMap(p=>Array.isArray(p)?[p]:p.items||[]);pageList.push(['profil','Profil saya']);
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
 ['spm','kcm','kpdm'].forEach(k=>icons[k]=icons.kalender);icons.stok=icons.gudang;
 const mItem=(p,sub)=>`<button data-p="${p[0]}" title="${p[1]}"${sub?' class="si"':''}>${icons[p[0]]?svg(p[0]):''}<span class="t">${p[1]}</span></button>`;
@@ -1103,6 +1105,7 @@ const views={
   kpdm:()=>calView('PdM'),
   equip:()=>equipView(),
   users:()=>usersView(),
+  profil:()=>profView(),
   daily:()=>drView(),
   habis:()=>habisView()
 };
@@ -2418,7 +2421,7 @@ function show(p,keep){
   if(p==='kalender')p='spm';
   if(!views[p])p='dasbor';
   if(p!==cur){filter='Semua';flash='';if(RC[p])Object.assign(eqF,{ej:'Semua',em:'Semua',ty:'Semua',from:'2026-01-01',to:DMAX,sx:'Semua',l:'Semua',stf:'Semua',q:'',page:0,open:-1});if(RC[p]&&EQJ){eqF.q=EQJ;EQJ='';eqTab='list'}}
-  cur=p;paintBell();$('#sample').classList.toggle('hide',p==='daily'||p==='users'||!!RC[p]);
+  cur=p;paintBell();$('#sample').classList.toggle('hide',p==='daily'||p==='users'||p==='profil'||!!RC[p]);
   $('#ttl').textContent=pageList.find(x=>x[0]===p)[1];
   const pg=$('#pg');
 pg.innerHTML=views[p]();
@@ -2585,16 +2588,45 @@ $('#pg').addEventListener('click',e=>{
   if(t.dataset.udelok){umDo({action:'delete',id:t.dataset.udelok},'User berhasil dihapus.');return}
   if(t.dataset.ucancel){UM.del=null;UM.pw=null;show('users',true);return}
 });
+let MYAV='',MYEMAIL='',PF={msg:'',err:'',busy:false,av:null};
+function paintAv(){const a=$('#av');if(!a||!user)return;a.textContent=String(user.name||'?')[0].toUpperCase();a.classList.toggle('img',!!MYAV);a.style.backgroundImage=MYAV?`url("${MYAV}")`:''}
+function profView(){
+  if(!SB)return `<div class="card"><p class="empty">Edit profil hanya tersedia di website utama (ram-rotary.vercel.app), karena perlu login akun.</p></div>`;
+  const av=PF.av!==null?PF.av:MYAV;
+  return `<div class="two"><div class="card"><h2>Profil saya</h2>${PF.msg?`<p class="hint" style="color:#1F7A4D">${esc(PF.msg)}</p>`:''}${PF.err?`<p class="err" role="alert">${esc(PF.err)}</p>`:''}
+  <form class="addf" id="pff" style="grid-template-columns:minmax(0,1fr)">
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="pfav" style="${av?`background-image:url('${av}');color:transparent`:''}">${esc(String(user.name||'?')[0].toUpperCase())}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lite" type="button" data-pfpick="1" style="width:auto">Ganti foto</button><input type="file" id="pfimg" accept="image/*" class="hide">${av?'<button class="btn lite" type="button" data-pfnoav="1" style="width:auto">Hapus foto</button>':''}</div></div>
+    <label>Email<input value="${esc(MYEMAIL)}" disabled></label>
+    <label>Nama tampilan<input name="n" value="${esc(user.name||'')}" required minlength="2" maxlength="60"></label>
+    <label>Role<input value="${esc(user.role||'')}" disabled></label>
+    <button class="btn" type="submit" style="width:auto"${PF.busy?' disabled':''}>${PF.busy?'Menyimpan…':'Simpan profil'}</button></form></div>
+  <div class="card"><h2>Ganti kata sandi</h2><form class="addf" id="pwf" style="grid-template-columns:minmax(0,1fr)" autocomplete="off">
+    <label>Kata sandi sekarang<input type="password" name="o" required autocomplete="current-password"></label>
+    <label>Kata sandi baru<input type="password" name="a" required minlength="6" autocomplete="new-password"></label>
+    <label>Ulangi kata sandi baru<input type="password" name="b" required minlength="6" autocomplete="new-password"></label>
+    <button class="btn" type="submit" style="width:auto"${PF.busy?' disabled':''}>Ganti kata sandi</button>
+    <p class="hint" style="margin:0">Minimal 6 karakter. Role dan hak admin hanya bisa diubah oleh admin di Kelola User.</p></form></div></div>`}
+function pfImg(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=()=>no(new Error('Foto gagal dibaca'));r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('Format foto tidak didukung'));im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);ok(c.toDataURL('image/jpeg',0.82))};im.src=r.result};r.readAsDataURL(file)})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pfpick]')){const i=document.getElementById('pfimg');if(i)i.click();return}if(e.target.closest('#me')){location.hash='profil';show('profil');return}if(e.target.closest('[data-pfnoav]')){PF.av='';PF.msg='Foto akan dihapus setelah Anda klik Simpan profil.';show('profil',true)}});
+document.addEventListener('keydown',e=>{if(e.target.id==='me'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='profil';show('profil')}});
+document.addEventListener('change',e=>{if(e.target.id!=='pfimg'||!e.target.files[0])return;pfImg(e.target.files[0]).then(d=>{PF.av=d;PF.err='';PF.msg='Foto siap. Klik Simpan profil untuk menyimpan.';show('profil',true)}).catch(er=>{PF.err=er.message;show('profil',true)})});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='pff'&&f.id!=='pwf')return;e.preventDefault();e.stopPropagation();if(!SB)return;PF.msg='';PF.err='';
+  if(f.id==='pff'){const n=f.n.value.replace(/\s+/g,' ').trim();if(n.length<2){PF.err='Nama minimal 2 karakter.';show('profil',true);return}const av=PF.av!==null?PF.av:MYAV;
+    PF.busy=true;show('profil',true);try{const {error}=await SB.rpc('update_my_profile',{p_name:n,p_avatar:av||''});if(error)throw new Error(error.message);user.name=n;MYAV=av||'';PF.av=null;$('#nm').textContent=n;paintAv();PF.msg='Profil tersimpan.'}catch(er){PF.err='Gagal menyimpan: '+er.message}PF.busy=false;show('profil',true);return}
+  const o=f.o.value,a=f.a.value,b=f.b.value;if(a.length<6){PF.err='Kata sandi baru minimal 6 karakter.';show('profil',true);return}if(a!==b){PF.err='Ulangan kata sandi baru tidak sama.';show('profil',true);return}
+  PF.busy=true;show('profil',true);try{const v=await SB.auth.signInWithPassword({email:MYEMAIL,password:o});if(v.error)throw new Error('Kata sandi sekarang salah.');const {error}=await SB.auth.updateUser({password:a});if(error)throw new Error(error.message);PF.msg='Kata sandi berhasil diganti.'}catch(er){PF.err=er.message}PF.busy=false;show('profil',true)},true);
 async function sbProfile(u){
   const fb=u.email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-  let p=null;try{const r=await SB.from('profiles').select('name,role,is_admin').eq('id',u.id).maybeSingle();p=r.data}catch(_){}
+  let p=null;try{let r=await SB.from('profiles').select('name,role,is_admin,avatar').eq('id',u.id).maybeSingle();if(r.error)r=await SB.from('profiles').select('name,role,is_admin').eq('id',u.id).maybeSingle();p=r.data}catch(_){}
+  MYAV=(p&&p.avatar)||'';MYEMAIL=u.email||'';
   return {name:(p&&p.name)||fb,role:(p&&p.role)||'Sr. Technician Mechanical Rotary',admin:!!(p&&p.is_admin)};
 }
 function enter(name,role,admin){
   if(window.__ltHook&&window.__ltHook(arguments,enter))return;
   user={name,role:role||'Sr. Technician Mechanical Rotary',admin:!!admin};umMenu(!!SB&&user.admin);UM.list=null;UM.msg='';UM.err='';
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
-  $('#nm').textContent=name;$('#rlv').textContent=user.role;$('#av').textContent=name[0].toUpperCase();
+  $('#nm').textContent=name;$('#rlv').textContent=user.role;paintAv();
   if(SB){sbEdits();EQerr='';loadEQ()}
   loadDR();
   const h=location.hash.slice(1);show(views[h]||h==='kalender'?h:'dasbor');
