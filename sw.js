@@ -7,6 +7,7 @@ const VERSI = 'ram-rotary-v1';
 const INTI = [
   './',
   'config.js',
+  'manifest.webmanifest',
   'logo.png',
   'favicon.png',
   'phr-logo.png',
