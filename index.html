@@ -652,6 +652,8 @@ select.sps{min-width:175px}
  .mx-cropc b{font-size:18px;color:var(--head)}.mx-cropc p{margin:0;font-size:13px;color:var(--mute);text-align:center}
  .mx-cropc input[type=range]{width:240px;accent-color:#2453e6}
  .mx-cropb{display:flex;gap:10px;width:100%}
+ .mx-pwsh .mx-pw label:last-child{border-bottom:0}
+ button.mx-row .mx-rv svg{color:#b6bdc8}
  .mx-grp{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
  .mx-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--head);font-weight:500}
  .mx-row:last-child{border-bottom:0}button.mx-row{cursor:pointer}button.mx-row:active{background:#f6f8fc}
@@ -3397,7 +3399,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
   const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const KEY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-  function mAcc(){const nm=user&&user.name||'Pengguna',av=PF.av!==null?PF.av:MYAV;
+  function mAcc(){const nm=user&&user.name||'Pengguna',av=PF.av!==null?PF.av:MYAV;if(MX.pw&&PF.msg&&!PF.err&&/sandi/i.test(PF.msg)){MX.pw=false;MX.pwv={}}
     const row=(bg,ic,l,v,attr)=>`<${attr?'button type="button" '+attr:'div'} class="mx-row"><span class="mx-ri" style="background:${bg}">${ic}</span>${l}<span class="mx-rv">${v||''}</span></${attr?'button':'div'}>`;
     const inst=!$('#pwaBtn').classList.contains('hide');
     const crop=PF.src?`<div class="mx-crop"><div class="mx-cropc"><b>Atur foto profil</b><p>Geser foto untuk mengatur posisi, dan pakai slider untuk zoom.</p><div class="pfvp" id="pfvp"><img id="pfci" src="${PF.src}" alt="" draggable="false"></div>
@@ -3408,13 +3410,15 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
       <label class="mx-nm"><input name="n" value="${esc(nm)}" required minlength="2" maxlength="60" aria-label="Nama tampilan" enterkeyhint="done"><span>${PEN}</span></label>
       <small>${esc(user&&user.role||'')}${MYEMAIL?' · '+esc(MYEMAIL):''}</small>
       ${av?'<button type="button" class="mx-lnk" data-pfnoav="1">Hapus foto</button>':''}
-      ${PF.busy?'<p class="mx-msg">Menyimpan…</p>':PF.err?`<p class="mx-msg err" role="alert">${esc(PF.err)}</p>`:PF.msg?`<p class="mx-msg ok">${esc(PF.msg)}</p>`:''}</form>
-      <div class="mx-sect"><h3>Ubah kata sandi</h3></div>
-      <form id="pwf" class="mx-grp mx-pw" autocomplete="off">
-        <label><span class="mx-ri" style="background:#0f172a">${KEY}</span><input type="password" name="o" required placeholder="Kata sandi sekarang" autocomplete="current-password"></label>
-        <label><span class="mx-ri" style="background:#2453e6">${KEY}</span><input type="password" name="a" required minlength="6" placeholder="Kata sandi baru (min. 6)" autocomplete="new-password"></label>
-        <label><span class="mx-ri" style="background:#2453e6">${KEY}</span><input type="password" name="b" required minlength="6" placeholder="Ulangi kata sandi baru" autocomplete="new-password"></label>
-        <div class="mx-pwb"><button type="submit" class="mx-b1"${PF.busy?' disabled':''}>Simpan kata sandi</button></div></form>
+      ${MX.pw?'':PF.busy?'<p class="mx-msg">Menyimpan…</p>':PF.err?`<p class="mx-msg err" role="alert">${esc(PF.err)}</p>`:PF.msg?`<p class="mx-msg ok">${esc(PF.msg)}</p>`:''}</form>
+      <div class="mx-sect"><h3>Keamanan</h3></div><div class="mx-grp">${row('#0f172a',KEY,'Ubah kata sandi',IC.chev,'data-mxpw="1"')}</div>
+      ${MX.pw?`<div class="mx-crop" data-mxpwbg="1"><form id="pwf" class="mx-cropc mx-pwsh" autocomplete="off"><b>Ubah kata sandi</b>
+        <div class="mx-grp mx-pw" style="width:100%">
+        <label><span class="mx-ri" style="background:#0f172a">${KEY}</span><input type="password" name="o" value="${esc((MX.pwv||{}).o||'')}" required placeholder="Kata sandi lama" autocomplete="current-password"></label>
+        <label><span class="mx-ri" style="background:#2453e6">${KEY}</span><input type="password" name="a" value="${esc((MX.pwv||{}).a||'')}" required minlength="6" placeholder="Kata sandi baru (min. 6)" autocomplete="new-password"></label>
+        <label><span class="mx-ri" style="background:#2453e6">${KEY}</span><input type="password" name="b" value="${esc((MX.pwv||{}).b||'')}" required minlength="6" placeholder="Ulangi kata sandi baru" autocomplete="new-password"></label></div>
+        ${PF.err?`<p class="mx-msg err" role="alert">${esc(PF.err)}</p>`:''}
+        <div class="mx-cropb"><button type="button" class="mx-b2" data-mxpw="0">Batal</button><button type="submit" class="mx-b1"${PF.busy?' disabled':''}>${PF.busy?'Menyimpan…':'Simpan'}</button></div></form></div>`:''}
       <div class="mx-sect"><h3>Aplikasi</h3></div><div class="mx-grp">
       ${inst?row('#2453e6',IC.dl,'Pasang aplikasi','','data-mxinst'):''}
       ${row('#0f8a5f',IC.sync,'Data',SB?'Tersambung ke database':'Mode contoh')}
@@ -3449,10 +3453,13 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     if(b=t.closest('[data-mxrep]')){mDetail(b.dataset.mxrep);return}
     if(b=t.closest('[data-mxwk]')){MX.wk+=+b.dataset.mxwk;MX.sel='';show(cur,true);return}
     if(b=t.closest('[data-mxd]')){MX.sel=b.dataset.mxd;show(cur,true);return}
+    if(b=t.closest('[data-mxpw]')){MX.pw=b.dataset.mxpw==='1';MX.pwv={};PF.err='';PF.msg='';show(cur,true);if(MX.pw)setTimeout(()=>{const i=document.querySelector('#pwf [name=o]');if(i)i.focus()},350);return}
+    if(t.matches('[data-mxpwbg]')){MX.pw=false;MX.pwv={};PF.err='';show(cur,true);return}
     if(t.closest('[data-mxout]')){$('#out').click();return}
     if(t.closest('[data-mxinst]')){$('#pwaBtn').click();return}
   });
   {const o=$('#out');if(o)o.getBoundingClientRect=function(){const m=document.querySelector('#pg [data-mxout]');return m&&mq.matches&&m.offsetParent?m.getBoundingClientRect():Element.prototype.getBoundingClientRect.call(this)}}
+  pgE.addEventListener('input',e=>{const f=e.target.form;if(f&&f.id==='pwf'&&MX.pw){(MX.pwv=MX.pwv||{})[e.target.name]=e.target.value}});
   let qT=0;pgE.addEventListener('input',e=>{if(e.target.id!=='mxq')return;MX.q=e.target.value;MX.n=40;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#mxlist');if(l)l.innerHTML=mRepRows()},180)});
   }
   const fIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
