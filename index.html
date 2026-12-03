@@ -538,6 +538,7 @@ select.sps{min-width:175px}
  #pg .card>.calhead .btn{width:auto!important;flex:none;min-height:0;padding:7px 12px;font-size:12.5px;border-radius:999px;white-space:nowrap}
 }
 @keyframes mGrow{from{transform:scaleY(0)}}
+@keyframes mxFade{from{opacity:0}}@keyframes mxUp{from{transform:translateY(100%)}}
 @keyframes mGrowX{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.sbars.mi .stk,.hb.mi b{animation:none}}
 
@@ -630,8 +631,27 @@ select.sps{min-width:175px}
  .mx-job .s{font-size:12px;color:var(--mute);margin-top:3px}.mx-job .due{font-size:11.5px;font-weight:700;color:#d62839;margin-top:6px}.mx-job .ok{font-size:11.5px;font-weight:700;color:#0f8a5f;margin-top:6px}
  /* akun */
  .mx-prof{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 6px;text-align:center}
- .mx-bigav{width:84px;height:84px;border-radius:50%;background:#2453e6 center/cover no-repeat;color:#fff;font-size:30px;font-weight:800;display:grid;place-items:center;border:4px solid #fff;box-shadow:0 6px 20px -8px rgba(36,83,230,.6)}
  .mx-prof b{font-size:19px;color:var(--head)}.mx-prof small{color:var(--mute)}
+ .mx-bigav{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:96px;height:96px;border-radius:50%;background:#2453e6 center/cover no-repeat;color:#fff;font-size:34px;font-weight:800;display:grid;place-items:center;border:4px solid #fff;box-shadow:0 6px 20px -8px rgba(36,83,230,.6)}
+ .mx-bigav:active{transform:scale(.96)}
+ .mx-cam{position:absolute;right:-4px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:#0f172a;color:#fff;display:grid;place-items:center;border:3px solid #f5f7fb}.mx-cam svg{width:15px;height:15px}
+ .mx-nm{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 10px;border-radius:12px;cursor:text;max-width:100%}
+ .mx-nm:focus-within{background:#fff;box-shadow:0 0 0 2px #2453e6}
+ .mx-nm input{all:unset;font-size:20px;font-weight:800;color:var(--head);text-align:center;field-sizing:content;min-width:4ch;max-width:70vw}
+ .mx-nm span{color:#97a0ae;display:grid}.mx-nm span svg{width:16px;height:16px}
+ .mx-lnk{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:#d62839;margin-top:2px}
+ .mx-msg{margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--mute)}.mx-msg.ok{color:#0f8a5f}.mx-msg.err{color:#d62839}
+ .mx-pw label{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:0}
+ .mx-pw input{all:unset;flex:1;min-width:0;font-size:15px;color:var(--head);height:28px}
+ .mx-pw input::placeholder{color:#97a0ae}
+ .mx-pwb{padding:12px 14px}
+ .mx-b1,.mx-b2{all:unset;box-sizing:border-box;cursor:pointer;flex:1;width:100%;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px;text-align:center}
+ .mx-b1{background:#2453e6;color:#fff}.mx-b2{background:#fff;border:1px solid var(--line);color:var(--head)}.mx-b1:disabled{opacity:.6}
+ .mx-crop{position:fixed;inset:0;z-index:97;background:rgba(11,15,23,.5);display:flex;align-items:flex-end;animation:mxFade .2s both}
+ .mx-cropc{width:100%;background:#fff;border-radius:28px 28px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;align-items:center;gap:12px;animation:mxUp .32s cubic-bezier(.2,.8,.2,1) both}
+ .mx-cropc b{font-size:18px;color:var(--head)}.mx-cropc p{margin:0;font-size:13px;color:var(--mute);text-align:center}
+ .mx-cropc input[type=range]{width:240px;accent-color:#2453e6}
+ .mx-cropb{display:flex;gap:10px;width:100%}
  .mx-grp{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
  .mx-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--head);font-weight:500}
  .mx-row:last-child{border-bottom:0}button.mx-row{cursor:pointer}button.mx-row:active{background:#f6f8fc}
@@ -3374,24 +3394,49 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   }
   function mCal(){return `<div class="mx-seg"><button type="button" class="${MX.j==='week'?'on':''}" data-mxj="week">Minggu ini</button><button type="button" class="${MX.j==='all'?'on':''}" data-mxj="all">Schedule PM</button></div>${MX.j==='week'?mWeek():''}`}
   /* ---- Akun ---- */
-  function mAcc(){const nm=user&&user.name||'Pengguna',av=typeof MYAV!=='undefined'?MYAV:'';
+  const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  const KEY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  function mAcc(){const nm=user&&user.name||'Pengguna',av=PF.av!==null?PF.av:MYAV;
     const row=(bg,ic,l,v,attr)=>`<${attr?'button type="button" '+attr:'div'} class="mx-row"><span class="mx-ri" style="background:${bg}">${ic}</span>${l}<span class="mx-rv">${v||''}</span></${attr?'button':'div'}>`;
     const inst=!$('#pwaBtn').classList.contains('hide');
-    return `<div class="mx"><div class="mx-prof"><div class="mx-bigav"${av?` style="background-image:url('${esc(av)}')"`:''}>${av?'':esc(nm[0].toUpperCase())}</div><b>${esc(nm)}</b><small>${esc(user&&user.role||'')}${typeof MYEMAIL!=='undefined'&&MYEMAIL?' · '+esc(MYEMAIL):''}</small></div>
+    const crop=PF.src?`<div class="mx-crop"><div class="mx-cropc"><b>Atur foto profil</b><p>Geser foto untuk mengatur posisi, dan pakai slider untuk zoom.</p><div class="pfvp" id="pfvp"><img id="pfci" src="${PF.src}" alt="" draggable="false"></div>
+      <input type="range" id="pfz" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><div class="mx-cropb"><button type="button" class="mx-b2" data-pfcropno="1">Batal</button><button type="button" class="mx-b1" data-pfcropok="1">Pakai foto</button></div></div></div>`:'';
+    return `<div class="mx">${crop}<form id="pff" class="mx-prof" autocomplete="off">
+      <button type="button" class="mx-bigav" data-pfpick="1" aria-label="Ganti foto profil"${av?` style="background-image:url('${esc(av)}')"`:''}>${av?'':esc(nm[0].toUpperCase())}<span class="mx-cam">${CAM}</span></button>
+      <input type="file" id="pfimg" accept="image/*" hidden>
+      <label class="mx-nm"><input name="n" value="${esc(nm)}" required minlength="2" maxlength="60" aria-label="Nama tampilan" enterkeyhint="done"><span>${PEN}</span></label>
+      <small>${esc(user&&user.role||'')}${MYEMAIL?' · '+esc(MYEMAIL):''}</small>
+      ${av?'<button type="button" class="mx-lnk" data-pfnoav="1">Hapus foto</button>':''}
+      ${PF.busy?'<p class="mx-msg">Menyimpan…</p>':PF.err?`<p class="mx-msg err" role="alert">${esc(PF.err)}</p>`:PF.msg?`<p class="mx-msg ok">${esc(PF.msg)}</p>`:''}</form>
+      <div class="mx-sect"><h3>Ubah kata sandi</h3></div>
+      <form id="pwf" class="mx-grp mx-pw" autocomplete="off">
+        <label><span class="mx-ri" style="background:#0f172a">${KEY}</span><input type="password" name="o" required placeholder="Kata sandi sekarang" autocomplete="current-password"></label>
+        <label><span class="mx-ri" style="background:#2453e6">${KEY}</span><input type="password" name="a" required minlength="6" placeholder="Kata sandi baru (min. 6)" autocomplete="new-password"></label>
+        <label><span class="mx-ri" style="background:#2453e6">${KEY}</span><input type="password" name="b" required minlength="6" placeholder="Ulangi kata sandi baru" autocomplete="new-password"></label>
+        <div class="mx-pwb"><button type="submit" class="mx-b1"${PF.busy?' disabled':''}>Simpan kata sandi</button></div></form>
       <div class="mx-sect"><h3>Aplikasi</h3></div><div class="mx-grp">
       ${inst?row('#2453e6',IC.dl,'Pasang aplikasi','','data-mxinst'):''}
       ${row('#0f8a5f',IC.sync,'Data',SB?'Tersambung ke database':'Mode contoh')}
       ${row(user&&user.admin?'#c77a0a':'#5b6474',IC.user,'Hak akses',user&&user.admin?'Admin':'Pengguna')}
-      ${row('#0f172a',IC.info,'Versi','1.0 · PWA')}</div>
-      <div class="mx-sect"><h3>Profil</h3></div></div>`;
+      ${row('#0f172a',IC.info,'Versi','1.0 · PWA')}</div></div>`;
   }
+  /* simpan otomatis: foto setelah dipotong, nama saat selesai diketik; mode contoh disimpan di perangkat saja */
+  document.addEventListener('click',e=>{if(!mq.matches||cur!=='profil')return;
+    if(e.target.closest('[data-pfcropok]')||e.target.closest('[data-pfnoav]')){const f=$('#pff');if(f&&PF.av!==null)setTimeout(()=>f.requestSubmit(),0)}});
+  document.addEventListener('change',e=>{if(!mq.matches||cur!=='profil')return;const t=e.target;if(t.name==='n'&&t.form&&t.form.id==='pff'&&t.value.trim()!==(user.name||''))t.form.requestSubmit()});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.name==='n'&&e.target.form&&e.target.form.id==='pff'){e.preventDefault();e.target.blur()}});
+  document.addEventListener('submit',e=>{const f=e.target;if(SB||(f.id!=='pff'&&f.id!=='pwf'))return;e.preventDefault();PF.err='';
+    if(f.id==='pwf'){const a=f.a.value,b=f.b.value;PF.msg='';if(a.length<6)PF.err='Kata sandi baru minimal 6 karakter.';else if(a!==b)PF.err='Ulangan kata sandi baru tidak sama.';else PF.msg='Mode contoh: kata sandi tidak diubah. Di website asli kata sandi langsung tersimpan.';show('profil',true);scrollTo(0,0);return}
+    const n=f.n.value.replace(/\s+/g,' ').trim();if(n.length<2){PF.err='Nama minimal 2 karakter.';show('profil',true);return}
+    const av=PF.av!==null?PF.av:MYAV;user.name=n;MYAV=av||'';PF.av=null;$('#nm').textContent=n;paintAv();PF.msg='Profil tersimpan (mode contoh, hanya di perangkat ini).';show('profil',true)},true);
   const mOut=()=>`<div class="mx"><button type="button" class="mx-out" data-mxout>${IC.out}Keluar</button></div>`;
   /* sambungkan ke halaman website (hanya di layar HP) */
   const O={dasbor:views.dasbor,daily:views.daily,spm:views.spm,profil:views.profil};
   views.dasbor=()=>{const h=O.dasbor();return mq.matches?mHome()+`<div class="mxw">${h}</div>`:h};
   views.daily=()=>!mq.matches?O.daily():mRep()+(MX.r==='ana'?O.daily():'');
   views.spm=()=>!mq.matches?O.spm():mCal()+(MX.j==='all'?O.spm():'');
-  views.profil=()=>!mq.matches?O.profil():mAcc()+O.profil()+mOut();
+  views.profil=()=>mq.matches?mAcc()+mOut():O.profil();
   mq.addEventListener&&mq.addEventListener('change',()=>{if(!app.classList.contains('hide')&&O[cur])show(cur,true)});
   const pgE=$('#pg');
   pgE.addEventListener('click',e=>{const t=e.target;let b;
