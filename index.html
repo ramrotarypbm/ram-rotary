@@ -840,8 +840,15 @@ select.sps{min-width:175px}
   .stack td select,.stack td input:not([type=checkbox]){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
   .stack td:has(select.sps){grid-column:1/-1}
   select.sps{font-size:13.5px}
+  /* cegah elemen melebar melewati layar (iOS lalu mengecilkan seluruh halaman) */
+  .main,#pg{min-width:0;max-width:100%;overflow-x:clip}
+  .addf>*{min-width:0}.addf select,.addf input:not([type=checkbox]){min-width:0;max-width:100%;width:100%}
+  table.stack{display:block;width:100%;max-width:100%}
+  .stack tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stack td>*{max-width:100%}
+  .rfield,.rfield select{min-width:0;max-width:100%;width:100%}
   /* Kelola User (mobile): kartu ringkas */
-  table.um tr{grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 16px;border-radius:18px}
+  table.um tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:14px 16px;border-radius:18px}
   table.um td:nth-child(1){font-weight:400}
   table.um td:nth-child(1) input{font-size:16.5px;font-weight:700;color:#0f172a;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:2px 0 6px;min-height:0;height:auto;background:transparent;box-shadow:none}
   table.um td:nth-child(1) input:focus{outline:0;border-bottom-color:var(--blue,#2f6fd0)}
