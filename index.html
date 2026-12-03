@@ -1699,10 +1699,10 @@ function dashView(){
   const D=DR?DR.filter(x=>x.d&&x.d.startsWith('2026')):[];
   const months=[...new Set(D.map(x=>x.m))].filter(Boolean).sort((a,b)=>a-b);
   const types=Object.keys(TYC).filter(t=>D.some(x=>x.ty===t));
-  const perT=months.map(m=>{const r=D.filter(x=>x.m===m);return {l:DMF[m-1]+' 2026',s:DM[m-1],n:r.length,t:types.map(t=>r.filter(x=>x.ty===t).length)}});
+  const perT=months.map(m=>{const r=D.filter(x=>x.m===m);return {l:mNmY(m),s:mNm(m),n:r.length,t:types.map(t=>r.filter(x=>x.ty===t).length)}});
   const G=Object.keys(GRC),cmG=D.filter(x=>x.ty==='Corrective Maintenance'&&x.k2&&RC[x.k2]);
-  const perG=months.map(m=>{const r=cmG.filter(x=>x.m===m);return {l:DMF[m-1]+' 2026',s:DM[m-1],n:r.length,t:G.map(g=>r.filter(x=>RC[x.k2].g===g).length)}});
-  const perC=months.map(m=>{const r=D.filter(x=>x.m===m),c=r.filter(x=>x.stat==='Completed').length;return {l:DMF[m-1]+' 2026',s:DM[m-1],n:r.length,c,p:r.length?Math.round(c/r.length*100):0}});
+  const perG=months.map(m=>{const r=cmG.filter(x=>x.m===m);return {l:mNmY(m),s:mNm(m),n:r.length,t:G.map(g=>r.filter(x=>RC[x.k2].g===g).length)}});
+  const perC=months.map(m=>{const r=D.filter(x=>x.m===m),c=r.filter(x=>x.stat==='Completed').length;return {l:mNmY(m),s:mNm(m),n:r.length,c,p:r.length?Math.round(c/r.length*100):0}});
   const cm=D.filter(x=>x.ty==='Corrective Maintenance');
   const topC=grp(cm.filter(x=>x.c!=='Lainnya'),'c').slice(0,6);
   const topU=grp(cm.filter(x=>x.u),'u').slice(0,8);
@@ -1946,8 +1946,8 @@ async function calSaveList(list){if(typeof saveMany==='function'){await saveMany
 const DM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const TYC={'Corrective Maintenance':'#e07b70','Preventive Maintenance':'#0B2A5B','Predictive Maintenance':'#8e7cc3','Small Project':'#2f6fd0','Support Activity':'#9aa7bb','—':'#d5dbe5'};
 let DR=null,drErr='',drTab='tren',drPage=0,drOpen=-1;
-let DMAX='2026-11-30';
-const drF={stf:'Semua',from:'2026-01-01',to:DMAX,e:'Semua',ty:'Semua',sx:'Semua',l:'Semua',q:'',u:'',c:'',so:'Terbaru'};
+let DMAX='2026-11-30';let DMIN='2025-06-01';
+const drF={stf:'Semua',from:DMIN,to:DMAX,e:'Semua',ty:'Semua',sx:'Semua',l:'Semua',q:'',u:'',c:'',so:'Terbaru'};
 // Pekerjaan yang sama = unit sama + judul pekerjaan sama. Entri "In Progress" otomatis dianggap Completed
 // kalau di laporan berikutnya (bulan yang sama atau bulan setelahnya) pekerjaan itu tercatat Completed,
 // dengan jeda antar laporan tidak lebih dari 30 hari.
@@ -1978,12 +1978,16 @@ function derive(o){
   if(o.k2)o.no=unitNo(o).trim();
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
 }
-function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d&&o.d.startsWith('2026'))o.m=+o.d.slice(5,7);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
+function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d)o.m=mIdx(o.d);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
 const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic','ag'];
 /* TOH/GOH/IOH selalu anggaran ABI */
 const OH_RE=/\b(toh|goh|ioh)\b|top[\s-]*over ?haul|general[\s-]*over ?haul|in[\s-]*frame[\s-]*over ?haul/i;
 function agOH(o){if(o.c==='Overhaul (TOH/GOH/IOH)'||OH_RE.test((o.jt||'')+' '+(o.t||'')))o.ag='ABI'}
-function applyEd(o){const e=EDITS[o.key];if(!e)return agOH(o);if(e.d&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)){o.d=e.d;o.m=+e.d.slice(5,7)}if(e.k2!=null&&e.k2!==o.k2){o.k2=e.k2;derive(o)}for(const f of ED_F)if(f!=='k2'&&e[f]!=null&&e[f]!=='')o[f]=e[f];if(e.stat)o.auto=null;o.edited=Object.keys(e).some(k=>k!=='ag'&&k!=='at');
+/* indeks bulan lintas tahun: Jan 2026 = 1, Des 2025 = 0, Jun 2025 = -6 */
+const mIdx=d=>(+String(d).slice(0,4)-2026)*12+(+String(d).slice(5,7));
+const mNm=(m,full)=>{const i=((m-1)%12+12)%12,y=2026+Math.floor((m-1)/12);return (full?DMF:DM)[i]+(y!==2026?(full?' '+y:" '"+String(y).slice(2)):'')};
+const mNmY=m=>{const i=((m-1)%12+12)%12,y=2026+Math.floor((m-1)/12);return DMF[i]+' '+y};
+function applyEd(o){const e=EDITS[o.key];if(!e)return agOH(o);if(e.d&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)){o.d=e.d;o.m=mIdx(e.d)}if(e.k2!=null&&e.k2!==o.k2){o.k2=e.k2;derive(o)}for(const f of ED_F)if(f!=='k2'&&e[f]!=null&&e[f]!=='')o[f]=e[f];if(e.stat)o.auto=null;o.edited=Object.keys(e).some(k=>k!=='ag'&&k!=='at');
   const TI='Tidak teridentifikasi',BL=[...new Set(['CAT','Caterpillar',...BRANDS.map(b=>b[0]),'Emsco','Gardner Denver','Dawson Downie','IDP','Torishima','KSB','Ebara','Jaffa','Ideco','National','Mudking','Rotor','Goulds','Allis Chalmers','Bukaka','Thomassen','Lufkin'])];
   if(e.un&&(!e.mk||!e.em)){const u=String(e.un).replace(/\s*No\.?\s*\d+\s*$/i,'').trim();const b=BL.find(b=>u.toLowerCase()===b.toLowerCase()||u.toLowerCase().startsWith(b.toLowerCase()+' '));
     if(b){if(!e.mk)o.mk=b==='Caterpillar'?'CAT':b;const rest=u.slice(b.length).trim();if(!e.em&&rest)o.em=/^arrow$/i.test(b)?'Arrow '+rest:rest}
@@ -1994,7 +1998,7 @@ function applyEd(o){const e=EDITS[o.key];if(!e)return agOH(o);if(e.d&&/^\d{4}-\d
   if((!o.ej||o.ej===TI)&&MODEL_J[o.em])o.ej=MODEL_J[o.em];
   agOH(o);
 }
-function rebuildDR(render){if(!IX)return;DR=RAW.map(mkRow);linkStatus();DR.forEach(applyEd);opApplyDR();{const mx=DR.reduce((a,x)=>x.d&&x.d>a?x.d:a,'');if(mx&&mx>DMAX){if(drF.to===DMAX)drF.to=mx;if(eqF.to===DMAX)eqF.to=mx;DMAX=mx}}if(render!==false||true){if(cur==='daily'||RC[cur]||cur==='dasbor'||cur==='equip'||cur==='spm'||cur==='kcm'||cur==='kpdm'||WHP.has(cur)){if(pgBusy()){pgPend=true;paintBell()}else show(cur,true)}else paintBell()}}
+function rebuildDR(render){if(!IX)return;DR=RAW.map(mkRow);linkStatus();DR.forEach(applyEd);opApplyDR();{const mn=DR.reduce((a,x)=>x.d&&x.d>'2000'&&x.d<a?x.d:a,'9999');if(mn<'9999'&&mn.slice(0,7)+'-01'!==DMIN){const o=DMIN;DMIN=mn.slice(0,7)+'-01';if(drF.from===o)drF.from=DMIN;if(eqF.from===o)eqF.from=DMIN}}{const mx=DR.reduce((a,x)=>x.d&&x.d>a?x.d:a,'');if(mx&&mx>DMAX){if(drF.to===DMAX)drF.to=mx;if(eqF.to===DMAX)eqF.to=mx;DMAX=mx}}if(render!==false||true){if(cur==='daily'||RC[cur]||cur==='dasbor'||cur==='equip'||cur==='spm'||cur==='kcm'||cur==='kpdm'||WHP.has(cur)){if(pgBusy()){pgPend=true;paintBell()}else show(cur,true)}else paintBell()}}
 function pgBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#pg')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 let pgPend=false;
 function edChanged(){if(IX){rebuildDR();return}if($('#app').classList.contains('hide'))return;if((WHP.has(cur)||cur==='dasbor'||cur==='spm'||cur==='kcm'||cur==='kpdm')&&!pgBusy())show(cur,true);else{if(pgBusy())pgPend=true;paintBell()}}
@@ -2193,10 +2197,10 @@ function drBase(){[['e','e'],['ty','ty'],['sx','st'],['l','l']].forEach(([f,k])=
 function drFilters(){
   const sel=(id,lab,list,v,op)=>`<label>${lab}<select data-df="${id}">${(op?opOpts(op,list):list).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   const mo=(id,lab,v)=>`<label>${lab}<select data-df="${id}">${DM.slice(0,11).map((m,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>${m} 2026</option>`).join('')}</select></label>`;
-  return `<div class="addf drf">${opBar(['dr:e','dr:ty','dr:st','dr:l'])}${`<label>Dari tanggal<input type="date" data-df="from" min="2025-12-01" max="2026-12-31" value="${drF.from}"></label><label>Sampai tanggal<input type="date" data-df="to" min="2025-12-01" max="2026-12-31" value="${drF.to}"></label>`}${sel('e','Equipment',['Semua',...uniq(DR,'e')],drF.e,'dr:e')}${sel('ty','Tipe maintenance',['Semua',...uniq(DR,'ty')],drF.ty,'dr:ty')}${DR.some(x=>x.ag)?sel('ag','Tipe anggaran',['Semua',...uniq(DR,'ag').filter(Boolean),'(kosong)'],drF.ag||'Semua',''):''}${sel('sx','Struktur',['Semua',...uniq(DR,'st')],drF.sx,'dr:st')}${sel('l','Lokasi',['Semua',...uniq(DR.filter(x=>drF.sx==='Semua'||x.st===drF.sx),'l')],drF.l,'dr:l')}</div>`;
+  return `<div class="addf drf">${opBar(['dr:e','dr:ty','dr:st','dr:l'])}${`<label>Dari tanggal<input type="date" data-df="from" min="2025-01-01" max="2026-12-31" value="${drF.from}"></label><label>Sampai tanggal<input type="date" data-df="to" min="2025-01-01" max="2026-12-31" value="${drF.to}"></label>`}${sel('e','Equipment',['Semua',...uniq(DR,'e')],drF.e,'dr:e')}${sel('ty','Tipe maintenance',['Semua',...uniq(DR,'ty')],drF.ty,'dr:ty')}${DR.some(x=>x.ag)?sel('ag','Tipe anggaran',['Semua',...uniq(DR,'ag').filter(Boolean),'(kosong)'],drF.ag||'Semua',''):''}${sel('sx','Struktur',['Semua',...uniq(DR,'st')],drF.sx,'dr:st')}${sel('l','Lokasi',['Semua',...uniq(DR.filter(x=>drF.sx==='Semua'||x.st===drF.sx),'l')],drF.l,'dr:l')}</div>`;
 }
 const inR=(x,F)=>!x.d||(x.d>=F.from&&x.d<=F.to);
-const monthsOf=F=>{const a=F.from<'2026'?1:+F.from.slice(5,7),b=F.to>'2026-12-31'?12:F.to<'2026'?1:+F.to.slice(5,7);const o=[];for(let m=a;m<=b;m++)o.push(m);return o};
+const monthsOf=F=>{const a=mIdx(F.from),b=mIdx(F.to);const o=[];for(let m=a;m<=b;m++)o.push(m);return o};
 const grp=(B,k)=>Object.entries(B.reduce((a,x)=>(a[x[k]]=(a[x[k]]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
 function drTrend(B){
   const months=monthsOf(drF);
@@ -2217,10 +2221,10 @@ function drTrend(B){
     <div class="card stat"><span>Unit / lokasi berbeda</span><b>${nf(new Set(B.map(x=>x.u)).size)}</b><small>yang muncul di laporan</small></div></div>
   <div class="card" style="margin-bottom:16px"><h2>Tren entri per bulan, menurut tipe maintenance</h2>
     <p class="legend">${types.map(t=>`<span><i style="background:${TYC[t]}"></i>${t}</span>`).join('')}</p>
-    <div class="sbars">${per.map(p=>`<div class="sb" title="${DM[p.m-1]}: ${p.n} entri"><em>${p.n}</em><div class="stk" style="height:${p.n/mx*100}%">${p.t.map((v,i)=>v?`<i style="flex:${v};background:${TYC[types[i]]}"></i>`:'').join('')}</div><span>${DM[p.m-1]}</span></div>`).join('')}</div>
+    <div class="sbars">${per.map(p=>`<div class="sb" title="${mNm(p.m)}: ${p.n} entri"><em>${p.n}</em><div class="stk" style="height:${p.n/mx*100}%">${p.t.map((v,i)=>v?`<i style="flex:${v};background:${TYC[types[i]]}"></i>`:'').join('')}</div><span>${mNm(p.m)}</span></div>`).join('')}</div>
   </div>
   <div class="card" style="margin-bottom:16px"><h2>Tren jenis masalah corrective per bulan</h2><p class="hint">Angka = jumlah entri laporan. Semakin gelap, semakin sering. Masalah dianalisis per pekerjaan dari judul dan detail laporan (komponen + gejala), 15 teratas ditampilkan; ${nf(cm.filter(x=>x.c==='Lainnya').length)} entri CM tidak menyebut masalahnya sehingga tidak dihitung di sini.</p>
-    <div class="scroll"><table class="hm"><thead><tr><th>Masalah</th>${months.map(m=>`<th class="num">${DM[m-1]}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>${hm.map(h=>`<tr><td>${esc(h.c)}</td>${h.v.map(v=>`<td class="num" style="background:rgba(11,42,91,${v?0.08+0.8*v/hmax:0});color:${v/hmax>0.5?'#fff':'inherit'}">${v||''}</td>`).join('')}<td class="num"><b>${h.v.reduce((a,b)=>a+b,0)}</b></td></tr>`).join('')||`<tr><td class="empty" colspan="${months.length+2}">Tidak ada data.</td></tr>`}</tbody></table></div></div>
+    <div class="scroll"><table class="hm"><thead><tr><th>Masalah</th>${months.map(m=>`<th class="num">${mNm(m)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>${hm.map(h=>`<tr><td>${esc(h.c)}</td>${h.v.map(v=>`<td class="num" style="background:rgba(11,42,91,${v?0.08+0.8*v/hmax:0});color:${v/hmax>0.5?'#fff':'inherit'}">${v||''}</td>`).join('')}<td class="num"><b>${h.v.reduce((a,b)=>a+b,0)}</b></td></tr>`).join('')||`<tr><td class="empty" colspan="${months.length+2}">Tidak ada data.</td></tr>`}</tbody></table></div></div>
   <div class="two"><div class="card"><h2>Entri per struktur</h2><p class="hint">Klik nama struktur untuk memfilter.</p><div class="hb">${grp(B,'st').map(([e,v],_,a)=>`<div><span><button class="lnk" data-dset="sx" data-dv="${esc(e)}">${esc(e||'—')}</button></span><i><b style="width:${v/a[0][1]*100}%"></b></i><em>${nf(v)}</em></div>`).join('')}</div></div>
   <div class="card"><h2>Entri per lokasi</h2><p class="hint">Klik nama lokasi untuk memfilter. Menampilkan 15 lokasi teratas.</p><div class="hb">${grp(B,'l').slice(0,15).map(([e,v],_,a)=>`<div><span><button class="lnk" data-dset="l" data-dv="${esc(e)}">${esc(e||'—')}</button></span><i><b style="width:${v/a[0][1]*100}%"></b></i><em>${nf(v)}</em></div>`).join('')}</div></div></div>
   <div class="card"><h2>Entri per jenis equipment</h2><div class="hb">${eq.map(([e,v])=>`<div><span>${esc(e)}</span><i><b style="width:${v/emax*100}%"></b></i><em>${nf(v)}</em></div>`).join('')}</div></div>`;
@@ -2366,21 +2370,26 @@ function xsn(x){const M=(MDR||{}).sn||[];const tt=['mt','t','jt','u'].map(k=>Str
   const loc=xnl(x.l);let n=tt.match(/\b(?:No\.?|#)\s*0?(\d{1,2})\b/i);n=n?+n[1]:0;
   for(const c of 'epb'){if(out[c])continue;let cand=M.filter(m=>m[0]===loc&&m[1]===c);const all=cand.length;if(n)cand=cand.filter(m=>m[2]===n);if(cand.length===1&&(n||all===1))out[c]=cand[0][3]}
   return [out.e,out.p,out.b]}
-const XH={'equipment name':'e','manufacture and type':'mt','structure':'st','location category':'lc','location':'l','well location':'w','maintenance type':'ty','title of work':'t','information detail':'det','start':'s','finish':'f','status':'stat','progress':'pg','progress (%)':'pp','kendala':'kd','next action':'nx','kontraktor':'k','pic':'pic','tanggal submit daily report':'sub','tipe anggaran':'ag','anggaran':'ag'};
+const XH={'subfungsi ram':'sf','subfungsi':'sf','equipment name':'e','manufacture and type':'mt','structure':'st','location category':'lc','location':'l','well location':'w','maintenance type':'ty','title of work':'t','information detail':'det','start':'s','finish':'f','status':'stat','progress':'pg','progress (%)':'pp','kendala':'kd','next action':'nx','kontraktor':'k','pic':'pic','tanggal submit daily report':'sub','tipe anggaran':'ag','anggaran':'ag'};
 async function parseDRX(buf,name){
   const X=await loadLib('lib/xlsx.full.min.js','XLSX');
   const wb=X.read(buf,{type:'array'});
-  const names=[...wb.SheetNames.filter(n=>/mechanical\s*rotary/i.test(n)),...wb.SheetNames.filter(n=>!/mechanical\s*rotary/i.test(n))];
-  let sheet=null,A=null,hr=-1;
-  for(const n of names){const a=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});for(let i=0;i<Math.min(25,a.length);i++){if((a[i]||[]).some(c=>xcl(c).toLowerCase()==='title of work')){sheet=n;A=a;hr=i;break}}if(sheet)break}
+  const names=[...wb.SheetNames.filter(n=>/mechanical\s*rotary/i.test(n)),...wb.SheetNames.filter(n=>/daily\s*report/i.test(n)&&!/mechanical\s*rotary/i.test(n)),...wb.SheetNames.filter(n=>!/mechanical\s*rotary|daily\s*report/i.test(n))];
+  let sheet=null,A=null,hr=-1,fb=null;
+  /* pilih sheet pertama yang punya kolom "Title of Work" DAN berisi baris Mechanical Rotary (kolom Subfungsi RAM), mis. sheet "Daily Report" gabungan */
+  for(const n of names){const a=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});let h=-1;for(let i=0;i<Math.min(25,a.length);i++){if((a[i]||[]).some(c=>xcl(c).toLowerCase()==='title of work')){h=i;break}}if(h<0)continue;
+    if(!fb)fb=[n,a,h];const hd=(a[h]||[]).map(c=>xcl(c).toLowerCase()),ti=hd.indexOf('title of work'),si=hd.findIndex(c=>XH[c]==='sf');
+    if(a.slice(h+1).some(r=>r&&xcl(r[ti])&&(si<0||!xcl(r[si])||/rotary/i.test(xcl(r[si]))))){sheet=n;A=a;hr=h;break}}
+  if(!sheet&&fb)[sheet,A,hr]=fb;
   if(!sheet)throw new Error('Kolom "Title of Work" tidak ditemukan. Pastikan file berisi sheet Mechanical Rotary dari Daily Report.');
   const H={};(A[hr]||[]).forEach((c,i)=>{const k=XH[xcl(c).toLowerCase()];if(k&&!(k in H))H[k]=i});
   const dt=v=>{if(v==null||v==='')return '';if(typeof v==='number'){const d=X.SSF.parse_date_code(v);return d?`${d.y}-${pad(d.m)}-${pad(d.d)}`:''}const m=String(v).match(/^\s*(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);if(m)return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;const m2=String(v).match(/^\s*(\d{4})-(\d{2})-(\d{2})/);return m2?m2[0].trim():''};
   const recs=[];
   for(let i=hr+1;i<A.length;i++){const r=A[i]||[];const R={};for(const k in H)R[k]=r[H[k]];
     if(!xcl(R.t)&&!xcl(R.det))continue;
+    if(xcl(R.sf)&&!/rotary/i.test(xcl(R.sf)))continue;   // hanya subfungsi Mechanical Rotary
     const d=dt(R.sub)||dt(R.s),t=titleMain(R.t);let stat=xcl(R.stat);stat=stat?stat.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):'';if(stat==='In progress')stat='In Progress';
-    const x={m:d?+d.slice(5,7):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:'',u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};x.c=probOf(x);agOH(x);
+    const x={m:d?mIdx(d):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:'',u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};x.c=probOf(x);agOH(x);
     [x.pf,x.pk,x.pt]=xpump(x);[x.snE,x.snP,x.snB]=xsn(x);
     recs.push(x)}
   const cols=Object.keys(IX).sort((a,b)=>IX[a]-IX[b]);
@@ -2420,7 +2429,7 @@ function drUpload(){
   else if(upImp){const I=upImp;imp=`${upErr?`<p class="err">${esc(upErr)}</p>`:''}<p><b>${esc(I.name)}</b> · sheet "${esc(I.sheet)}": ${nf(I.recs.length)} baris terbaca (${fmtD(I.from)} – ${fmtD(I.to)}). <b>${nf(I.fresh.length)} baris baru</b>, ${nf(I.dup.length)} sudah ada dan dilewati.</p>
     ${I.fresh.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Pekerjaan (sudah dirapikan)</th><th>Tipe</th><th>Status</th></tr></thead><tbody>${I.fresh.slice(0,15).map(x=>`<tr><td>${fmtD(x.d)}</td><td>${esc(x.l)}</td><td>${esc(tidyTitle(x.jt||x.t))}</td><td>${esc(x.ty)}</td><td>${esc(x.stat)}</td></tr>`).join('')}</tbody></table></div>${I.fresh.length>15?`<p class="hint">dan ${nf(I.fresh.length-15)} baris lainnya.</p>`:''}`:''}
     <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px">${(()=>{const na=drxAgList(I).length;return (I.fresh.length||na?`<button class="btn" data-upsave="1">Simpan ${[I.fresh.length?nf(I.fresh.length)+' baris baru':'',na?'tipe anggaran '+nf(na)+' laporan lama':''].filter(Boolean).join(' + ')}</button>`:'')+`<button class="btn lite" data-upcancel="1">${I.fresh.length||na?'Batal':'Tutup'}</button>`})()}</div>`}
-  else imp=`<label class="up">Pilih file Daily Report (bisa beberapa sekaligus)<input type="file" id="drx" multiple accept="${XLS_ACC}"></label><p class="hint">Bisa file Excel (.xlsx, .xlsm, .xlsb, .xls), CSV, atau ODS, dan bisa pilih beberapa file sekaligus. Website membaca sheet "Mechanical Rotary", lalu otomatis mengisi kategori, unit, merk, tipe, SN, dan merapikan ejaan sesuai PUEBI/EYD. Baris yang sudah ada tidak akan dobel.</p>${upErr?`<p class="err">${esc(upErr)}</p>`:''}`;
+  else imp=`<label class="up">Pilih file Daily Report (bisa beberapa sekaligus)<input type="file" id="drx" multiple accept="${XLS_ACC}"></label><p class="hint">Bisa file Excel (.xlsx, .xlsm, .xlsb, .xls), CSV, atau ODS, dan bisa pilih beberapa file sekaligus. Website membaca sheet "Mechanical Rotary" atau "Daily Report" dan hanya mengambil baris dengan Subfungsi RAM Mechanical Rotary, lalu otomatis mengisi kategori, unit, merk, tipe, SN, dan merapikan ejaan sesuai PUEBI/EYD. Baris yang sudah ada tidak akan dobel.</p>${upErr?`<p class="err">${esc(upErr)}</p>`:''}`;
   return `<div class="two"><div class="card mimp"><h2>Upload Excel Daily Report</h2>${flashP()}${imp}</div>
   <div class="card"><h2>Kamus koreksi ejaan</h2><p class="hint">Tambahkan kata atau frasa yang sering salah. Koreksi ini otomatis dipakai di semua teks (Daily Report, History, Laporan harian) selama "Rapikan teks otomatis" aktif. Sudah ada ±360 koreksi bawaan.</p>
   <form class="addf" id="tyf" style="grid-template-columns:1fr 1fr auto"><label>Tulisan salah<input name="a" required placeholder="mis. kompersi"></label><label>Tulisan benar<input name="b" required placeholder="mis. konversi"></label><button class="btn" type="submit">Tambah</button></form>
@@ -2553,7 +2562,7 @@ function eqCls(x){
   return '';
 }
 let eqTab='bln';
-const eqF={bulk:false,edit:'',mk:'Semua',ej:'Semua',em:'Semua',ty:'Semua',from:'2026-01-01',to:DMAX,sx:'Semua',l:'Semua',stf:'Semua',q:'',page:0,open:-1};
+const eqF={bulk:false,edit:'',mk:'Semua',ej:'Semua',em:'Semua',ty:'Semua',from:DMIN,to:DMAX,sx:'Semua',l:'Semua',stf:'Semua',q:'',page:0,open:-1};
 const uniqByCount=(a,k)=>grp(a,k).map(e=>e[0]).filter(Boolean);
 const eqRows=k=>DR?DR.filter(x=>x.k2===k):[];
 const count=(k,st)=>eqRows(k).filter(x=>x.stat===st).length;
@@ -2585,7 +2594,7 @@ function eqView(k){
   const P=L.slice(eqF.page*pp,eqF.page*pp+pp);eqLast=L;
   const pill=s=>`<span class="pill ${s==='Completed'?'d':s==='In Progress'?'w':'no'}">${esc(s)}</span>`;
   return `<p class="hint" style="margin:-12px 0 14px">Data dari Daily Report Mechanical Rotary yang masuk kategori ${RC[k].n} (${nf(all.length)} entri, Jan–Nov 2026).</p>
-  <div class="addf drf">${opBar([...(isEng?['dr:mk','dr:ej','dr:em']:[]),'dr:ty','dr:st','dr:l'])}${`<label>Dari tanggal<input type="date" data-ef="from" min="2025-12-01" max="2026-12-31" value="${eqF.from}"></label><label>Sampai tanggal<input type="date" data-ef="to" min="2025-12-01" max="2026-12-31" value="${eqF.to}"></label>`}${isEng?sel('mk','Merk',['Semua',...uniqByCount(locP,'mk')],eqF.mk,'dr:mk')+sel('ej','Jenis '+EQN,['Semua',...uniq(locP.filter(x=>eqF.mk==='Semua'||x.mk===eqF.mk),'ej')],eqF.ej,'dr:ej')+sel('em','Tipe '+EQN,['Semua',...uniqByCount(locP.filter(x=>(eqF.mk==='Semua'||x.mk===eqF.mk)&&(eqF.ej==='Semua'||x.ej===eqF.ej)),'em')],eqF.em,'dr:em'):''}${sel('ty','Tipe maintenance',['Semua',...uniq(all,'ty')],eqF.ty,'dr:ty')}${sel('sx','Struktur',['Semua',...uniq(all,'st')],eqF.sx,'dr:st')}${sel('l','Lokasi',['Semua',...uniq(all.filter(x=>eqF.sx==='Semua'||x.st===eqF.sx),'l')],eqF.l,'dr:l')}</div>
+  <div class="addf drf">${opBar([...(isEng?['dr:mk','dr:ej','dr:em']:[]),'dr:ty','dr:st','dr:l'])}${`<label>Dari tanggal<input type="date" data-ef="from" min="2025-01-01" max="2026-12-31" value="${eqF.from}"></label><label>Sampai tanggal<input type="date" data-ef="to" min="2025-01-01" max="2026-12-31" value="${eqF.to}"></label>`}${isEng?sel('mk','Merk',['Semua',...uniqByCount(locP,'mk')],eqF.mk,'dr:mk')+sel('ej','Jenis '+EQN,['Semua',...uniq(locP.filter(x=>eqF.mk==='Semua'||x.mk===eqF.mk),'ej')],eqF.ej,'dr:ej')+sel('em','Tipe '+EQN,['Semua',...uniqByCount(locP.filter(x=>(eqF.mk==='Semua'||x.mk===eqF.mk)&&(eqF.ej==='Semua'||x.ej===eqF.ej)),'em')],eqF.em,'dr:em'):''}${sel('ty','Tipe maintenance',['Semua',...uniq(all,'ty')],eqF.ty,'dr:ty')}${sel('sx','Struktur',['Semua',...uniq(all,'st')],eqF.sx,'dr:st')}${sel('l','Lokasi',['Semua',...uniq(all.filter(x=>eqF.sx==='Semua'||x.st===eqF.sx),'l')],eqF.l,'dr:l')}</div>
   <div class="stats">
     <div class="card stat"><span>Total entri</span><b>${nf(B.length)}</b><small>${fmtD(eqF.from)} – ${fmtD(eqF.to)}</small></div>
     <div class="card stat"><span>In Progress</span><b>${nf(ip)}</b><small>belum selesai</small></div>
@@ -2594,7 +2603,7 @@ function eqView(k){
   <div class="tabs chips" role="tablist">${[['bln','Entri per bulan'],['jenis','Per jenis '+EQN],['tipe','Per tipe '+EQN],['lok','Per struktur & lokasi'],['mas','Masalah & unit'],['list','Daftar pekerjaan']].map(([k,t])=>`<button role="tab" data-eqt="${k}" class="${k===eqTab?'on':''}">${t}</button>`).join('')}</div>
   ${eqTab==='bln'?`<div class="card" style="margin-bottom:16px"><h2>Entri per bulan</h2>
     <p class="legend"><span><i style="background:#2f6fd0"></i>In Progress</span><span><i style="background:#0B2A5B"></i>Completed</span></p>
-    <div class="sbars" style="height:200px">${per.map(p=>`<div class="sb" title="${DM[p.m-1]}: ${p.n} entri"><em>${p.n}</em><div class="stk" style="height:${p.n/mx*100}%">${p.c?`<i style="flex:${p.c};background:#0B2A5B"></i>`:''}${p.p?`<i style="flex:${p.p};background:#2f6fd0"></i>`:''}${p.n-p.c-p.p>0?`<i style="flex:${p.n-p.c-p.p};background:#c8d0dc"></i>`:''}</div><span>${DM[p.m-1]}</span></div>`).join('')}</div></div>`:''}
+    <div class="sbars" style="height:200px">${per.map(p=>`<div class="sb" title="${mNm(p.m)}: ${p.n} entri"><em>${p.n}</em><div class="stk" style="height:${p.n/mx*100}%">${p.c?`<i style="flex:${p.c};background:#0B2A5B"></i>`:''}${p.p?`<i style="flex:${p.p};background:#2f6fd0"></i>`:''}${p.n-p.c-p.p>0?`<i style="flex:${p.n-p.c-p.p};background:#c8d0dc"></i>`:''}</div><span>${mNm(p.m)}</span></div>`).join('')}</div></div>`:''}
   ${eqTab==='jenis'?`<div class="card" style="margin-bottom:16px"><h2>Per jenis ${EQN}</h2><p class="hint">Klik untuk memfilter.</p>${hbars(grp(B,'ej'),'ej')}</div>`:''}
   ${eqTab==='tipe'?`<div class="card" style="margin-bottom:16px"><h2>Per tipe ${EQN}</h2><p class="hint">Klik untuk memfilter.</p>${hbars(grp(B,'em'),'em')}</div>`:''}
   ${eqTab==='lok'?`<div class="two"><div class="card"><h2>Per struktur</h2><p class="hint">Klik untuk memfilter.</p>${hbars(grp(B,'st'),'sx')}</div>
@@ -3194,7 +3203,7 @@ P.addEventListener('click',e=>{
   const c=e.target.closest('[data-spk]');if(c&&cur==='spm'){const ev=EDITS[c.dataset.spk];if(ev){spF.q=ev.sn||ev.unit||ev.u||'';spF.st='Semua';show('spm',true);const t=document.querySelector(`[data-sps="${CSS.escape(c.dataset.spk)}"]`);if(t){t.scrollIntoView({block:'center'});t.focus()}}return}
   const ed=e.target.closest('[data-spe]');if(ed){spEdit=ed.dataset.spe;calDel='';show(cur,true);return}
   const dk=e.target.closest('[data-drkey]');if(dk){e.preventDefault();const k=dk.dataset.drkey;
-    Object.assign(drF,{stf:'Semua',from:'2026-01-01',to:DMAX,e:'Semua',ty:'Semua',sx:'Semua',l:'Semua',q:'',u:'',c:''});drTab='data';drPage=0;drOpen=-1;
+    Object.assign(drF,{stf:'Semua',from:DMIN,to:DMAX,e:'Semua',ty:'Semua',sx:'Semua',l:'Semua',q:'',u:'',c:''});drTab='data';drPage=0;drOpen=-1;
     location.hash='daily';show('daily',true);
     const i=drLast.findIndex(x=>x.key===k);if(i>=0){drPage=Math.floor(i/25);drOpen=i;show('daily',true);setTimeout(()=>{const r=document.querySelector(`[data-dro="${i}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.add('flashrow')}},60)}
     return}
@@ -3250,7 +3259,7 @@ function show(p,keep){
   document.body.classList.toggle('ro',!CANED());
   if(p==='kalender')p='spm';
   if(!views[p])p='dasbor';
-  if(p!==cur){filter='Semua';flash='';if(RC[p])Object.assign(eqF,{ej:'Semua',em:'Semua',ty:'Semua',from:'2026-01-01',to:DMAX,sx:'Semua',l:'Semua',stf:'Semua',q:'',page:0,open:-1});if(RC[p]&&EQJ){eqF.q=EQJ;EQJ='';eqTab='list'}}
+  if(p!==cur){filter='Semua';flash='';if(RC[p])Object.assign(eqF,{ej:'Semua',em:'Semua',ty:'Semua',from:DMIN,to:DMAX,sx:'Semua',l:'Semua',stf:'Semua',q:'',page:0,open:-1});if(RC[p]&&EQJ){eqF.q=EQJ;EQJ='';eqTab='list'}}
   cur=p;paintBell();$('#sample').classList.toggle('hide',p==='daily'||p==='users'||p==='profil'||!!RC[p]);
   $('#ttl').textContent=pageList.find(x=>x[0]===p)[1];
   const pg=$('#pg');
