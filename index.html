@@ -798,6 +798,18 @@ select.sps{min-width:175px}
   .stack td[colspan]{grid-column:1/-1}
   .stack td:has(.meter){grid-column:1/-1}.stack td .meter{height:7px;margin-top:4px}
   .stack td.num.low{color:#d62839;font-weight:800}
+  /* proporsi mobile: form 2 kolom rapi, tombol aksi kartu selebar kartu, judul kartu tidak terjepit */
+  .addf:not(#cf):not(.drf){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .addf:not(#cf):not(.drf)>h3,.addf:not(#cf):not(.drf)>.btn,.addf:not(#cf):not(.drf)>button,.addf:not(#cf):not(.drf)>p,.addf:not(#cf):not(.drf)>.row,.addf:not(#cf):not(.drf)>label:has(textarea){grid-column:1/-1}
+  .addf input,.addf select,.addf textarea{min-width:0;width:100%}
+  .stack td:has(> .row > .btn),.stack td:has(> .btn){grid-column:1/-1}
+  .stack td:has(> .row > .btn)::before,.stack td:has(> .btn)::before{display:none!important}
+  .stack td > .row:has(> .btn){flex-wrap:wrap!important;gap:8px!important}
+  .stack td > .row > .btn{flex:1 1 0;min-height:38px!important;justify-content:center}
+  #pg .card>.calhead:has(.nb){flex-wrap:wrap;justify-content:flex-start;gap:8px}
+  #pg .card>.calhead:has(.nb)>h2{flex:1 1 100%}
+  #pg .card>.calhead:has(.nb) .btn.lite[data-xl]{margin-left:auto}
+  .card.stat b{font-size:clamp(20px,6.4vw,28px);white-space:nowrap;letter-spacing:-.01em}
   .mseg{display:flex;background:#e9edf4;border-radius:13px;padding:3px;margin:0 0 14px}
   .mseg button{flex:1;border:0;background:none;height:34px;border-radius:10px;font-weight:700;font-size:13.5px;color:#8a8f94;cursor:pointer}
   .mseg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.12)}
@@ -3676,6 +3688,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     const pg=$('#pg');if(!pg)return;
     pg.querySelectorAll('p.hint').forEach(p=>{if(p.dataset.mc||p.closest('.drf,form,.drop'))return;p.dataset.mc=1;if((p.textContent||'').length>150){p.classList.add('mclamp');const b=document.createElement('button');b.type='button';b.className='mmore';b.textContent='Selengkapnya';b.onclick=()=>{const o=p.classList.toggle('open');b.textContent=o?'Ringkas':'Selengkapnya'};p.after(b)}});
     if(WHP.has(cur)&&!pg.querySelector('.mseg')){const sg=document.createElement('div');sg.className='mseg';sg.innerHTML=[['habis','Menipis'],['stok','Semua'],['masuk','Masuk'],['keluar','Keluar']].map(([k,l])=>`<button type="button" data-mseg="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');sg.onclick=e=>{const b=e.target.closest('[data-mseg]');if(b&&b.dataset.mseg!==cur){location.hash=b.dataset.mseg;scrollTo(0,0)}};pg.prepend(sg)}
+    {const ps=new Set([...pg.querySelectorAll('.card.stat')].map(c=>c.parentElement));ps.forEach(par=>{[...par.children].forEach(c=>{if(c.dataset.fullw){c.style.gridColumn='';delete c.dataset.fullw}});const st=[...par.children].filter(c=>c.matches('.card.stat')&&c.offsetWidth&&c.offsetWidth<par.clientWidth*.75);if(st.length%2&&innerWidth<=860){const l=st[st.length-1];l.style.gridColumn='1/-1';l.dataset.fullw=1}})}
     pg.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.querySelectorAll('tbody tr').forEach(tr=>{let i=0;[...tr.children].forEach(td=>{if(!td.hasAttribute('data-l')&&hs[i])td.setAttribute('data-l',hs[i]);i+=+(td.getAttribute('colspan')||1)})})});
     pg.querySelectorAll('.sbars').forEach(c=>{if(c.classList.contains('mi'))return;c.classList.add('mi');const bars=[...c.querySelectorAll('.sb')];if(!bars.length)return;
       const lg=c.previousElementSibling&&c.previousElementSibling.matches('p.legend')?c.previousElementSibling:null,cm={};
