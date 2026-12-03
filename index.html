@@ -1292,7 +1292,7 @@ function notes(){
         txt:`${e.t} ${e.u||''} ${when} (${fmtD(e.d)})`});
     });
   }
-  if(typeof lowItems==='function')lowItems().forEach(s=>{const h=s.q===0;
+  if(typeof lowItems==='function')lowItems().forEach(s=>{const h=s.q<=0;
     out.push({id:s.id+'|'+(h?'0':'low')+'@'+t0,sec:'Stok gudang',lvl:h?'r':'o',o:h?-1:0,go:'habis',
       h:`<b>${esc(s.n)}</b> ${h?'habis':'mulai menipis'}<small>Stok ${nf(s.q)} ${esc(s.u||'')} · minimal ${nf(s.m)} ${esc(s.u||'')}${s.lok?' · '+esc(s.lok):''}</small>`,
       txt:`Stok ${s.n} ${h?'habis':'menipis'} (${nf(s.q)} ${s.u||''})`})});
@@ -1376,8 +1376,8 @@ const whItems=()=>Object.entries(EDITS||{}).filter(([k,v])=>k.startsWith('wh:')&
 const whMoves=dir=>Object.entries(EDITS||{}).filter(([k,v])=>k.startsWith('wm:')&&v&&v.dir&&(!dir||v.dir===dir)).map(([k,v])=>({...v,id:k,q:+v.q||0})).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:String(b.at||'').localeCompare(String(a.at||'')));
 const whData=o=>{const d={};['kode','n','kat','u','q','m','lok','ket'].forEach(k=>{if(o[k]!=null&&o[k]!=='')d[k]=o[k]});d.q=+o.q||0;d.m=+o.m||0;return d};
 const lowItems=()=>whItems().filter(s=>s.q<=s.m);
-const whStat=s=>s.q===0?'<span class="pill r">Habis</span>':s.q<=s.m?'<span class="pill q">Hampir habis</span>':'<span class="pill d">Aman</span>';
-const whStatT=s=>s.q===0?'Habis':s.q<=s.m?'Hampir habis':'Aman';
+const whStat=s=>s.q<=0?'<span class="pill r">Habis</span>':s.q<=s.m?'<span class="pill q">Hampir habis</span>':'<span class="pill d">Aman</span>';
+const whStatT=s=>s.q<=0?'Habis':s.q<=s.m?'Hampir habis':'Aman';
 const flashP=()=>`<p class="flash" role="status">${esc(flash)}</p>`;
 const lowAlert=()=>{const n=lowItems().length;return n?`<div class="alert"><span><b>${n} barang</b> habis atau hampir habis.</span><button data-go="habis">Lihat barang habis</button></div>`:''};
 const whHint=()=>`<p class="hint" style="margin:0">${typeof SB!=='undefined'&&SB?'Data gudang disimpan di database Supabase dan terlihat oleh semua pengguna yang login.':dbE?'Data gudang disimpan di artifact dan terlihat oleh siapa pun yang membuka halaman ini.':'Data gudang disimpan di browser ini saja.'}</p>`;
@@ -1411,7 +1411,7 @@ function whView(){
   WHLAST=L;const ed=whEd?I.find(s=>s.id===whEd):null;
   const mon=key(now).slice(0,7),mv=whMoves().filter(m=>String(m.d).startsWith(mon));
   return `<div class="stats"><div class="card stat"><span>Jenis barang</span><b>${nf(I.length)}</b><small>${nf(kats.length)} kategori</small></div>
-    <div class="card stat"><span>Habis</span><b>${nf(I.filter(s=>s.q===0).length)}</b><small>stok 0</small></div>
+    <div class="card stat"><span>Habis</span><b>${nf(I.filter(s=>s.q<=0).length)}</b><small>stok 0 atau minus</small></div>
     <div class="card stat"><span>Hampir habis</span><b>${nf(I.filter(s=>s.q>0&&s.q<=s.m).length)}</b><small>di bawah atau sama dengan stok minimal</small></div>
     <div class="card stat"><span>Mutasi bulan ini</span><b>${nf(mv.length)}</b><small>${nf(mv.filter(m=>m.dir==='masuk').length)} masuk · ${nf(mv.filter(m=>m.dir==='keluar').length)} keluar</small></div></div>
   <div class="card" style="margin-bottom:16px" id="whtop">${whForm(ed)}${flashP()}${whHint()}</div>${CANED()?whiView('wh'):''}
@@ -1449,7 +1449,7 @@ function moveView(dir){
 function habisView(){
   if(!IX&&typeof loadDR==='function')loadDR();
   const I=whItems(),low=lowItems();
-  return `<div class="stats"><div class="card stat"><span>Habis</span><b>${nf(I.filter(s=>s.q===0).length)} barang</b><small>stok 0</small></div><div class="card stat"><span>Hampir habis</span><b>${nf(I.filter(s=>s.q>0&&s.q<=s.m).length)} barang</b><small>di bawah atau sama dengan stok minimal</small></div><div class="card stat"><span>Jenis barang</span><b>${nf(I.length)}</b><small>di database gudang</small></div></div>
+  return `<div class="stats"><div class="card stat"><span>Habis</span><b>${nf(I.filter(s=>s.q<=0).length)} barang</b><small>stok 0 atau minus</small></div><div class="card stat"><span>Hampir habis</span><b>${nf(I.filter(s=>s.q>0&&s.q<=s.m).length)} barang</b><small>di bawah atau sama dengan stok minimal</small></div><div class="card stat"><span>Jenis barang</span><b>${nf(I.length)}</b><small>di database gudang</small></div></div>
     <div class="card"><div class="calhead"><h2>Barang habis dan hampir habis</h2><button class="btn lite" data-go="stok">Kelola stok gudang</button></div>${!I.length?'<p class="empty">Belum ada barang di database gudang.</p>':low.length?`<div class="scroll"><table class="stack">${stockHead}<tbody>${stockRows(low)}</tbody></table></div>`:'<p class="empty">Semua stok aman.</p>'}</div>`;
 }
 /* simpan mutasi: hitung ulang stok barang yang terdampak */
@@ -1578,8 +1578,59 @@ function whiPlan(){const W=WHI,kind=W.kind,I=whItems(),today=key(new Date());con
   Object.entries(st).forEach(([id,c])=>{const d=whData(c);if(isNew.has(id)){nNew++;list.push([id,d])}else if(JSON.stringify(d)!==orig[id]){nUpd++;list.push([id,d])}});
   moves.forEach(m=>{const c=st[m.it];list.push([nid('wm:'),{...m,n:c.n,u:c.u||'',by:(typeof user!=='undefined'&&user&&user.name)||''}])});
   rows.sort((a,b)=>a.i-b.i);return {rows,list,nNew,nUpd,nMv:moves.length}}
+/* spreadsheet gudang (sheet Master Item + Stock Masuk + Stock Keluar): stok diambil dari kolom Stock Akhir, mutasi hanya riwayat */
+let WBS=null;
+const whHK=s=>hkey(s)+hkey(s+'#');
+function whWB(tabs,fname){
+  const mi=tabs.find(t=>/^master item/.test(whNorm(t.name)));if(!mi)return null;
+  const sheets=re=>tabs.filter(t=>re.test(whNorm(t.name))&&!/20(1\d|2[0-5])\b/.test(t.name));
+  const sIn=sheets(/^(stock|stok|barang) masuk/),sOut=sheets(/^(stock|stok|barang) keluar/);
+  const R=mi.rows;let h=-1;for(let i=0;i<Math.min(R.length,30);i++){if((R[i]||[]).some(c=>/^nama (item|barang)$/.test(whNorm(c)))){h=i;break}}if(h<0)return null;
+  const H=R[h].map(whNorm),col=re=>H.findIndex(c=>re.test(c));
+  const cN=col(/^nama (item|barang)$/),cK=col(/^(part number|kode barang|kode)$/),cL=col(/^lokasi/),cA=col(/^(stock|stok) akhir/),cM=col(/^(minimum stock|stok minimal|stok minimum|min stock)/),cW=col(/^(stock|stok) awal/);
+  if(cA<0)return null;
+  const unitAt=r=>{for(const c of [cA+1,cW+1,cA,0].filter(x=>x>0)){const v=r[c];if(typeof v==='string'&&v.trim()&&!/^\d/.test(v.trim()))return v.trim()}return ''};
+  const items=[],occ={},byN={},byNK={};
+  for(let i=h+1;i<R.length;i++){const r=R[i]||[];const n=String(r[cN]==null?'':r[cN]).replace(/\s+/g,' ').trim();if(!n||/^nama /i.test(n))continue;
+    const kode=cK>=0?String(r[cK]==null?'':r[cK]).trim():'';const b=whNorm(n)+'|'+whNorm(kode);occ[b]=(occ[b]||0)+1;
+    const id='wh:xl-'+whHK(b+'|'+occ[b]),q=whNum(r[cA]),m=cM>=0?whNum(r[cM]):null;
+    const o={n,u:unitAt(r)||'pcs',q:q==null?0:q,m:m==null?0:m,src:'xl'};if(kode)o.kode=kode;const lok=cL>=0?String(r[cL]==null?'':r[cL]).trim():'';if(lok)o.lok=lok;
+    items.push([id,o]);const nk=whNorm(n);if(!byN[nk])byN[nk]=id;if(kode)byNK[nk+'|'+whNorm(kode)]=id}
+  const moves=[];
+  const readMv=(tb,dir)=>{const R=tb.rows;let h=-1;for(let i=0;i<Math.min(R.length,20);i++){const H=(R[i]||[]).map(whNorm);if(H.includes('tanggal')&&H.some(c=>/^nama (barang|item)$/.test(c))){h=i;break}}if(h<0)return 0;
+    const H=R[h].map(whNorm),col=re=>H.findIndex(c=>re.test(c));
+    const cD=col(/^tanggal$/),cT=col(/^no transaksi|^no dokumen|^dokumen/),cN=col(/^nama (barang|item)$/),cK=col(/^(part number|kode barang)$/),cQ=col(/^(qty|jumlah)$/),cU=col(/^satuan$/),cE=col(/^keterangan$/),cP=col(/^pic$/);
+    const oc={};let n0=0;
+    for(let i=h+1;i<R.length;i++){const r=R[i]||[];const n=String(r[cN]==null?'':r[cN]).replace(/\s+/g,' ').trim();const q=whNum(r[cQ]);if(!n||!(q>0))continue;
+      const d=whDate(r[cD]);if(!d)continue;const kode=cK>=0?String(r[cK]==null?'':r[cK]).trim():'',doc=cT>=0?String(r[cT]==null?'':r[cT]).trim():'';
+      const raw=cE>=0?String(r[cE]==null?'':r[cE]).trim():'',pic=cP>=0?String(r[cP]==null?'':r[cP]).trim():'';
+      const nk=whNorm(n),it=byNK[nk+'|'+whNorm(kode)]||byN[nk]||'';
+      const b=[dir,d,doc,nk,q].join('|');oc[b]=(oc[b]||0)+1;
+      const o={d,dir,n,q,u:(cU>=0&&String(r[cU]||'').trim())||'',src:'xl',by:'Spreadsheet gudang'};if(it)o.it=it;if(doc)o.doc=doc;
+      if(dir==='masuk'){const w=raw.replace(/^dari\s*:?\s*/i,'').replace(/\s+/g,' ').trim();if(w)o.w=w;if(pic)o.ket='PIC '+pic}
+      else{const m=raw.match(/untuk\s*:?\s*([\s\S]*)$/i);const k=(m?m[1]:raw).replace(/\s+/g,' ').trim();if(k)o.ket=k;if(pic)o.w=pic}
+      moves.push(['wm:xl-'+whHK(b+'|'+oc[b]),o]);n0++}
+    return n0};
+  const nIn=sIn.reduce((a,t)=>a+readMv(t,'masuk'),0),nOut=sOut.reduce((a,t)=>a+readMv(t,'keluar'),0);
+  return {f:fname,items,moves,nIn,nOut,sheets:[mi.name,...sIn.map(t=>t.name),...sOut.map(t=>t.name)]}}
+function whWBlist(W){const keep=new Set([...W.items,...W.moves].map(x=>x[0]));
+  const dels=Object.keys(EDITS||{}).filter(k=>/^w[hm]:xl-/.test(k)&&!keep.has(k));
+  const same=([k,d])=>EDITS&&EDITS[k]&&JSON.stringify(EDITS[k])===JSON.stringify(d);
+  const ch=[...W.items,...W.moves].filter(x=>!same(x));
+  return {list:[...ch,...dels.map(k=>[k,{}])],nCh:ch.length,nDel:dels.length}}
+function whWBview(){const W=WBS,P=whWBlist(W),neg=W.items.filter(([,o])=>o.q<0).length;
+  return `<p style="margin:0 0 6px"><b>Spreadsheet gudang terbaca</b> dari ${esc(W.f)} (sheet ${W.sheets.map(esc).join(', ')}).</p>
+  <p class="hint" style="margin:0 0 6px">${nf(W.items.length)} barang dari Master Item, ${nf(W.nIn)} catatan barang masuk, ${nf(W.nOut)} catatan barang keluar. Stok diambil dari kolom Stock Akhir dan Minimum Stock, jadi catatan masuk dan keluar hanya disimpan sebagai riwayat dan tidak mengubah stok lagi.${neg?` <b>${nf(neg)} barang</b> punya Stock Akhir minus di spreadsheet dan ditampilkan apa adanya.`:''}</p>
+  <p class="hint" style="margin:0 0 10px">Akan disimpan: ${nf(P.nCh)} data baru atau berubah${P.nDel?`, ${nf(P.nDel)} data dari upload spreadsheet sebelumnya yang sudah tidak ada dihapus`:''}. Barang dan catatan yang diisi manual di website tidak disentuh.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-wbsave="1" style="width:auto"${P.list.length?'':' disabled'}>💾 ${P.list.length?'Simpan '+nf(P.list.length)+' perubahan':'Sudah sama dengan spreadsheet'}</button><button class="btn lite" type="button" data-wbno="1" style="width:auto">Batal</button></div>`}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-wbno]')){WBS=null;show(cur,true);return}
+  const b=t.closest('[data-wbsave]');if(!b||!WBS)return;if(!CANED())return;const W=WBS,P=whWBlist(W);if(!P.list.length)return;
+  b.disabled=true;b.textContent='Menyimpan…';
+  saveMany(P.list,b).then(()=>{WBS=null;flash=`Spreadsheet gudang tersimpan: ${nf(W.items.length)} barang, ${nf(W.nIn)} barang masuk, ${nf(W.nOut)} barang keluar.`;show(cur,true);const f=document.getElementById('whtop');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}).catch(er=>{b.disabled=false;b.textContent='💾 Simpan';flash=er&&er.message?er.message:String(er);show(cur,true)})});
 function whiView(kind){const isW=kind==='wh',ttl=isW?'Import barang dari file':'Import barang '+kind+' dari file';let body;
   if(whiBusy)body=`<p class="hint">${esc(whiBusy)}</p>`;
+  else if(WBS)body=whWBview();
   else if(WHI&&WHI.kind===kind){const P=whiPlan(),S=P.rows,cnt=t=>S.filter(x=>x.st===t).length,MX=500;
     const sm=isW?`${nf(P.nNew)} barang baru, ${nf(P.nUpd)} barang diperbarui${P.nMv?`, ${nf(P.nMv)} catatan barang masuk`:''}`:`${nf(P.nMv)} catatan barang ${kind}${P.nNew?`, ${nf(P.nNew)} barang baru ditambahkan ke Stok gudang`:''}`;
     const sk=['Dilewati','Sudah ada','Tidak dipakai','Sama'].map(t=>cnt(t)?`${nf(cnt(t))} ${t.toLowerCase()}`:'').filter(Boolean).join(', ');
@@ -1592,7 +1643,7 @@ function whiView(kind){const isW=kind==='wh',ttl=isW?'Import barang dari file':'
     <div class="scroll" style="max-height:440px"><table class="stack"><thead><tr><th><input type="checkbox" data-whiall${Object.keys(WHI.x).length?'':' checked'}></th><th>Status</th>${head}</tr></thead><tbody>${tr}</tbody></table></div>${S.length>MX?`<p class="hint">Menampilkan ${MX} baris pertama dari ${nf(S.length)}. Semua baris tetap ikut disimpan.</p>`:''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" data-whisave="1" style="width:auto"${P.list.length?'':' disabled'}>💾 Simpan ${nf(P.list.length)} perubahan</button><button class="btn lite" type="button" data-whino="1" style="width:auto">Batal</button></div>`}
   else body=`<label class="up"><span>Pilih file (Excel, CSV, ODS atau PDF, bisa beberapa sekaligus)</span><input type="file" id="whfile" data-k="${kind}" multiple accept="application/pdf,.pdf,${XLS_ACC}"></label>
-    <p class="hint" style="margin:6px 0 0">Website mencari baris judul tabel secara otomatis di semua sheet dan halaman. ${isW?'Kolom yang dikenali: Kode / Part number, Nama barang / Deskripsi, Kategori, Satuan / UoM, Stok / Qty, Stok minimal, Lokasi rak, Keterangan. Barang yang kode atau namanya sudah ada akan diperbarui, yang belum ada ditambahkan.':`Kolom yang dikenali: Tanggal, Kode / Part number, Nama barang, Jumlah / Qty, Satuan, ${kind==='masuk'?'Pemasok / Vendor, No. PO / dokumen':'Penerima / PIC, No. WO'}, Keterangan. Stok otomatis ${kind==='masuk'?'bertambah. Barang yang belum ada di Stok gudang otomatis ditambahkan.':'berkurang. Barang yang belum ada atau stoknya tidak cukup dilewati.'}`} File hasil Export Excel dari halaman ini juga bisa diupload lagi. Sebelum disimpan, hasilnya ditampilkan dulu untuk dicek.</p>${whiErr?`<p class="hint" style="color:#c0392b">${esc(whiErr)}</p>`:''}`;
+    <p class="hint" style="margin:6px 0 0">Website mencari baris judul tabel secara otomatis di semua sheet dan halaman. Spreadsheet gudang dengan sheet Master Item, Stock Masuk, dan Stock Keluar dikenali otomatis: stok dari Master Item, riwayat dari Stock Masuk dan Stock Keluar, dan upload ulang file yang sama akan memperbarui datanya. ${isW?'Kolom yang dikenali: Kode / Part number, Nama barang / Deskripsi, Kategori, Satuan / UoM, Stok / Qty, Stok minimal, Lokasi rak, Keterangan. Barang yang kode atau namanya sudah ada akan diperbarui, yang belum ada ditambahkan.':`Kolom yang dikenali: Tanggal, Kode / Part number, Nama barang, Jumlah / Qty, Satuan, ${kind==='masuk'?'Pemasok / Vendor, No. PO / dokumen':'Penerima / PIC, No. WO'}, Keterangan. Stok otomatis ${kind==='masuk'?'bertambah. Barang yang belum ada di Stok gudang otomatis ditambahkan.':'berkurang. Barang yang belum ada atau stoknya tidak cukup dilewati.'}`} File hasil Export Excel dari halaman ini juga bisa diupload lagi. Sebelum disimpan, hasilnya ditampilkan dulu untuk dicek.</p>${whiErr?`<p class="hint" style="color:#c0392b">${esc(whiErr)}</p>`:''}`;
   return `<div class="card mimp" id="whimp" style="margin-bottom:16px"><div class="calhead"><h2>${ttl}</h2></div>${body}</div>`}
 const W_X=x=>WHI.x[x.i]?' style="opacity:.5"':'';
 document.addEventListener('change',async e=>{const t=e.target;
@@ -1600,12 +1651,13 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.matches&&t.matches('[data-whix]')&&WHI){const i=+t.dataset.whix;if(t.checked)delete WHI.x[i];else WHI.x[i]=1;show(cur,true);return}
   if(t.matches&&t.matches('[data-whiall]')&&WHI){WHI.x={};if(!t.checked)WHI.rows.forEach((_,i)=>WHI.x[i]=1);show(cur,true);return}
   if(t.id!=='whfile'||!t.files.length)return;if(!CANED())return;const kind=t.dataset.k,fs=[...t.files];
-  WHI=null;whiErr='';flash='';const rows=[],ok=[],bad=[];
+  WHI=null;WBS=null;whiErr='';flash='';const rows=[],ok=[],bad=[];
   for(const f of fs){whiBusy=`Membaca ${f.name}${fs.length>1?` (${ok.length+bad.length+1} dari ${fs.length} file)`:''}…`;show(cur,true);
     try{const buf=await f.arrayBuffer();const pdf=isPDFbuf(buf);const tabs=pdf?await whRowsPDF(buf):await whRowsXL(buf);let n=0;
+      if(!pdf){const W=whWB(tabs,f.name);if(W){WBS=W;ok.push(f.name);continue}}
       tabs.forEach(tb=>{const R=whRecs(tb.rows,kind,f.name,pdf);if(R){R.forEach(x=>rows.push(x));n+=R.length}});
       if(!n)throw new Error('tabel barang tidak ditemukan (perlu kolom nama atau kode barang'+(kind==='wh'?'':' dan jumlah')+')');ok.push(`${f.name} (${nf(n)} baris)`)}catch(er){bad.push(f.name+': '+(er.message||er))}}
-  whiBusy='';if(rows.length)WHI={kind,rows,ok,bad,mode:'set',x:{}};else whiErr='Tidak ada data yang terbaca. '+bad.join(' · ');show(cur,true)});
+  whiBusy='';if(rows.length)WHI={kind,rows,ok,bad,mode:'set',x:{}};else if(!WBS)whiErr='Tidak ada data yang terbaca. '+bad.join(' · ');show(cur,true)});
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-whino]')){WHI=null;whiErr='';show(cur,true);return}
   const b=t.closest('[data-whisave]');if(!b||!WHI)return;if(!CANED())return;const P=whiPlan();if(!P.list.length)return;const kind=WHI.kind;
@@ -1642,14 +1694,14 @@ function dashView(){
   const loading='<p class="empty">Memuat data Daily Report…</p>';
   const rng=months.length?`${DM[months[0]-1]}–${DM[months[months.length-1]-1]} 2026`:'';
   const wd=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const lowList=!I.length?'<p class="empty">Database gudang masih kosong.</p>':low.length?`<ul class="ml">${low.slice(0,5).map(r=>`<li><span>${esc(r.n||'')}</span><b class="${r.q===0?'z':''}">${nf(r.q)} / ${nf(r.m)} ${esc(r.u||'')}</b></li>`).join('')}</ul>`:'<p class="empty">Semua stok aman.</p>';
+  const lowList=!I.length?'<p class="empty">Database gudang masih kosong.</p>':low.length?`<ul class="ml">${low.slice(0,5).map(r=>`<li><span>${esc(r.n||'')}</span><b class="${r.q<=0?'z':''}">${nf(r.q)} / ${nf(r.m)} ${esc(r.u||'')}</b></li>`).join('')}</ul>`:'<p class="empty">Semua stok aman.</p>';
   const outList=outs.length?`<ul class="ml">${outs.slice(0,4).map(r=>`<li><span>${esc(r.n||'')}<small>${fmtD(r.d)}${r.ket?' · '+esc(r.ket):''}</small></span><b>${nf(r.q)} ${esc(r.u||'')}</b></li>`).join('')}</ul>`:'<p class="empty">Belum ada barang keluar.</p>';
   return `<p class="dhello">👋 Halo, <b>${esc(user.name)}</b> <span>· ${esc(user.role)} · ${wd}</span></p>
     <div class="eq">
       ${eqCard('b','Total equipment',eqN==null?'…':nf(eqN),eqN==null?'memuat data equipment':`${nf(eqC('p'))} pompa · ${nf(eqC('e'))} engine · ${nf(eqC('b'))} BPU`)}
       ${eqCard('o','Pekerjaan In Progress',DR?nf(gCount(null,'In Progress')):'…',DR?`${nf(gCount('pompa','In Progress'))} pompa · ${nf(gCount('engine','In Progress'))} engine · ${nf(gCount('bpu','In Progress'))} BPU`:'memuat Daily Report')}
       ${eqCard('g','PM bulan ini',`${nf(pmM.filter(e=>e.done).length)} / ${nf(pmM.length)}`,`selesai · ${nf(pmLate.length)} PM terlambat`)}
-      ${eqCard('r','Stok perlu dipesan',nf(low.length),`${nf(I.filter(s=>s.q===0).length)} habis · ${nf(I.length)} jenis barang`)}
+      ${eqCard('r','Stok perlu dipesan',nf(low.length),`${nf(I.filter(s=>s.q<=0).length)} habis · ${nf(I.length)} jenis barang`)}
     </div>
     ${remAlert()}${lowAlert()}
     <div class="dg">
@@ -2009,6 +2061,14 @@ async function sbEdits(){
   if(!sbCh)sbCh=SB.channel('edits').on('postgres_changes',{event:'*',schema:'public',table:'edits'},()=>load()).subscribe();
 }
 async function sbSave(list,btn){
+  if(list.length>30&&navigator.onLine){let done=0;const rest=[];
+    for(let i=0;i<list.length;i+=200){const ch=list.slice(i,i+200);if(rest.length){rest.push(...ch);continue}
+      const up=ch.filter(([,d])=>Object.keys(d).length),del=ch.filter(([,d])=>!Object.keys(d).length).map(([k])=>k),ts=new Date().toISOString();
+      try{if(up.length){const {error}=await SB.from('edits').upsert(up.map(([k,d])=>({key:k,data:d,updated_at:ts})));if(error){if(isNetErr(error)){rest.push(...ch);continue}throw {code:'invalid_argument',message:error.message}}}
+        if(del.length){const {error}=await SB.from('edits').delete().in('key',del);if(error){if(isNetErr(error)){rest.push(...ch);continue}throw {code:'invalid_argument',message:error.message}}}}
+      catch(e){if(isNetErr(e)){rest.push(...ch);continue}throw e}
+      ch.forEach(([k,d])=>{if(Object.keys(d).length)EDITS[k]=d;else delete EDITS[k]});done+=ch.length;if(btn)btn.textContent=`Menyimpan ${nf(done)}/${nf(list.length)}…`}
+    if(!rest.length){rebuildDR();return}list=rest}
   let i=0,queued=0;for(const [k,d] of list){i++;if(btn)btn.textContent=`Menyimpan ${i}/${list.length}…`;
     const empty=!Object.keys(d).length;
     let error=null,q=!navigator.onLine;if(!q){try{({error}=empty?await SB.from('edits').delete().eq('key',k):await SB.from('edits').upsert({key:k,data:d,updated_at:new Date().toISOString()}));if(error&&isNetErr(error))q=true}catch(e){if(isNetErr(e))q=true;else throw e}}
