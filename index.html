@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)||k==='rcram'){document.documentElement.classList.add('authed');break}}}catch(e){}</script>
+<style>html.authed #login{display:none!important}</style>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3827,8 +3829,22 @@ $('#lf').addEventListener('submit',e=>{
 });
 $('#out').addEventListener('click',()=>{umMenu(false);user.admin=false;if(SB)SB.auth.signOut();try{localStorage.removeItem('rcram')}catch(_){}$('#app').classList.add('hide');$('#login').classList.remove('hide');location.hash='login'});
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rcram'))}catch(_){}
-if(SB){SB.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user;if(u)sbProfile(u).then(p=>enter(p.name,p.role,p.admin))})}
-else if(saved&&saved.name)enter(saved.name,saved.role);
+/* muat ulang halaman: langsung masuk dengan sesi & profil yang tersimpan, tanpa sempat menampilkan layar login */
+if(SB){
+  let tk=null,uid='',early=false;try{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));tk=k?JSON.parse(localStorage.getItem(k)):null}catch(_){}
+  const tu=tk&&(tk.user||(tk.currentSession&&tk.currentSession.user));uid=(tu&&tu.id)||'';
+  if(uid){let p=null;try{p=JSON.parse(localStorage.getItem('ram-prof:'+uid)||'null')}catch(_){}
+    if(p){const em=tu.email||'';MYAV=p.avatar||'';MYEMAIL=em;enter(p.name||em.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),p.role,!!p.is_admin);early=true}
+    else $('#login').classList.add('hide')}
+  document.documentElement.classList.remove('authed');
+  const toLogin=()=>{$('#app').classList.add('hide');$('#login').classList.remove('hide')};
+  SB.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user;
+    if(!u){if(uid)toLogin();return}
+    sbProfile(u).then(p=>{if(!early){enter(p.name,p.role,p.admin);return}
+      const ch=user.admin!==!!p.admin;user.name=p.name;user.role=p.role||user.role;user.admin=!!p.admin;umMenu(user.admin);$('#nm').textContent=p.name;$('#rlv').textContent=user.role;paintAv();if(ch)show(cur,true)})
+  }).catch(()=>{if(!early&&uid)toLogin()});
+}
+else{document.documentElement.classList.remove('authed');if(saved&&saved.name)enter(saved.name,saved.role)}
 const bell=$('#bell'),drop=$('#drop');
 $('#lf').addEventListener('submit',()=>{try{if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission().then(()=>paintBell())}catch(_){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app').classList.contains('hide'))paintBell()});
