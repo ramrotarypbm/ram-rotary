@@ -827,7 +827,8 @@ html.ram-apk,html.ram-apk body{overscroll-behavior-y:none}html.ram-apk body{-web
   var el=document.getElementById('boot');
   var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/RAMRotaryApp/.test(navigator.userAgent);
   if(/RAMRotaryApp/.test(navigator.userAgent))document.documentElement.classList.add('ram-apk');
-  if(!sa){el.remove();return}
+  var ptr=false;try{ptr=sessionStorage.getItem('ram-ptr')==='1';sessionStorage.removeItem('ram-ptr')}catch(_){}
+  if(!sa||ptr){el.remove();return}
   el.hidden=false;
   var cv=document.getElementById('btCanvas'),ctx=cv.getContext('2d'),RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W=0,H=0,dpr=1,nodes=[],rip=[],a1=0,a2=0,a3=0,boost=0,prog=0,loaded=false,done=false,t0=performance.now(),raf=0;
@@ -3801,6 +3802,36 @@ document.addEventListener('click',e=>{if(!e.target.closest('.nwrap'))drop.classL
     setTimeout(()=>ov.classList.add('out'),1900);
     setTimeout(()=>{ov.remove();busy=false},2650)}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#out');if(!b)return;if(pass){pass=false;return}e.preventDefault();e.stopImmediatePropagation();if(!busy)ask(b)},true);
+})();
+</script>
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
+<style>
+/* tarik ke bawah untuk refresh (aplikasi HP: PWA terpasang dan APK) */
+#ptr{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;z-index:9000;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;color:#2453e6;display:grid;place-items:center;box-shadow:0 4px 14px rgba(15,23,42,.18);transform:translateY(-70px);opacity:0;pointer-events:none}
+#ptr svg{width:22px;height:22px}
+#ptr.back{transition:transform .25s ease,opacity .25s ease}
+#ptr.go svg{animation:rlspin .7s linear infinite}
+#ptr.ok{color:#0f8a5f}
+</style>
+<script>
+(function(){
+  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/RAMRotaryApp/.test(navigator.userAgent);
+  var el=document.getElementById('ptr');if(!sa||!el||!('ontouchstart' in window)){if(el)el.remove();return}
+  var TH=72,MAX=110,y0=null,x0=0,dy=0,on=false,busy=false,sv=el.querySelector('svg');
+  var top=function(){return (document.scrollingElement||document.documentElement).scrollTop<=0};
+  var blocked=function(t){if(document.getElementById('boot')||document.querySelector('#app.mnav,#mxPush.on,.mx-crop,#dp'))return true;
+    for(var n=t;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){if(n.matches('.sbars,.mhm,.drop,input,textarea,select,[data-noptr]'))return true;
+      var o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+1&&n.scrollTop>0)return true}return false};
+  var paint=function(d){var p=Math.min(d,MAX);el.style.transform='translateY('+(p-50)+'px)';el.style.opacity=Math.min(1,d/TH);sv.style.transform='rotate('+(d*3)+'deg)';el.classList.toggle('ok',d>=TH)};
+  var reset=function(){el.classList.add('back');el.style.transform='';el.style.opacity='';sv.style.transform='';el.classList.remove('ok');setTimeout(function(){el.classList.remove('back')},260)};
+  addEventListener('touchstart',function(e){if(busy||e.touches.length!==1||!top()||blocked(e.target)){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;on=false},{passive:true});
+  addEventListener('touchmove',function(e){if(y0==null)return;var t=e.touches[0],d=t.clientY-y0,dx=Math.abs(t.clientX-x0);
+    if(!on){if(d>10&&d>dx*1.5&&top()){on=true;el.classList.remove('back')}else if(d<0||dx>14){y0=null;return}else return}
+    dy=Math.max(0,d*.55);paint(dy);if(e.cancelable)e.preventDefault()},{passive:false});
+  var end=function(){if(y0==null)return;y0=null;if(!on)return;on=false;
+    if(dy>=TH){busy=true;el.classList.add('back','go');el.style.transform='translateY(14px)';el.style.opacity=1;sv.style.transform='';
+      try{sessionStorage.setItem('ram-ptr','1')}catch(_){}setTimeout(function(){location.reload()},350)}else reset()};
+  addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',function(){if(y0!=null){y0=null;on=false;reset()}},{passive:true});
 })();
 </script>
 </body>
