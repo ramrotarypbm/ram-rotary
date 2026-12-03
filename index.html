@@ -179,6 +179,7 @@ aside{overflow-y:auto}
 .ns{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:10px 10px 4px}
 .drop .ni{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
 .drop .ni i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:#9aa7bb}
+.wop{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700;background:#eef0f4;color:#5b6474}.wop.p-urgent{background:#fce8ea;color:#c0392b}.wop.p-important{background:#fff1dc;color:#a05a00}.wop.p-medium{background:#e9eefc;color:#2453e6}
 .drop .ni.l-r i{background:#d02a2a}.drop .ni.l-o i{background:#e0942a}.drop .ni.l-b i{background:#2f6fd0}
 .drop .ni.new{background:rgba(47,111,208,.08)}
 .drop .ni small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
@@ -1269,8 +1270,8 @@ const icons={
 };
 icons.bpu='<path d="M3 21h18M7 21l4-11 4 11M4 7l14-3M11 10V5.5M18 4v9"/><circle cx="18" cy="14" r="1.5"/>';['cen','plg','rec'].forEach(k=>icons[k]=icons.pompa);['cat','mnr'].forEach(k=>icons[k]=icons.engine);
 icons.equip='<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>';icons.hist='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
-icons.users='<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a7 7 0 0 0-4-6.3"/>';
-const pages=[['dasbor','Dashboard'],['daily','Daily Report'],['equip','Equipment'],'History Equipment',{g:'Pompa',ic:'pompa',items:[['cen','Pompa Centrifugal'],['plg','Pompa Plunger'],['rec','Pompa Reciprocating']]},{g:'Engine',ic:'engine',items:[['cat','Engine Caterpillar'],['mnr','Engine Minor']]},{g:'BPU',ic:'bpu',items:[['bpu','BPU / SRP']]},'Perawatan',{g:'Kalender',ic:'kalender',items:[['spm','Schedule PM'],['kcm','Kalender CM'],['kpdm','Kalender PdM']]},{g:'Gudang',ic:'gudang',items:[['stok','Stok gudang'],['masuk','Barang masuk'],['keluar','Barang keluar'],['habis','Barang habis']]},'Admin',['users','Kelola User']];
+icons.wo='<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M9 11h6M9 15h4"/>';icons.users='<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a7 7 0 0 0-4-6.3"/>';
+const pages=[['dasbor','Dashboard'],['daily','Daily Report'],['equip','Equipment'],'History Equipment',{g:'Pompa',ic:'pompa',items:[['cen','Pompa Centrifugal'],['plg','Pompa Plunger'],['rec','Pompa Reciprocating']]},{g:'Engine',ic:'engine',items:[['cat','Engine Caterpillar'],['mnr','Engine Minor']]},{g:'BPU',ic:'bpu',items:[['bpu','BPU / SRP']]},'Perawatan',['wo','Work Order'],{g:'Kalender',ic:'kalender',items:[['spm','Schedule PM'],['kcm','Kalender CM'],['kpdm','Kalender PdM']]},{g:'Gudang',ic:'gudang',items:[['stok','Stok gudang'],['masuk','Barang masuk'],['keluar','Barang keluar'],['habis','Barang habis']]},'Admin',['users','Kelola User']];
 const pageList=pages.flatMap(p=>Array.isArray(p)?[p]:p.items||[]);pageList.push(['profil','Profil saya']);
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
 ['spm','kcm','kpdm'].forEach(k=>icons[k]=icons.kalender);icons.stok=icons.gudang;
@@ -1347,6 +1348,10 @@ function notes(){
     out.push({id:s.id+'|'+(h?'0':'low')+'@'+t0,sec:'Stok gudang',lvl:h?'r':'o',o:h?-1:0,go:'habis',
       h:`<b>${esc(s.n)}</b> ${h?'habis':'mulai menipis'}<small>Stok ${nf(s.q)} ${esc(s.u||'')} · minimal ${nf(s.m)} ${esc(s.u||'')}${s.lok?' · '+esc(s.lok):''}</small>`,
       txt:`Stok ${s.n} ${h?'habis':'menipis'} (${nf(s.q)} ${s.u||''})`})});
+  if(typeof WO!=='undefined'&&WO)WO.filter(w=>woOpen(w)&&(Date.now()-new Date(w.received_at))<7*864e5).forEach(w=>{const due=w.due_at?Math.round((new Date(w.due_at)-now)/864e5):null;
+    out.push({id:'wo|'+w.id,sec:'Work Order baru',lvl:w.priority==='Urgent'||(due!=null&&due<0)?'r':w.priority==='Important'?'o':'b',o:-2,go:'wo',
+      h:`<b>${esc(w.title||'(tanpa judul)')}</b><small>${[w.bucket,w.priority,w.due_at?'jatuh tempo '+fmtD(w.due_at.slice(0,10)):'',w.assignees].filter(Boolean).map(esc).join(' · ')}</small>`,
+      txt:`WO ${w.title||''}`})});
   if(typeof DR!=='undefined'&&DR)RK.filter(k=>count(k,'In Progress')).forEach(k=>out.push({id:'ip|'+k+'|'+count(k,'In Progress'),sec:'Pekerjaan',lvl:'n',o:0,go:k,info:true,
     h:`<b>${count(k,'In Progress')} entri ${RC[k].n}</b> masih In Progress`}));
   return out.sort((a,b)=>a.o-b.o);
@@ -1368,6 +1373,7 @@ function nPop(list){
   const j=list.filter(x=>x.sec==='Jadwal perawatan'),s=list.filter(x=>x.sec==='Stok gudang');
   const parts=[];const late=j.filter(x=>x.lvl==='r').length,tod=j.filter(x=>x.lvl==='o').length,soon=j.length-late-tod;
   if(late)parts.push(`${late} jadwal terlambat`);if(tod)parts.push(`${tod} jadwal hari ini`);if(soon)parts.push(`${soon} jadwal dalam ${remDays} hari`);
+  const w=list.filter(x=>x.sec==='Work Order baru');if(w.length)parts.unshift(`${w.length} Work Order baru`);
   if(s.length)parts.push(`${s.length} stok ${s.some(x=>x.lvl==='r')?'habis/menipis':'menipis'}`);
   if(!parts.length)return;
   let t=$('#ntoast');if(!t){t=document.createElement('div');t.id='ntoast';t.className='ntoast';t.setAttribute('role','status');document.body.appendChild(t)}
@@ -1782,7 +1788,8 @@ const views={
   users:()=>usersView(),
   profil:()=>profView(),
   daily:()=>drView(),
-  habis:()=>habisView()
+  habis:()=>habisView(),
+  wo:()=>woView()
 };
 
 
@@ -3419,6 +3426,27 @@ async function umCall(body){if((body.action==='create'||body.action==='update')&
 async function umLoad(){UM.busy=true;try{const d=await umCall({action:'list'});UM.list=d.users||[];UM.me=d.me;UM.err=''}catch(e){UM.err='Gagal memuat user: '+e.message;UM.list=UM.list||[]}UM.busy=false;if(cur==='users')show('users',true)}
 async function umDo(body,okMsg){UM.busy=true;UM.err='';UM.msg='';if(cur==='users')show('users',true);try{await umCall(body);UM.msg=okMsg;UM.del=null;UM.pw=null;await umLoad()}catch(e){UM.err=e.message;UM.busy=false;if(cur==='users')show('users',true)}}
 const fmtTS=t=>{if(!t)return 'Belum pernah';const d=new Date(t);return d.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+/* ---------- Work Order dari Microsoft Planner (Power Automate -> Edge Function wo-webhook -> tabel work_orders) ---------- */
+let WO=null,woErr='',woCh=null,woF={st:'Belum selesai',q:''};
+const woOpen=w=>!w.completed_at&&(+w.percent||0)<100;
+async function loadWO(){if(!SB){WO=[];return}
+  try{const {data,error}=await SB.from('work_orders').select('*').order('received_at',{ascending:false}).limit(500);if(error)throw error;WO=data||[];woErr=''}catch(e){woErr=/work_orders/.test(e.message||'')?'Tabel Work Order belum tersedia.':(e.message||'Gagal memuat Work Order.');if(!WO)WO=[]}
+  if(!woCh)try{woCh=SB.channel('wo').on('postgres_changes',{event:'*',schema:'public',table:'work_orders'},()=>loadWO()).subscribe()}catch(_){}
+  paintBell();if(cur==='wo'&&!$('#app').classList.contains('hide'))show('wo',true)}
+function woView(){if(WO===null&&!woErr)loadWO();const loading=`<p class="empty">Memuat Work Order…</p>`;
+  const q=woF.q.trim().toLowerCase(),L=(WO||[]).filter(w=>(woF.st==='Semua'||(woF.st==='Selesai'?!woOpen(w):woOpen(w)))&&(!q||[w.title,w.bucket,w.plan,w.assignees,w.notes,w.priority].join(' ').toLowerCase().includes(q)));
+  const nOpen=(WO||[]).filter(woOpen).length,nNew=(WO||[]).filter(w=>woOpen(w)&&Date.now()-new Date(w.received_at)<864e5).length,nLate=(WO||[]).filter(w=>woOpen(w)&&w.due_at&&new Date(w.due_at)<now).length;
+  const pri=p=>p?`<span class="wop p-${esc(String(p).toLowerCase())}">${esc(p)}</span>`:'';
+  const rows=L.map(w=>{const late=woOpen(w)&&w.due_at&&new Date(w.due_at)<now;return `<tr class="${late?'latr':''}"><td data-l="Work Order"><b>${esc(w.title||'(tanpa judul)')}</b>${w.notes?`<br><span class="hint">${esc(w.notes.length>220?w.notes.slice(0,220)+'…':w.notes)}</span>`:''}</td><td data-l="Diterima">${fmtD(String(w.received_at||'').slice(0,10))}</td><td data-l="Bucket / plan">${esc([w.bucket,w.plan].filter(Boolean).join(' · ')||'—')}</td><td data-l="Prioritas">${pri(w.priority)||'—'}</td><td data-l="Jatuh tempo">${w.due_at?fmtD(w.due_at.slice(0,10)):'—'}${late?'<br><span class="hint" style="color:#c0392b">terlambat</span>':''}</td><td data-l="PIC">${esc(w.assignees||'—')}</td><td data-l="Status">${woOpen(w)?`<b class="ko">${w.percent?w.percent+'%':'Belum mulai'}</b>`:'<b class="kd">Selesai</b>'}</td><td>${w.link?`<a class="btn lite" href="${esc(w.link)}" target="_blank" rel="noopener" style="width:auto;white-space:nowrap;text-decoration:none">Buka di Planner</a>`:''}</td></tr>`}).join('');
+  return `<div class="stats"><div class="card stat"><span>Work Order aktif</span><b>${nf(nOpen)}</b><small>belum selesai</small></div><div class="card stat"><span>Baru 24 jam</span><b>${nf(nNew)}</b><small>masuk dari Planner</small></div><div class="card stat"><span>Terlambat</span><b>${nf(nLate)}</b><small>lewat jatuh tempo</small></div></div>
+  <div class="card"><div class="calhead"><h2>Work Order dari Planner</h2>${SB?'<button class="btn lite" data-woref="1" style="width:auto">↻ Muat ulang</button>':''}</div>
+  ${woErr?`<p class="err">${esc(woErr)}</p>`:''}
+  <div class="tools"><input id="woq" type="search" placeholder="Cari judul, bucket, PIC, catatan" value="${esc(woF.q)}" aria-label="Cari Work Order"><select data-wof="st" aria-label="Filter status" style="width:auto">${['Belum selesai','Selesai','Semua'].map(o=>`<option${o===woF.st?' selected':''}>${o}</option>`).join('')}</select></div>
+  ${WO===null?loading:L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Work Order</th><th>Diterima</th><th>Bucket / plan</th><th>Prioritas</th><th>Jatuh tempo</th><th>PIC</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${(WO||[]).length?'Tidak ada Work Order di filter ini.':SB?'Belum ada Work Order yang masuk. WO baru dari Microsoft Planner akan muncul di sini otomatis setelah flow Power Automate aktif.':'Mode contoh: Work Order dari Microsoft Planner hanya tampil di website asli.'}</p>`}</div>`}
+{const P=$('#pg');P.addEventListener('change',e=>{const f=e.target.closest('[data-wof]');if(f&&cur==='wo'){woF[f.dataset.wof]=f.value;show('wo',true)}});
+ let t;P.addEventListener('input',e=>{if(e.target.id!=='woq')return;clearTimeout(t);const v=e.target.value;t=setTimeout(()=>{woF.q=v;show('wo',true);const i=$('#woq');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},250)});
+ P.addEventListener('click',e=>{if(e.target.closest('[data-woref]')){WO=null;show('wo',true);loadWO()}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SB&&WO)loadWO()})}
 function usersView(){
   if(!SB)return '<div class="card"><p class="empty">Kelola user hanya tersedia di website yang terhubung ke Supabase.</p></div>';
   if(!user.admin)return '<div class="card"><p class="empty">Halaman ini khusus admin.</p></div>';
@@ -3517,7 +3545,7 @@ function enter(name,role,admin){
   user={name,role:role||'Sr. Technician Mechanical Rotary',admin:!!admin};umMenu(!!SB&&user.admin);UM.list=null;UM.msg='';UM.err='';
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#nm').textContent=name;$('#rlv').textContent=user.role;paintAv();
-  if(SB){sbEdits();EQerr='';loadEQ();setTimeout(offFlush,1500)}
+  if(SB){sbEdits();EQerr='';loadEQ();setTimeout(offFlush,1500);loadWO()}
   loadDR();
   const h=location.hash.slice(1);show(views[h]||h==='kalender'?h:'dasbor');
 }
