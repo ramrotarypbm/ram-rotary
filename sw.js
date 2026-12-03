@@ -1,9 +1,11 @@
 /* Service worker RAM Rotary.
    - Halaman (HTML): ambil dari jaringan dulu, pakai salinan tersimpan kalau offline.
    - File statis (logo, ikon, lib, font, supabase-js): pakai salinan tersimpan lalu perbarui di belakang.
-   - Data Supabase TIDAK pernah disimpan di sini: selalu langsung ke server (login + RLS tetap berlaku).
+   - Data Supabase TIDAK disimpan di cache ini: salinan offline disimpan halaman di IndexedDB 'ram-off'.
+   - Background Sync 'ram-sync': perubahan yang dibuat saat offline diunggah begitu HP online,
+     walau aplikasi tertutup (Android/Chrome). Di iPhone diunggah saat aplikasi dibuka lagi.
    Naikkan VERSI kalau ingin memaksa semua HP membuang cache lama. */
-const VERSI = 'ram-rotary-v1';
+const VERSI = 'ram-rotary-v2';
 const INTI = [
   './',
   'config.js',
@@ -73,3 +75,38 @@ self.addEventListener('notificationclick', e => {
     })
   );
 });
+
+/* Unggah antrean offline (IndexedDB 'ram-off' / 'outbox') saat HP kembali online. */
+function idb() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('ram-off', 1);
+    r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); if (!d.objectStoreNames.contains('outbox')) d.createObjectStore('outbox'); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+}
+function req(store, mode, fn) {
+  return idb().then(d => new Promise((ok, no) => {
+    const t = d.transaction(store, mode), r = fn(t.objectStore(store));
+    t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error);
+  }));
+}
+async function unggah() {
+  const auth = await req('kv', 'readonly', o => o.get('auth'));
+  const items = await req('outbox', 'readonly', o => o.getAll());
+  if (!items || !items.length) return;
+  // Token login hanya dipakai selama masih berlaku; kalau sudah kedaluwarsa, unggah saat aplikasi dibuka.
+  if (!auth || !auth.at || (auth.exp || 0) * 1000 < Date.now() + 60000) return;
+  const h = { apikey: auth.key, Authorization: 'Bearer ' + auth.at, 'Content-Type': 'application/json' };
+  let n = 0;
+  for (const it of items) {
+    const empty = !it.d || !Object.keys(it.d).length;
+    const url = auth.url + '/rest/v1/edits' + (empty ? '?key=eq.' + encodeURIComponent(it.k) : '?on_conflict=key');
+    const res = empty
+      ? await fetch(url, { method: 'DELETE', headers: h })
+      : await fetch(url, { method: 'POST', headers: { ...h, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: it.k, data: it.d, updated_at: new Date(it.t).toISOString() }) });
+    if (!res.ok) { if (res.status >= 500) throw new Error('server ' + res.status); continue; }
+    await req('outbox', 'readwrite', o => o.delete(it.k)); n++;
+  }
+  if (n) (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage({ type: 'ram-synced', n }));
+}
+self.addEventListener('sync', e => { if (e.tag === 'ram-sync') e.waitUntil(unggah()); });

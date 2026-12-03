@@ -665,6 +665,11 @@ select.sps{min-width:175px}
 }
 @media(max-width:860px){html,body,#pg,.scroll,.tabs,.mx-chips,.mx-push{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,#pg ::-webkit-scrollbar,.mx-push::-webkit-scrollbar{display:none;width:0;height:0}}
 
+.offbar{display:flex;gap:8px;align-items:center;margin:8px 0 4px;padding:9px 12px;border-radius:12px;background:#fdf1dc;color:#8a5507;font-size:12.5px;font-weight:600;line-height:1.35}
+.offbar svg{width:16px;height:16px;flex:none}.offbar.hide{display:none}
+#offToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,20px);max-width:min(92vw,420px);background:#0f172a;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:600;z-index:9990;opacity:0;pointer-events:none;transition:.25s;text-align:center}
+#offToast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:861px){#offToast{bottom:24px}}
 /* ===== PWA: tampilan aplikasi HP ===== */
 #boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(135deg,#06101E,#0B1B30 55%,#081526);color:#e2e8f0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:none;transition:opacity .5s ease}
 #boot canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -1961,25 +1966,50 @@ async function saveMany(list,btn){if(!CANED())throw new Error('Hanya admin yang 
   if(!dbE)try{localStorage.setItem('ram-edits',JSON.stringify(EDITS))}catch(_){}
   rebuildDR();
 }
-async function sbData(){
+/* ---------- mode offline: salinan data di HP (IndexedDB) + antrean unggah ---------- */
+const OFF={db:null,box:{},n:0};
+function offDB(){if(OFF.db)return OFF.db;OFF.db=new Promise((ok,no)=>{if(!window.indexedDB){no(new Error('no idb'));return}const r=indexedDB.open('ram-off',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('outbox'))d.createObjectStore('outbox')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return OFF.db}
+function offTx(st,mode,fn){return offDB().then(d=>new Promise((ok,no)=>{const t=d.transaction(st,mode),o=t.objectStore(st);const r=fn(o);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)}))}
+const offGet=k=>offTx('kv','readonly',o=>o.get(k)).catch(()=>null);
+const offPut=(k,v)=>offTx('kv','readwrite',o=>o.put(v,k)).catch(()=>{});
+const isNetErr=e=>!navigator.onLine||/fetch|network|load failed|timed? ?out/i.test(String(e&&(e.message||e)));
+async function offBoxLoad(){try{const d=await offDB();await new Promise(ok=>{const t=d.transaction('outbox','readonly'),o=t.objectStore('outbox'),r=o.openCursor(),m={};r.onsuccess=()=>{const c=r.result;if(c){m[c.key]=c.value;c.continue()}else{OFF.box=m;ok()}};r.onerror=()=>ok()})}catch(_){}OFF.n=Object.keys(OFF.box).length;offPaint()}
+async function offQueue(k,d){OFF.box[k]={k,d,t:Date.now()};OFF.n=Object.keys(OFF.box).length;await offTx('outbox','readwrite',o=>o.put(OFF.box[k],k)).catch(()=>{});
+  try{const {data}=await SB.auth.getSession();const ss=data&&data.session;if(ss)await offPut('auth',{url:CFG.supabaseUrl,key:CFG.supabaseAnonKey,at:ss.access_token,exp:ss.expires_at})}catch(_){}
+  try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ram-sync')}catch(_){}offPaint()}
+let offBusy=false;
+async function offFlush(){if(!SB||offBusy||!navigator.onLine)return;await offBoxLoad();const L=Object.values(OFF.box);if(!L.length)return;offBusy=true;let ok=0;
+  for(const it of L){const empty=!it.d||!Object.keys(it.d).length;try{const {error}=empty?await SB.from('edits').delete().eq('key',it.k):await SB.from('edits').upsert({key:it.k,data:it.d,updated_at:new Date(it.t).toISOString()});if(error){if(isNetErr(error))break;console.warn(error)}
+    delete OFF.box[it.k];await offTx('outbox','readwrite',o=>o.delete(it.k)).catch(()=>{});ok++}catch(e){if(isNetErr(e))break}}
+  offBusy=false;OFF.n=Object.keys(OFF.box).length;offPaint();if(ok){offToast(`${nf(ok)} perubahan offline sudah diunggah ke database.`);sbEdits()}}
+function offToast(t){let el=document.getElementById('offToast');if(!el){el=document.createElement('div');el.id='offToast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(offToast.t);offToast.t=setTimeout(()=>el.classList.remove('on'),3800)}
+function offPaint(){const b=document.getElementById('offBar');if(!b)return;const on=navigator.onLine;b.classList.toggle('hide',on&&!OFF.n);
+  b.querySelector('span').textContent=!on?(OFF.n?`Offline · ${OFF.n} perubahan menunggu diunggah`:'Offline · data terakhir tetap bisa dibuka'):`Mengunggah ${OFF.n} perubahan…`}
+addEventListener('online',()=>{offPaint();offFlush()});addEventListener('offline',offPaint);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)offFlush()});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='ram-synced'){offBoxLoad();if(SB)sbEdits()}});
+async function sbData(){try{const j=await sbData0();offPut('dr',j);return j}catch(e){const c=await offGet('dr');if(c)return c;throw e}}
+async function sbData0(){
   const {data:meta,error:e1}=await SB.from('meta').select('v').eq('k','cols').single();if(e1)throw new Error(e1.message);
   const rows=[];for(let from=0;;from+=1000){const {data,error}=await SB.from('daily_reports').select('id,row').order('id').range(from,from+999);if(error)throw new Error(error.message);rows.push(...data.map(d=>d.row));if(data.length<1000)break}
   return {cols:meta.v,rows};
 }
 let sbCh=null;
 async function sbEdits(){
-  const load=async()=>{const all=[];for(let from=0;;from+=1000){const {data,error}=await SB.from('edits').select('key,data').range(from,from+999);if(error){console.warn(error);break}all.push(...data);if(data.length<1000)break}
-    const m={};all.forEach(r=>m[r.key]=r.data);EDITS=m;edReady=true;edChanged()};
+  const load=async()=>{let all=[],bad=false;try{for(let from=0;;from+=1000){const {data,error}=await SB.from('edits').select('key,data').range(from,from+999);if(error){console.warn(error);bad=true;break}all.push(...data);if(data.length<1000)break}}catch(e){bad=true}
+    if(bad&&!all.length){const c=await offGet('edits');if(c)all=c}else offPut('edits',all);
+    await offBoxLoad();const m={};all.forEach(r=>m[r.key]=r.data);Object.values(OFF.box).forEach(it=>{if(it.d&&Object.keys(it.d).length)m[it.k]=it.d;else delete m[it.k]});EDITS=m;edReady=true;edChanged()};
   await load();dbE={sb:true};
   if(!sbCh)sbCh=SB.channel('edits').on('postgres_changes',{event:'*',schema:'public',table:'edits'},()=>load()).subscribe();
 }
 async function sbSave(list,btn){
-  let i=0;for(const [k,d] of list){i++;if(btn)btn.textContent=`Menyimpan ${i}/${list.length}…`;
+  let i=0,queued=0;for(const [k,d] of list){i++;if(btn)btn.textContent=`Menyimpan ${i}/${list.length}…`;
     const empty=!Object.keys(d).length;
-    const {error}=empty?await SB.from('edits').delete().eq('key',k):await SB.from('edits').upsert({key:k,data:d,updated_at:new Date().toISOString()});
+    let error=null,q=!navigator.onLine;if(!q){try{({error}=empty?await SB.from('edits').delete().eq('key',k):await SB.from('edits').upsert({key:k,data:d,updated_at:new Date().toISOString()}));if(error&&isNetErr(error))q=true}catch(e){if(isNetErr(e))q=true;else throw e}}
+    if(q){await offQueue(k,d);error=null;queued++}
     if(error)throw {code:'invalid_argument',message:error.message};
     if(empty)delete EDITS[k];else EDITS[k]=d}
-  rebuildDR();
+  rebuildDR();if(queued)offToast(`Offline: ${nf(queued)} perubahan disimpan di HP dan diunggah otomatis saat online.`);
 }
 
 let BASEJ=null,EXTRA=[];
@@ -2707,7 +2737,7 @@ const EQC={b:'BPU',e:'Engine',p:'Pompa'};
 function loadEQ(){
   if(EQ||EQerr)return;
   const sb=typeof SB!=='undefined'&&SB;
-  (sb?sb.from('meta').select('v').eq('k','equipment').single().then(({data,error})=>{if(error)throw new Error(error.message);return data.v}):fetch('equipment.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(j=>{
+  (sb?sb.from('meta').select('v').eq('k','equipment').single().then(({data,error})=>{if(error)throw new Error(error.message);offPut('eq',data.v);return data.v}).catch(async e=>{const c=await offGet('eq');if(c)return c;throw e}):fetch('equipment.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(j=>{
     const ix={};j.cols.forEach((c,i)=>ix[c]=i);
     EQB=j.rows.map((r,i)=>{const o={i};for(const c in ix)o[c]=r[ix[c]];o.sn=String(o.sn);return o});MDR=j.mdr||null;EQB0=EQB;eqSync();
     if(cur==='equip'||RC[cur]||cur==='dasbor'||cur==='spm')show(cur,true);
@@ -3254,6 +3284,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='pff'&&f
 async function sbProfile(u){
   const fb=u.email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
   let p=null;try{let r=await SB.from('profiles').select('name,role,is_admin,avatar').eq('id',u.id).maybeSingle();if(r.error)r=await SB.from('profiles').select('name,role,is_admin').eq('id',u.id).maybeSingle();p=r.data}catch(_){}
+  try{if(p)localStorage.setItem('ram-prof:'+u.id,JSON.stringify(p));else p=JSON.parse(localStorage.getItem('ram-prof:'+u.id)||'null')}catch(_){}
   MYAV=(p&&p.avatar)||'';MYEMAIL=u.email||'';
   return {name:(p&&p.name)||fb,role:(p&&p.role)||'Sr. Technician Mechanical Rotary',admin:!!(p&&p.is_admin)};
 }
@@ -3262,7 +3293,7 @@ function enter(name,role,admin){
   user={name,role:role||'Sr. Technician Mechanical Rotary',admin:!!admin};umMenu(!!SB&&user.admin);UM.list=null;UM.msg='';UM.err='';
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#nm').textContent=name;$('#rlv').textContent=user.role;paintAv();
-  if(SB){sbEdits();EQerr='';loadEQ()}
+  if(SB){sbEdits();EQerr='';loadEQ();setTimeout(offFlush,1500)}
   loadDR();
   const h=location.hash.slice(1);show(views[h]||h==='kalender'?h:'dasbor');
 }
@@ -3278,7 +3309,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   $('#mMenu').addEventListener('click',e=>{e.stopPropagation();openNav(!app.classList.contains('mnav'))});
   $('#menu').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){openNav(false);scrollTo(0,0)}});
   $('#out2').addEventListener('click',()=>{openNav(false);$('#out').click()});
-  const bar=document.querySelector('.main>.bar');addEventListener('scroll',()=>{if(bar)bar.classList.toggle('mscr',scrollY>24)},{passive:true});
+  const bar=document.querySelector('.main>.bar');{const ob=document.createElement('div');ob.id='offBar';ob.className='offbar hide';ob.setAttribute('role','status');ob.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-1.5-1.2M12 20h.01"/></svg><span></span>';if(bar)bar.after(ob);offPaint();if(SB)offBoxLoad()}addEventListener('scroll',()=>{if(bar)bar.classList.toggle('mscr',scrollY>24)},{passive:true});
   {const d=new Date(),D=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],M=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];$('#msub').textContent=D[d.getDay()]+', '+d.getDate()+' '+M[d.getMonth()]}
   /* desain ulang isi halaman untuk HP: filter jadi bottom sheet, teks panjang diringkas, label kolom tabel */
   const mq=matchMedia('(max-width:860px)');let mFlt=false;
@@ -3421,7 +3452,8 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
         <div class="mx-cropb"><button type="button" class="mx-b2" data-mxpw="0">Batal</button><button type="submit" class="mx-b1"${PF.busy?' disabled':''}>${PF.busy?'Menyimpan…':'Simpan'}</button></div></form></div>`:''}
       <div class="mx-sect"><h3>Aplikasi</h3></div><div class="mx-grp">
       ${inst?row('#2453e6',IC.dl,'Pasang aplikasi','','data-mxinst'):''}
-      ${row('#0f8a5f',IC.sync,'Data',SB?'Tersambung ke database':'Mode contoh')}
+      ${row(navigator.onLine?'#0f8a5f':'#c77a0a',IC.sync,'Data',!navigator.onLine?'Offline, pakai data tersimpan':SB?'Tersambung ke database':'Mode contoh')}
+      ${row('#5b6474',IC.dl,'Mode offline',OFF.n?nf(OFF.n)+' menunggu diunggah':'Aktif, semua tersinkron')}
       ${row(user&&user.admin?'#c77a0a':'#5b6474',IC.user,'Hak akses',user&&user.admin?'Admin':'Pengguna')}
       ${row('#0f172a',IC.info,'Versi','1.0 · PWA')}</div></div>`;
   }
