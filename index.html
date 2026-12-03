@@ -127,6 +127,17 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .addf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;align-items:end;margin-bottom:12px;padding:16px;border-radius:12px;background:var(--blue-s)}
 .addf .btn{width:100%}
 .spt{border-collapse:collapse;font-size:12px;min-width:100%}.spt th,.spt td{border:1px solid #c9d2e0;padding:4px 6px;text-align:center;vertical-align:middle}.spt thead th{background:#dbe7f5;color:#0B2A5B;font-weight:700}.spt td.spu{text-align:left;white-space:nowrap}.spt td.spw{min-width:34px;padding:2px}.spt td.spr{white-space:nowrap;min-width:70px}.spt tr.spsec td{background:#e3f0e0;text-align:left;font-weight:800}
+.spm-loc{font-size:11.5px;font-weight:800;color:#1e6b34;background:#e6f3e9;border-radius:10px;padding:7px 12px;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.06em}.spm-list>.spm-loc:first-child{margin-top:4px}
+.spm-u{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:#fff}
+.spm-u .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.spm-u .hd>b{font-size:15px;color:var(--head);line-height:1.3;min-width:0}.spm-u .kt{flex:none;font-size:12px}
+.spm-u .mt{font-size:12.5px;color:var(--mute);margin-top:3px;overflow-wrap:anywhere}.spm-u .nt{font-size:12px;color:#8a5a00;margin-top:8px}
+.spm-mos{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-top:10px}
+.spm-mo{background:#f5f7fb;border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.spm-mo .mn{font-size:12px;font-weight:700;color:var(--head)}
+.spm-mo .pcs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.spm-mo .pw{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.spm-mo .pw small{font-size:10.5px;font-weight:700;color:var(--mute)}
+.spm-mo .pw .pmc{min-width:38px;min-height:36px;border-radius:9px;margin:0;font-weight:800;font-size:11.5px}
+.spm-mo .rl{font-size:11px;font-weight:700;color:#1e6b34;text-align:center}
 .pmc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:28px;min-height:32px;border:0;border-radius:4px;font:700 10px/1.1 inherit;cursor:pointer;margin:1px;padding:2px 4px;position:relative}.pmc.dim{opacity:.25}.pmc.late{outline:2px solid #c0392b;outline-offset:1px}.pmc i{font-style:normal;position:absolute;top:-6px;right:-6px;background:#1e8e3e;color:#fff;border-radius:50%;width:14px;height:14px;font-size:9px;line-height:14px}
 select.sps{min-height:36px;font-weight:700;border-radius:8px}select.sps.d{background:#e3f5e8;color:#1e6b34}select.sps.o{background:#fff4e0;color:#8a5a00}tr.latr td{background:#fff6f5}
 .calhead .btn.lite[data-xl]{margin-left:auto}label.up{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;font-weight:700;margin-bottom:8px}label.up input{max-width:260px}
@@ -603,6 +614,30 @@ select.sps{min-width:175px}
  .mx-sts{font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}.mx-sts.done{color:#0f8a5f}.mx-sts.prog{color:#c77a0a}.mx-sts.cx{color:#8a8f94}
  .mx-load{all:unset;display:block;margin:6px auto 0;padding:10px 18px;border-radius:999px;background:#eaf0fb;color:#1D54B8;font-weight:600;font-size:13px;cursor:pointer}
  .mx-empty{padding:36px 10px;text-align:center;color:var(--mute)}
+ .mx-sbar{display:flex;gap:8px;align-items:center}.mx-sbar .mx-search{flex:1;min-width:0}
+ .mx-fbtn{all:unset;cursor:pointer;flex:none;height:44px;padding:0 14px;border-radius:14px;background:#e9edf4;color:var(--head);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;position:relative}
+ .mx-fbtn svg{width:18px;height:18px}.mx-fbtn.on{background:#0f172a;color:#fff}
+ .mx-fbtn i{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:#2453e6;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
+ .mx-fact{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+ .mx-fp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:#e9eff9;color:#1d4f9e;font-size:12px;font-weight:600;max-width:100%;box-sizing:border-box}
+ .mx-fp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx-fp b{font-size:14px;line-height:1;opacity:.7}
+ .mx-fp.rs{background:none;color:#b4232f}
+ #mxFlt{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden}
+ #mxFlt.on{visibility:visible}
+ #mxFlt .bg{position:absolute;inset:0;background:rgba(15,23,42,.45);opacity:0;transition:opacity .25s}
+ #mxFlt.on .bg{opacity:1}
+ #mxFlt .sh{position:relative;background:#f5f7fb;border-radius:22px 22px 0 0;max-height:88dvh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+ #mxFlt.on .sh{transform:none}
+ #mxFlt .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
+ #mxFlt .hd:before{content:"";position:absolute;top:7px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#cfd6e2}
+ #mxFlt .hd b{font-size:17px;color:var(--head);padding-top:8px}
+ #mxFlt .hd button{all:unset;cursor:pointer;color:#b4232f;font-weight:600;font-size:14px;padding:8px 0 0}
+ #mxFlt .bd{overflow-y:auto;padding:6px 16px 10px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #mxFlt .bd label{font-size:12.5px;color:var(--mute);gap:5px;min-width:0}
+ #mxFlt .bd label.w{grid-column:1/-1}
+ #mxFlt select,#mxFlt input{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 10px;font:inherit;font-size:15px;color:var(--head);min-width:0}
+ #mxFlt .ft{padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid var(--line);background:#fff}
+ #mxFlt .ft button{all:unset;cursor:pointer;display:block;text-align:center;height:48px;line-height:48px;border-radius:14px;background:#0B2A5B;color:#fff;font-weight:700;font-size:15px;width:100%}
  /* detail */
  .mx-push{position:fixed;inset:0;z-index:96;background:#f5f7fb;overflow-y:auto;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:0 0 calc(env(safe-area-inset-bottom,0px) + 30px)}
  .mx-push.on{transform:none;box-shadow:-20px 0 40px rgba(0,0,0,.15)}
@@ -807,6 +842,13 @@ select.sps{min-width:175px}
   .stack td > .row:has(> .btn){flex-wrap:wrap!important;gap:8px!important}
   .stack td > .row > .btn{flex:1 1 0;min-height:38px!important;justify-content:center}
   #pg .card>.calhead:has(.nb){flex-wrap:wrap;justify-content:flex-start;gap:8px}
+  #pg .card>.calhead:has(.spxbar){flex-wrap:wrap;gap:10px}#pg .card>.calhead:has(.spxbar)>h2{flex:1 1 auto}
+  .spxbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.spxbar .btn{width:auto!important;margin:0}
+  .stack tr.latr{background:#fff7f6;border-color:#f3d2cf}.stack tr.latr td{background:transparent}
+  .stack td select,.stack td input:not([type=checkbox]){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .stack td:has(select.sps){grid-column:1/-1}
+  select.sps{font-size:13.5px}
+  #pg .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}
   #pg .card>.calhead:has(.nb)>h2{flex:1 1 100%}
   #pg .card>.calhead:has(.nb) .btn.lite[data-xl]{margin-left:auto}
   .card.stat b{font-size:clamp(20px,6.4vw,28px);white-space:nowrap;letter-spacing:-.01em}
@@ -3174,6 +3216,11 @@ function spmView(){
       <label>Unit<input name="unit" value="${esc(u.unit)}" required></label><label>Jenis / type<input name="type" value="${esc(u.type)}"></label><label>Manufacture<input name="man" value="${esc(typeof u.man==='string'?u.man:'')}"></label><label>Model<input name="model" value="${esc(u.model)}"></label><label>SN<input name="sn" value="${esc(u.sn)}"></label><label>Lokasi<input name="loc" value="${esc(u.loc==='-'?'':u.loc)}"></label>
       <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" style="width:auto">Simpan</button><button class="btn lite" type="button" data-spu="" style="width:auto">Batal</button></div></form></td></tr>`}
   });
+  const spMob=()=>{let h='',last=null,no=0;units.forEach(u=>{if(u.loc!==last){h+=`<div class="spm-loc">${esc(u.loc)}</div>`;last=u.loc}no++;
+    const meta=[u.type,typeof u.man==='string'?u.man:'',u.model].filter(Boolean).join(' · ');
+    const mo=months.map(mk=>{const ev=u.ev.filter(e=>e.d.startsWith(mk)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);if(!ev.length)return '';const re=ev.filter(e=>e.done&&e.real).map(e=>fmtR(e.real));
+      return `<div class="spm-mo"><span class="mn">${esc(DM[+mk.slice(5,7)-1]+" '"+mk.slice(2,4))}</span><div class="pcs">${ev.map(e=>{const i=pmInfo(e);return `<span class="pw">${chip(e)}<small>${i.oh?'&nbsp;':'Mg '+i.wk}</small></span>`}).join('')}</div>${re.length?`<span class="rl">✓ ${re.join(', ')}</span>`:''}</div>`}).join('');
+    h+=`<div class="spm-u"><div class="hd"><b>${no}. ${esc(u.unit)}</b><span class="kt">${spKet(u.ev.every(e=>e.done),'')}</span></div>${meta||u.sn?`<div class="mt">${esc(meta)}${u.sn?`${meta?' · ':''}SN ${eqBySN(u.sn)>=0?`<a href="#equip" data-eqsn="${esc(u.sn)}">${esc(u.sn)}</a>`:esc(u.sn)}`:''}</div>`:''}${mo?`<div class="spm-mos">${mo}</div>`:''}${u.note&&!STW.test(u.note)?`<div class="nt">${esc(u.note)}</div>`:''}</div>`});return `<div class="spm-list">${h}</div>`};
   const LL=inM.filter(show_).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:String(a.unit||a.u).localeCompare(String(b.unit||b.u),'id',{numeric:true}));
   const nDone=inM.filter(e=>e.done).length,nLate=inM.filter(e=>!e.done&&e.d<key(now)).length;
   const sel=(id,lab,list,v,lb,op)=>`<label>${lab}<select data-spf="${id}">${(op?opOpts(op,list):list).map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(lb?lb(o):o)}</option>`).join('')}</select></label>`;
@@ -3185,7 +3232,7 @@ function spmView(){
   <div class="stats"><div class="card stat"><span>Jadwal PM</span><b>${nf(inM.length)}</b><small>${months.length?mkName(months[0])+' – '+mkName(months[months.length-1]):'-'}</small></div><div class="card stat"><span>Selesai</span><b>${nf(nDone)}</b><small>sudah terealisasi</small></div><div class="card stat"><span>Outstanding</span><b>${nf(inM.length-nDone)}</b><small>belum terealisasi</small></div><div class="card stat"><span>Terlambat</span><b>${nf(nLate)}</b><small>outstanding, tanggalnya sudah lewat</small></div></div>
   <div class="card" style="margin-bottom:16px"><div class="calhead"><h2>Schedule PM${units.length?'':''}</h2><div class="spxbar">${CANED()&&units.length?(SPX?`<button class="btn" type="button" data-spxsave="1" style="width:auto">💾 Simpan perubahan</button><button class="btn lite" type="button" data-spxno="1" style="width:auto">Batal</button>`:`<button class="btn lite" type="button" data-spxon="1" style="width:auto">✎ Edit tabel</button>`):''}${SPX?'':'<button class="btn lite" data-xl="cal">⬇ Export Excel</button>'}</div></div>${flashP()}${SPX?'<p class="hint" style="background:#FFF8D6;padding:10px 12px;border-radius:10px">Mode edit: ketik langsung di tabel seperti di Excel (panah atas/bawah atau Enter untuk pindah baris). Kolom minggu diisi PM 2, PM 3, PM 4, PM 5 atau TOH/GOH/IOH; kosongkan untuk menghapus jadwal. Tanggal realisasi diisi untuk menandai selesai secara manual, kosongkan untuk kembali otomatis dari Daily Report. Ubah nama lokasi di baris hijau. Baris paling bawah untuk menambah unit baru. Kotak kuning = sudah diubah, belum disimpan.</p>':''}
   ${units.length?`<p class="legend"><span><i style="background:#1d9bd7"></i>PM 2</span><span><i style="background:#ef7d31"></i>PM 3</span><span><i style="background:#e01b1b"></i>PM 4</span><span><i style="background:#f2dc00"></i>PM 5</span><span>✓ = selesai</span><span>Garis merah = terlambat</span><span>Klik kotak PM untuk mengubah statusnya di daftar bawah.</span></p>
-  <div class="scroll"><table class="spt"><thead><tr><th rowspan="2">No</th><th rowspan="2">Unit</th><th rowspan="2">Type</th><th rowspan="2">Manufacture</th><th rowspan="2">Model</th><th rowspan="2">SN</th>${months.map(mk=>`<th colspan="4">${esc(mkName(mk))}</th><th rowspan="2">Tanggal realisasi</th>`).join('')}<th rowspan="2">Keterangan</th></tr><tr>${months.map(()=>'<th>1</th><th>2</th><th>3</th><th>4</th>').join('')}</tr></thead><tbody>${body}</tbody></table></div>`:'<p class="empty">Belum ada jadwal PM. Upload PDF jadwal di bawah atau tambah jadwal manual.</p>'}</div>
+  ${!SPX&&matchMedia('(max-width:860px)').matches?spMob():`<div class="scroll"><table class="spt"><thead><tr><th rowspan="2">No</th><th rowspan="2">Unit</th><th rowspan="2">Type</th><th rowspan="2">Manufacture</th><th rowspan="2">Model</th><th rowspan="2">SN</th>${months.map(mk=>`<th colspan="4">${esc(mkName(mk))}</th><th rowspan="2">Tanggal realisasi</th>`).join('')}<th rowspan="2">Keterangan</th></tr><tr>${months.map(()=>'<th>1</th><th>2</th><th>3</th><th>4</th>').join('')}</tr></thead><tbody>${body}</tbody></table></div>`}`:'<p class="empty">Belum ada jadwal PM. Upload PDF jadwal di bawah atau tambah jadwal manual.</p>'}</div>
   <div class="card" style="margin-bottom:16px"><h2>Status jadwal (${nf(LL.length)})</h2><p class="hint">Status otomatis mengikuti Daily Report. Pilih Selesai atau Outstanding untuk mengatur manual, atau pilih Otomatis untuk kembali mengikuti Daily Report. Centang beberapa jadwal (atau centang di judul kolom untuk memilih semua) untuk mengedit sekaligus.</p>
   ${spBulk(LL)}<div class="scroll"><table class="stack"><thead><tr><th class="ckc"><input type="checkbox" class="ck" data-spselall="1" aria-label="Pilih semua jadwal di filter ini"${LL.length&&LL.every(e=>SPSEL.has(e.k))?' checked':''}></th><th>Tanggal</th><th>Unit</th><th>SN</th><th>Jadwal</th><th>Status</th><th>Realisasi</th><th>Keterangan</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="empty">Tidak ada jadwal di filter ini.</td></tr>'}</tbody></table></div></div>
   <div class="two"><div class="card mimp"><h2>Upload jadwal PM dari PDF</h2>${calImportView()}</div>
@@ -3506,7 +3553,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   const mq=matchMedia('(max-width:860px)');let mFlt=false;
   /* layar gaya RAM Rotary Mobile untuk HP: data tetap dari website (Daily Report, jadwal, gudang, akun) */
   {
-  const MX={r:'list',q:'',t:'Semua',ag:'Semua',n:40,j:'week',wk:0,sel:''};
+  const MX={r:'list',q:'',t:'Semua',n:40,j:'week',wk:0,sel:''};
   const IC={
     rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
     cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
@@ -3574,20 +3621,56 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   function mRepRows(){
     if(!DR)return drErr?`<p class="mx-empty">${esc(drErr)}</p>`:loading;
     const q=MX.q.trim().toLowerCase();
-    let L=DR.filter(x=>x.d);if(MX.t!=='Semua')L=L.filter(x=>tyOf(x)[0]===MX.t||(MX.t==='Lain'&&!TY[x.ty]));if(MX.ag!=='Semua')L=L.filter(x=>MX.ag==='Kosong'?!x.ag:x.ag===MX.ag);
-    if(q)L=L.filter(x=>[x.t,x.jt,x.u,x.un,x.mt,x.l,x.st,x.pic,x.sn,x.det,x.k,x.ag].join(' ').toLowerCase().includes(q));
-    L=L.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+    let L=mBase();if(MX.t!=='Semua')L=L.filter(x=>tyOf(x)[0]===MX.t||(MX.t==='Lain'&&!TY[x.ty]));
+    if(q)L=L.filter(x=>[x.t,x.jt,x.u,x.un,x.mt,x.l,x.st,x.pic,x.sn,x.det,x.k,x.ag,x.c].join(' ').toLowerCase().includes(q));
+    L=L.slice().sort(drSort);
     if(!L.length)return '<p class="mx-empty">Tidak ada laporan yang cocok.</p>';
     let h='',last='';L.slice(0,MX.n).forEach(x=>{if(x.d!==last){last=x.d;h+=`<div class="mx-day">${esc(dayLbl(x.d))}</div>`}const T=tyOf(x);
       h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div>${x.c&&x.c!=='Lainnya'?`<div class="mx-pb${PB_WORK.some(w=>w[0]===x.c)?' wk':''}">${esc(x.c)}</div>`:''}<div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
     if(L.length>MX.n)h+=`<button type="button" class="mx-load" data-mxmore>Muat lebih banyak (${nf(L.length-MX.n)} lagi)</button>`;
     return h;
   }
-  function mRepChips(){if(!DR)return '';const L=DR.filter(x=>x.d),n=t=>t==='Semua'?L.length:L.filter(x=>tyOf(x)[0]===t||(t==='Lain'&&!TY[x.ty])).length;
-    return ['Semua','CM','PM','PdM','Lain'].map(t=>`<button type="button" class="mx-chip${MX.t===t?' on':''}" data-mxt="${t}">${t==='Lain'?'Lainnya':t}<span>${nf(n(t))}</span></button>`).join('')+(DR.some(x=>x.ag)?`<span class="mx-sep"></span>`+['Semua','ABO','ABI',...[...new Set(L.map(x=>x.ag).filter(a=>a&&a!=='ABO'&&a!=='ABI'))],'Kosong'].map(a=>{const c=a==='Semua'?L.length:L.filter(x=>a==='Kosong'?!x.ag:x.ag===a).length;return c||a==='Semua'?`<button type="button" class="mx-chip${MX.ag===a?' on':''}" data-mxag="${esc(a)}">${a==='Semua'?'Semua anggaran':a==='Kosong'?'Tanpa anggaran':a}<span>${nf(c)}</span></button>`:''}).join(''):'')}
+  function mRepChips(){if(!DR)return '';const L=mBase(1),n=t=>t==='Semua'?L.length:L.filter(x=>tyOf(x)[0]===t||(t==='Lain'&&!TY[x.ty])).length;
+    return ['Semua','CM','PM','PdM','Lain'].map(t=>`<button type="button" class="mx-chip${MX.t===t?' on':''}" data-mxt="${t}">${t==='Lain'?'Lainnya':t}<span>${nf(n(t))}</span></button>`).join('')+(DR.some(x=>x.ag)?`<span class="mx-sep"></span>`+['Semua','ABO','ABI',...[...new Set(L.map(x=>x.ag).filter(a=>a&&a!=='ABO'&&a!=='ABI'))],'Kosong'].map(a=>{const c=a==='Semua'?L.length:L.filter(x=>a==='Kosong'?!x.ag:x.ag===a).length;return c||a==='Semua'?`<button type="button" class="mx-chip${mAg()===a?' on':''}" data-mxag="${esc(a)}">${a==='Semua'?'Semua anggaran':a==='Kosong'?'Tanpa anggaran':a}<span>${nf(c)}</span></button>`:''}).join(''):'')}
+  /* filter lengkap, sama dengan filter website (drF) */
+  const mAg=()=>!drF.ag||drF.ag==='Semua'?'Semua':drF.ag==='(kosong)'?'Kosong':drF.ag;
+  function mBase(noAg){const ag=drF.ag;if(noAg)drF.ag='Semua';let L;try{L=drBase()}finally{drF.ag=ag}
+    return L.filter(x=>x.d&&(drF.stf==='Semua'||(drF.stf==='Otomatis completed'?x.auto:x.stat===drF.stf))&&(!drF.u||x.u===drF.u)&&(!drF.c||x.c===drF.c))}
+  function mFAct(){if(!DR)return [];const A=[];
+    if(drF.from!==DMIN||drF.to!==DMAX)A.push(['date',fmtD(drF.from)+' – '+fmtD(drF.to)]);
+    [['e','Equipment'],['ty',''],['sx','Struktur'],['l','']].forEach(([k,l])=>{if(drF[k]&&drF[k]!=='Semua')A.push([k,(l?l+': ':'')+drF[k]])});
+    if(drF.ag&&drF.ag!=='Semua')A.push(['ag',drF.ag==='(kosong)'?'Tanpa anggaran':drF.ag]);
+    if(drF.stf!=='Semua')A.push(['stf',drF.stf]);if(drF.c)A.push(['c',drF.c]);if(drF.u)A.push(['u',drF.u]);
+    if(drF.so&&drF.so!=='Terbaru')A.push(['so','Urut: '+drF.so]);return A}
+  function mFBar(){const A=mFAct();return A.length?A.map(a=>`<button type="button" class="mx-fp" data-mxfx="${a[0]}"><span>${esc(a[1])}</span><b>×</b></button>`).join('')+`<button type="button" class="mx-fp rs" data-mxfx="all">Hapus semua</button>`:''}
+  function mFClr(k){if(k==='date'||k==='all'){drF.from=DMIN;drF.to=DMAX}if(k==='all'){['e','ty','sx','l','ag','stf'].forEach(x=>drF[x]='Semua');drF.c='';drF.u='';drF.so='Terbaru';return}
+    if(k==='c'||k==='u')drF[k]='';else if(k==='so')drF.so='Terbaru';else if(k!=='date')drF[k]='Semua'}
+  function mFSheet(){if(!DR)return '';const o=(k,lab,list,v,w,lb)=>`<label${w?' class="w"':''}>${lab}<select data-mf="${k}">${list.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(lb?lb(x):x)}</option>`).join('')}</select></label>`;
+    const n=(()=>{let L=mBase();if(MX.t!=='Semua')L=L.filter(x=>tyOf(x)[0]===MX.t||(MX.t==='Lain'&&!TY[x.ty]));return L.length})();
+    const cs=[...new Set(DR.map(x=>x.c).filter(c=>c&&c!=='Lainnya'))].sort();
+    return `<div class="bg" data-mfclose></div><div class="sh" role="dialog" aria-label="Filter laporan"><div class="hd"><b>Filter laporan</b><button type="button" data-mfreset>Reset</button></div><div class="bd">
+      <label>Dari tanggal<input type="date" data-mf="from" min="2025-01-01" max="2026-12-31" value="${drF.from}"></label><label>Sampai tanggal<input type="date" data-mf="to" min="2025-01-01" max="2026-12-31" value="${drF.to}"></label>
+      ${o('e','Equipment',['Semua',...uniq(DR,'e')],drF.e,1)}
+      ${o('ty','Tipe maintenance',['Semua',...uniq(DR,'ty')],drF.ty,1)}
+      ${DR.some(x=>x.ag)?o('ag','Tipe anggaran',['Semua',...uniq(DR,'ag').filter(Boolean),'(kosong)'],drF.ag||'Semua',0,x=>x==='(kosong)'?'Tanpa anggaran':x):''}
+      ${o('stf','Status',['Semua','In Progress','Completed','Otomatis completed','Cancel'],drF.stf,0)}
+      ${o('sx','Struktur',['Semua',...uniq(DR,'st')],drF.sx,0)}
+      ${o('l','Lokasi',['Semua',...uniq(DR.filter(x=>drF.sx==='Semua'||x.st===drF.sx),'l')],drF.l,0)}
+      ${o('c','Masalah',['',...cs],drF.c||'',1,x=>x||'Semua')}
+      ${o('so','Urutkan',DR_SO,drF.so||'Terbaru',1)}
+      </div><div class="ft"><button type="button" data-mfclose>Tampilkan ${nf(n)} laporan</button></div></div>`}
+  function mFOpen(){let F=$('#mxFlt');if(!F){F=document.createElement('div');F.id='mxFlt';document.body.appendChild(F);
+      F.addEventListener('click',e=>{if(e.target.closest('[data-mfclose]')){mFClose();return}if(e.target.closest('[data-mfreset]')){mFClr('all');F.innerHTML=mFSheet();mFRef()}});
+      F.addEventListener('change',e=>{const t=e.target.closest('[data-mf]');if(!t)return;const k=t.dataset.mf;if((k==='from'||k==='to')&&!t.value)return;drF[k]=t.value;
+        if(k==='sx'&&drF.l!=='Semua'&&drF.sx!=='Semua'&&!DR.some(x=>x.st===drF.sx&&x.l===drF.l))drF.l='Semua';if(drF.from>drF.to){if(k==='from')drF.to=drF.from;else drF.from=drF.to}
+        MX.n=40;const y=F.querySelector('.bd').scrollTop;F.innerHTML=mFSheet();F.classList.add('on');F.querySelector('.bd').scrollTop=y;mFRef()})}
+    F.innerHTML=mFSheet();requestAnimationFrame(()=>F.classList.add('on'));document.documentElement.style.overflow='hidden'}
+  function mFClose(){const F=$('#mxFlt');if(F)F.classList.remove('on');document.documentElement.style.overflow=''}
+  function mFRef(){const l=$('#mxlist');if(!l)return;l.innerHTML=mRepRows();const c=$('#pg .mx-chips');if(c)c.innerHTML=mRepChips();const a=$('#mxfact');if(a)a.innerHTML=mFBar();const b=$('#pg [data-mxflt]');if(b){const k=mFAct().length;b.classList.toggle('on',k>0);b.innerHTML=mFIco+'Filter'+(k?`<i>${k}</i>`:'')}}
+  const mFIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
   function mRep(){if(!DR&&!drErr)loadDR();
     return `<div class="mx-seg"><button type="button" class="${MX.r==='list'?'on':''}" data-mxr="list">Laporan</button><button type="button" class="${MX.r==='ana'?'on':''}" data-mxr="ana">Analisis lengkap</button></div>
-    ${MX.r==='list'?`<label class="mx-search">${IC.search}<input id="mxq" type="search" placeholder="Cari unit, lokasi, mekanik" autocomplete="off" value="${esc(MX.q)}"></label><div class="mx-chips">${mRepChips()}</div><div id="mxlist">${mRepRows()}</div>`:''}`;
+    ${MX.r==='list'?`<div class="mx-sbar"><label class="mx-search">${IC.search}<input id="mxq" type="search" placeholder="Cari unit, lokasi, mekanik" autocomplete="off" value="${esc(MX.q)}"></label><button type="button" class="mx-fbtn${mFAct().length?' on':''}" data-mxflt aria-label="Filter lengkap">${mFIco}Filter${mFAct().length?`<i>${mFAct().length}</i>`:''}</button></div><div class="mx-fact" id="mxfact">${mFBar()}</div><div class="mx-chips">${mRepChips()}</div><div id="mxlist">${mRepRows()}</div>`:''}`;
   }
   function mDetail(k){const x=(DR||[]).find(r=>r.key===k);if(!x)return;const T=tyOf(x);
     const steps=String(x.det||'').split('\n').map(s=>s.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);
@@ -3677,7 +3760,9 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     if(t.closest('[data-mxbell]')){const bl=document.querySelector('.main>.bar .bell');if(bl){e.stopPropagation();bl.click()}return}
     if(b=t.closest('[data-mxr]')){MX.r=b.dataset.mxr;show(cur,true);return}
     if(b=t.closest('[data-mxj]')){MX.j=b.dataset.mxj;show(cur,true);return}
-    if(b=t.closest('[data-mxag]')){MX.ag=b.dataset.mxag;MX.n=40;document.querySelectorAll('[data-mxag]').forEach(x=>x.classList.toggle('on',x===b));$('#mxlist').innerHTML=mRepRows();return}
+    if(b=t.closest('[data-mxag]')){const a=b.dataset.mxag;drF.ag=a==='Kosong'?'(kosong)':a;MX.n=40;mFRef();return}
+    if(t.closest('[data-mxflt]')){mFOpen();return}
+    if(b=t.closest('[data-mxfx]')){mFClr(b.dataset.mxfx);MX.n=40;mFRef();return}
     if(b=t.closest('[data-mxt]')){MX.t=b.dataset.mxt;MX.n=40;document.querySelectorAll('[data-mxt]').forEach(x=>x.classList.toggle('on',x===b));$('#mxlist').innerHTML=mRepRows();return}
     if(t.closest('[data-mxmore]')){MX.n+=40;$('#mxlist').innerHTML=mRepRows();return}
     if(b=t.closest('[data-mxrep]')){mDetail(b.dataset.mxrep);return}
@@ -3723,7 +3808,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
       let row=f.previousElementSibling;if(!row||!row.classList.contains('mfrow')){row=document.createElement('div');row.className='mfrow';f.before(row)}
       const act=[...f.querySelectorAll('select')].filter(s=>s.selectedIndex>0&&!/^Semua/.test(s.value));
       const dt=[...f.querySelectorAll('input[type=date]')].map(i=>i.value).filter(Boolean);
-      row.innerHTML=`<button type="button" class="mfbtn">${fIcon}Filter${act.length?`<em>${act.length}</em>`:''}</button><small>${esc([dt.length===2?dt.map(d=>d.split('-').reverse().slice(0,2).join('/')).join('–'):'',...act.map(s=>s.value)].filter(Boolean).join(' · ')||'Semua data')}</small>`;
+      row.innerHTML=`<button type="button" class="mfbtn">${fIcon}Filter${act.length?`<em>${act.length}</em>`:''}</button><small>${esc([dt.length===2?dt.map(d=>d.split('-').reverse().slice(0,2).join('/')).join('–'):'',...act.map(s=>(s.options[s.selectedIndex]||{}).text||s.value)].filter(Boolean).join(' · ')||'Semua data')}</small>`;
       row.querySelector('.mfbtn').onclick=()=>{mFlt=true;mSync()}});
     mSync()}
   function mSync(){const on=mq.matches;document.querySelectorAll('#pg .drf').forEach(f=>{f.classList.toggle('mcoll',on&&!mFlt);f.classList.toggle('mopen',on&&mFlt)});document.querySelectorAll('#pg .mfrow').forEach(r=>r.hidden=!on);document.documentElement.classList.toggle('mlock',on&&mFlt)}
