@@ -1966,9 +1966,12 @@ function derive(o){
   if(o.k2)o.no=unitNo(o).trim();
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
 }
-function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d&&o.d.startsWith('2026'))o.m=+o.d.slice(5,7);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);return o}
+function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d&&o.d.startsWith('2026'))o.m=+o.d.slice(5,7);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
 const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic','ag'];
-function applyEd(o){const e=EDITS[o.key];if(!e)return;if(e.d&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)){o.d=e.d;o.m=+e.d.slice(5,7)}if(e.k2!=null&&e.k2!==o.k2){o.k2=e.k2;derive(o)}for(const f of ED_F)if(f!=='k2'&&e[f]!=null&&e[f]!=='')o[f]=e[f];if(e.stat)o.auto=null;o.edited=Object.keys(e).some(k=>k!=='ag'&&k!=='at');
+/* TOH/GOH/IOH selalu anggaran ABI */
+const OH_RE=/\b(toh|goh|ioh)\b|top[\s-]*over ?haul|general[\s-]*over ?haul|in[\s-]*frame[\s-]*over ?haul/i;
+function agOH(o){if(o.c==='Overhaul (TOH/GOH/IOH)'||OH_RE.test((o.jt||'')+' '+(o.t||'')))o.ag='ABI'}
+function applyEd(o){const e=EDITS[o.key];if(!e)return agOH(o);if(e.d&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)){o.d=e.d;o.m=+e.d.slice(5,7)}if(e.k2!=null&&e.k2!==o.k2){o.k2=e.k2;derive(o)}for(const f of ED_F)if(f!=='k2'&&e[f]!=null&&e[f]!=='')o[f]=e[f];if(e.stat)o.auto=null;o.edited=Object.keys(e).some(k=>k!=='ag'&&k!=='at');
   const TI='Tidak teridentifikasi',BL=[...new Set(['CAT','Caterpillar',...BRANDS.map(b=>b[0]),'Emsco','Gardner Denver','Dawson Downie','IDP','Torishima','KSB','Ebara','Jaffa','Ideco','National','Mudking','Rotor','Goulds','Allis Chalmers','Bukaka','Thomassen','Lufkin'])];
   if(e.un&&(!e.mk||!e.em)){const u=String(e.un).replace(/\s*No\.?\s*\d+\s*$/i,'').trim();const b=BL.find(b=>u.toLowerCase()===b.toLowerCase()||u.toLowerCase().startsWith(b.toLowerCase()+' '));
     if(b){if(!e.mk)o.mk=b==='Caterpillar'?'CAT':b;const rest=u.slice(b.length).trim();if(!e.em&&rest)o.em=/^arrow$/i.test(b)?'Arrow '+rest:rest}
@@ -1977,6 +1980,7 @@ function applyEd(o){const e=EDITS[o.key];if(!e)return;if(e.d&&/^\d{4}-\d{2}-\d{2
   if(o.un)o.un=o.un.trim()||o.un;
   if(e.k2==null&&(o.k2==='cat'||o.k2==='mnr')){if(o.mk==='CAT')o.k2='cat';else if(o.mk&&o.mk!==TI)o.k2='mnr'}
   if((!o.ej||o.ej===TI)&&MODEL_J[o.em])o.ej=MODEL_J[o.em];
+  agOH(o);
 }
 function rebuildDR(render){if(!IX)return;DR=RAW.map(mkRow);linkStatus();DR.forEach(applyEd);opApplyDR();{const mx=DR.reduce((a,x)=>x.d&&x.d>a?x.d:a,'');if(mx&&mx>DMAX){if(drF.to===DMAX)drF.to=mx;if(eqF.to===DMAX)eqF.to=mx;DMAX=mx}}if(render!==false||true){if(cur==='daily'||RC[cur]||cur==='dasbor'||cur==='equip'||cur==='spm'||cur==='kcm'||cur==='kpdm'||WHP.has(cur)){if(pgBusy()){pgPend=true;paintBell()}else show(cur,true)}else paintBell()}}
 function pgBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#pg')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
@@ -2276,7 +2280,7 @@ const PB_SYM=[
  ['tidak bisa start',/can'?t (running|start)|tidak (bisa|dapat|mau) (running|start|hidup|jalan|beroperasi|di ?start)|susah (hidup|start)|gagal start/],['mati / trip',/\bmati\b|\btrip\b|off sendiri|berhenti sendiri|shutdown sendiri/],
  ['tidak menyedot',/tidak menyedot|kavitasi|anginan|tidak keluar cairan|no flow|tidak ada aliran/],['kotor / buntu',/kotor|buntu|tersumbat|clog|kerak/],['habis',/habis|kosong|kurang\b/],['tegangan rendah',/low voltage|tegangan (rendah|drop|lemah)|voltase (rendah|drop)/],['lemah',/lemah|drop\b|soak/],
  ['rusak',/rusak|damage|defect|tidak berfungsi|not function|error|eror/],['detonasi',/detonat/],['overload',/over ?load/],['berasap',/asap|smoke|berasap/],['korsleting',/korslet|short|terbakar|gosong/]];
-const PB_WORK=[['Overhaul (TOH/GOH/IOH)',/\btoh\b|\bgoh\b|\bioh\b|overhaul|general repair/],['Kompersi HPU ke BPU',/kompersi|konversi/],['Start-up / relokasi BPU',/start-? ?up (bpu|pumping|unit|sumur)|relokasi|pindah (bpu|lokasi|sumur)|(install|instal|pemasangan)(asi)? (new )?(bpu|pumping unit)|down stroke/],['Rekondisi di workshop',/rekondisi/],['Bongkar pasang / mobilisasi unit',/workshop|\bws\b|install|instal|dismantle|mobilisasi|unloading|lifting|pemasangan/]];
+const PB_WORK=[['Overhaul (TOH/GOH/IOH)',/\btoh\b|\bgoh\b|\bioh\b|overhaul/],['General repair',/general repair/],['Kompersi HPU ke BPU',/kompersi|konversi/],['Start-up / relokasi BPU',/start-? ?up (bpu|pumping|unit|sumur)|relokasi|pindah (bpu|lokasi|sumur)|(install|instal|pemasangan)(asi)? (new )?(bpu|pumping unit)|down stroke/],['Rekondisi di workshop',/rekondisi/],['Bongkar pasang / mobilisasi unit',/workshop|\bws\b|install|instal|dismantle|mobilisasi|unloading|lifting|pemasangan/]];
 const PB_ONLY={'Oli':/bocor|habis|kotor|rembes|kurang|kontaminasi/,'Pipa':/bocor|patah|retak|kotor/,'Filter':/kotor|buntu|rusak|bocor/,'Air pendingin':/habis|bocor/,'Rod pompa':/patah|kendor|aus|bocor/,'Shaft':/patah|aus|bengkok|retak/,'Fluid end':/kotor|bocor|retak/,'Baut / mounting':/patah|putus|kendor|kendur|lepas|longgar|loose|broken/,'Carter':/bocor|retak|patah/,'Battery':/low voltage|tegangan|lemah|soak|habis|rusak|drop|kosong|bocor|kurang/};
 const pbEq=x=>{const t=(String(x.jt||x.t||'')+' '+String(x.e||'')).toLowerCase();return /engine|genset|generator|prime mover|\bgeg\b|mesin/.test(t)?'Engine':/\bbpu\b|pumping unit/.test(t)?'BPU':/elmot|motor listrik/.test(t)?'Elmot':/pompa|pump|\bwip\b/.test(t)?'Pompa':'Unit'};
 function pbPair(s){let best=null,fb='',fi=1e9;
@@ -2299,7 +2303,7 @@ function probOf0(x){
   // 2. temuan di detail laporan dan kendala (kalau judul hanya menyebut gejala / pekerjaan CM)
   const all=T+' '+L0,cm=sym||/\b(cm|ts|t\/s|troubleshoot\w*|corrective|perbaikan|repair)\b/.test(all)||/corrective/i.test(x.ty||'');
   let gt='';
-  if(!sym)for(const [n,re] of PB_WORK.slice(0,4))if(re.test(T))return n;
+  if(!sym)for(const [n,re] of PB_WORK.slice(0,5))if(re.test(T))return n;
   if(cm)for(const s of [...lines.slice(1),...K.split(/[\n.;]+/)].flatMap(l=>l.split(/[.;]|,\s(?=\D)/)).map(z=>z.trim()).filter(Boolean)){
     if(/\b(ok|normal|aman|baik)\b/.test(s))continue;const q=pbPair(s);if(q.p)return q.p;
     if(sym&&!gt&&/\b(ganti|replace|penggantian|repair|perbaik\w*)\b/.test(s))for(const [cn,cr] of PB_COMP)if(!PB_ONLY[cn]&&cr.test(s)){gt=cn;break}}
@@ -2364,7 +2368,7 @@ async function parseDRX(buf,name){
   for(let i=hr+1;i<A.length;i++){const r=A[i]||[];const R={};for(const k in H)R[k]=r[H[k]];
     if(!xcl(R.t)&&!xcl(R.det))continue;
     const d=dt(R.sub)||dt(R.s),t=titleMain(R.t);let stat=xcl(R.stat);stat=stat?stat.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):'';if(stat==='In progress')stat='In Progress';
-    const x={m:d?+d.slice(5,7):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:'',u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};x.c=probOf(x);
+    const x={m:d?+d.slice(5,7):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:'',u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};x.c=probOf(x);agOH(x);
     [x.pf,x.pk,x.pt]=xpump(x);[x.snE,x.snP,x.snB]=xsn(x);
     recs.push(x)}
   const cols=Object.keys(IX).sort((a,b)=>IX[a]-IX[b]);
