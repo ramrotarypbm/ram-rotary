@@ -113,6 +113,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .edf{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:6px 0}.edb{white-space:nowrap;padding:6px 10px;min-height:0;font-size:13px}
 .bulkbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--blue-s);border-radius:12px;padding:10px 14px;margin:8px 0}.bulkbar .btn{min-height:0;padding:8px 14px}.ck{width:18px;height:18px;min-height:0;padding:0;cursor:pointer}tr.selr td{background:#e8eefb}
 .pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.agp{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#7a5a12;background:#f6ecd4}
 .pill.ok{background:var(--blue-s);color:var(--blue-d)}
 .pill.no{background:#f2f2f2;color:var(--mute)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -584,6 +585,8 @@ select.sps{min-width:175px}
  .mx-search input{all:unset;flex:1;min-width:0;font-size:15px;color:var(--head)}.mx-search svg{width:18px;height:18px;flex:none}
  .mx-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}.mx-chips::-webkit-scrollbar{display:none}
  .mx-chip{all:unset;cursor:pointer;flex:none;height:34px;padding:0 14px;border-radius:17px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--head);display:flex;align-items:center;gap:6px}
+ .mx-sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+ .mx-pb{font-size:12px;color:#b4232f;font-weight:600;margin-top:3px}.mx-pb.wk{color:var(--mute)}
  .mx-chip.on{background:#0f172a;border-color:#0f172a;color:#fff}.mx-chip span{font-size:11px;opacity:.6}
  .mx-day{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;padding:16px 2px 8px}
  .mx-rep{all:unset;box-sizing:border-box;width:100%;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 8px;cursor:pointer;display:flex;flex-direction:column;gap:8px}
@@ -1932,7 +1935,7 @@ const DM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des
 const TYC={'Corrective Maintenance':'#e07b70','Preventive Maintenance':'#0B2A5B','Predictive Maintenance':'#8e7cc3','Small Project':'#2f6fd0','Support Activity':'#9aa7bb','—':'#d5dbe5'};
 let DR=null,drErr='',drTab='tren',drPage=0,drOpen=-1;
 let DMAX='2026-11-30';
-const drF={stf:'Semua',from:'2026-01-01',to:DMAX,e:'Semua',ty:'Semua',sx:'Semua',l:'Semua',q:'',u:'',c:''};
+const drF={stf:'Semua',from:'2026-01-01',to:DMAX,e:'Semua',ty:'Semua',sx:'Semua',l:'Semua',q:'',u:'',c:'',so:'Terbaru'};
 // Pekerjaan yang sama = unit sama + judul pekerjaan sama. Entri "In Progress" otomatis dianggap Completed
 // kalau di laporan berikutnya (bulan yang sama atau bulan setelahnya) pekerjaan itu tercatat Completed,
 // dengan jeda antar laporan tidak lebih dari 30 hari.
@@ -1963,7 +1966,7 @@ function derive(o){
   if(o.k2)o.no=unitNo(o).trim();
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
 }
-function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d&&o.d.startsWith('2026'))o.m=+o.d.slice(5,7);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);return o}
+function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d&&o.d.startsWith('2026'))o.m=+o.d.slice(5,7);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);return o}
 const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic','ag'];
 function applyEd(o){const e=EDITS[o.key];if(!e)return;if(e.d&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)){o.d=e.d;o.m=+e.d.slice(5,7)}if(e.k2!=null&&e.k2!==o.k2){o.k2=e.k2;derive(o)}for(const f of ED_F)if(f!=='k2'&&e[f]!=null&&e[f]!=='')o[f]=e[f];if(e.stat)o.auto=null;o.edited=Object.keys(e).some(k=>k!=='ag'&&k!=='at');
   const TI='Tidak teridentifikasi',BL=[...new Set(['CAT','Caterpillar',...BRANDS.map(b=>b[0]),'Emsco','Gardner Denver','Dawson Downie','IDP','Torishima','KSB','Ebara','Jaffa','Ideco','National','Mudking','Rotor','Goulds','Allis Chalmers','Bukaka','Thomassen','Lufkin'])];
@@ -2185,7 +2188,7 @@ function drTrend(B){
   const per=months.map(m=>{const r=B.filter(x=>x.m===m);return{m,n:r.length,t:types.map(t=>r.filter(x=>x.ty===t).length)}});
   const mx=Math.max(1,...per.map(p=>p.n));
   const cm=B.filter(x=>x.ty==='Corrective Maintenance');
-  const cats=Object.entries(cm.reduce((a,x)=>(a[x.c]=(a[x.c]||0)+1,a),{})).filter(c=>c[0]!=='Lainnya').sort((a,b)=>b[1]-a[1]).map(c=>c[0]);
+  const cats=Object.entries(cm.reduce((a,x)=>(a[x.c]=(a[x.c]||0)+1,a),{})).filter(c=>c[0]!=='Lainnya').sort((a,b)=>b[1]-a[1]).slice(0,15).map(c=>c[0]);
   const hm=cats.map(c=>({c,v:months.map(m=>cm.filter(x=>x.m===m&&x.c===c).length)}));
   const hmax=Math.max(1,...hm.flatMap(h=>h.v));
   const eq=Object.entries(B.reduce((a,x)=>(a[x.e]=(a[x.e]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
@@ -2200,7 +2203,7 @@ function drTrend(B){
     <p class="legend">${types.map(t=>`<span><i style="background:${TYC[t]}"></i>${t}</span>`).join('')}</p>
     <div class="sbars">${per.map(p=>`<div class="sb" title="${DM[p.m-1]}: ${p.n} entri"><em>${p.n}</em><div class="stk" style="height:${p.n/mx*100}%">${p.t.map((v,i)=>v?`<i style="flex:${v};background:${TYC[types[i]]}"></i>`:'').join('')}</div><span>${DM[p.m-1]}</span></div>`).join('')}</div>
   </div>
-  <div class="card" style="margin-bottom:16px"><h2>Tren jenis masalah corrective per bulan</h2><p class="hint">Angka = jumlah entri laporan. Semakin gelap, semakin sering. Masalah dibaca dari judul pekerjaan; ${nf(cm.filter(x=>x.c==='Lainnya').length)} entri CM tidak menyebut masalahnya sehingga tidak dihitung di sini.</p>
+  <div class="card" style="margin-bottom:16px"><h2>Tren jenis masalah corrective per bulan</h2><p class="hint">Angka = jumlah entri laporan. Semakin gelap, semakin sering. Masalah dianalisis per pekerjaan dari judul dan detail laporan (komponen + gejala), 15 teratas ditampilkan; ${nf(cm.filter(x=>x.c==='Lainnya').length)} entri CM tidak menyebut masalahnya sehingga tidak dihitung di sini.</p>
     <div class="scroll"><table class="hm"><thead><tr><th>Masalah</th>${months.map(m=>`<th class="num">${DM[m-1]}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>${hm.map(h=>`<tr><td>${esc(h.c)}</td>${h.v.map(v=>`<td class="num" style="background:rgba(11,42,91,${v?0.08+0.8*v/hmax:0});color:${v/hmax>0.5?'#fff':'inherit'}">${v||''}</td>`).join('')}<td class="num"><b>${h.v.reduce((a,b)=>a+b,0)}</b></td></tr>`).join('')||`<tr><td class="empty" colspan="${months.length+2}">Tidak ada data.</td></tr>`}</tbody></table></div></div>
   <div class="two"><div class="card"><h2>Entri per struktur</h2><p class="hint">Klik nama struktur untuk memfilter.</p><div class="hb">${grp(B,'st').map(([e,v],_,a)=>`<div><span><button class="lnk" data-dset="sx" data-dv="${esc(e)}">${esc(e||'—')}</button></span><i><b style="width:${v/a[0][1]*100}%"></b></i><em>${nf(v)}</em></div>`).join('')}</div></div>
   <div class="card"><h2>Entri per lokasi</h2><p class="hint">Klik nama lokasi untuk memfilter. Menampilkan 15 lokasi teratas.</p><div class="hb">${grp(B,'l').slice(0,15).map(([e,v],_,a)=>`<div><span><button class="lnk" data-dset="l" data-dv="${esc(e)}">${esc(e||'—')}</button></span><i><b style="width:${v/a[0][1]*100}%"></b></i><em>${nf(v)}</em></div>`).join('')}</div></div></div>
@@ -2226,18 +2229,22 @@ function drRepeat(B){
   <tbody>${rep.slice(0,40).map(o=>`<tr><td><b>${esc(o.u)}</b></td><td>${esc(o.e)}</td><td>${esc(o.c)}</td><td class="num"><b>${o.n}×</b></td><td class="num">${o.days}</td><td>${fmtD(o.first)}</td><td>${fmtD(o.last)}</td><td class="num">${o.gap?o.gap+' hari':'—'}</td><td><button class="btn lite" style="min-height:38px" data-drgo="${esc(o.u)}" data-drc="${esc(o.c)}">Lihat data</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">Tidak ada masalah berulang di filter ini.</td></tr>'}</tbody></table></div>
   ${rep.length>40?`<p class="hint">Menampilkan 40 dari ${rep.length} kombinasi.</p>`:''}</div>`;
 }
+const DR_SO=['Terbaru','Terlama','ABO dulu','ABI dulu','Tipe anggaran (A–Z)'];
+function drSort(a,b){const so=drF.so||'Terbaru',dd=a.d<b.d?1:a.d>b.d?-1:0;if(so==='Terlama')return -dd;
+  if(so!=='Terbaru'){const f=so==='ABO dulu'?'ABO':so==='ABI dulu'?'ABI':null,ra=f?(a.ag===f?0:a.ag?1:2):(a.ag||'\uffff'),rb=f?(b.ag===f?0:b.ag?1:2):(b.ag||'\uffff');if(ra!==rb)return ra<rb?-1:1}
+  return dd}
 function drData(B){
   const q=drF.q.toLowerCase();
-  const L=B.filter(x=>(drF.stf==='Semua'||(drF.stf==='Otomatis completed'?x.auto:x.stat===drF.stf))&&(!drF.u||x.u===drF.u)&&(!drF.c||x.c===drF.c)&&(!q||(x.t+' '+x.det+' '+x.u+' '+x.pic+' '+x.k).toLowerCase().includes(q))).sort((a,b)=>a.d<b.d?1:-1);
+  const L=B.filter(x=>(drF.stf==='Semua'||(drF.stf==='Otomatis completed'?x.auto:x.stat===drF.stf))&&(!drF.u||x.u===drF.u)&&(!drF.c||x.c===drF.c)&&(!q||(x.t+' '+x.det+' '+x.u+' '+x.pic+' '+x.k+' '+x.ag+' '+x.c).toLowerCase().includes(q))).sort(drSort);
   const per=25,pages=Math.max(1,Math.ceil(L.length/per));if(drPage>=pages)drPage=pages-1;
   const P=L.slice(drPage*per,drPage*per+per);drLast=L;
   const pill=s=>`<span class="pill ${s==='Completed'?'d':s==='In Progress'?'w':'no'}">${esc(s)}</span>`;
-  return `<div class="card"><div class="calhead"><h2>Data laporan</h2><button class="btn lite" data-xl="dr">⬇ Export Excel</button></div><div class="tools"><input id="drq" type="search" placeholder="Cari judul, detail, unit, PIC, kontraktor" value="${esc(drF.q)}" aria-label="Cari laporan"><select data-df="stf" aria-label="Filter status" style="width:auto">${['Semua','In Progress','Completed','Otomatis completed','Cancel'].map(o=>`<option${o===drF.stf?' selected':''}>${o}</option>`).join('')}</select>
+  return `<div class="card"><div class="calhead"><h2>Data laporan</h2><button class="btn lite" data-xl="dr">⬇ Export Excel</button></div><div class="tools"><input id="drq" type="search" placeholder="Cari judul, detail, unit, PIC, kontraktor" value="${esc(drF.q)}" aria-label="Cari laporan"><select data-df="stf" aria-label="Filter status" style="width:auto">${['Semua','In Progress','Completed','Otomatis completed','Cancel'].map(o=>`<option${o===drF.stf?' selected':''}>${o}</option>`).join('')}</select><select data-df="so" aria-label="Urutkan" style="width:auto">${DR_SO.map(o=>`<option value="${o}"${o===(drF.so||'Terbaru')?' selected':''}>Urut: ${o}</option>`).join('')}</select>
   ${drF.u||drF.c?`<button class="btn lite" data-drclear="1">Hapus filter: ${esc([drF.u,drF.c].filter(Boolean).join(' · '))} ✕</button>`:''}</div>
   <p class="hint">${nf(L.length)} entri. Klik baris untuk melihat detail pekerjaan, centang kotak di kiri untuk memilih beberapa entri (centang di judul kolom untuk memilih semua di halaman ini). Status "otomatis" berarti entri ini tercatat In Progress, lalu pekerjaan yang sama (unit dan judul sama) tercatat Completed di laporan berikutnya.</p>
   ${SEL.size?`<div class="bulkbar"><b>${nf(SEL.size)} entri dipilih</b>${L.some(x=>!SEL.has(x.key))?`<button class="btn lite" type="button" data-selfilter="1">Pilih semua ${nf(L.length)} hasil filter</button>`:''}<button class="btn" type="button" data-bulk="1">Edit massal</button><button class="btn lite" type="button" data-selnone="1">Batal pilih</button></div>${eqF.bulk?bulkForm(SEL.size):''}`:''}
-  <div class="scroll"><table class="stack drt"><thead><tr><th style="width:34px"><input type="checkbox" class="ck" data-selall="1" aria-label="Pilih semua di halaman ini"${P.length&&P.every(x=>SEL.has(x.key))?' checked':''}></th><th>Tanggal</th><th>Equipment</th><th>Lokasi</th><th>Tipe</th><th>Pekerjaan</th><th>Masalah</th><th>Status</th><th>PIC</th><th></th></tr></thead><tbody>
-  ${P.map((x,i)=>{const id=drPage*per+i;return `<tr class="dr-row${SEL.has(x.key)?' selr':''}" data-dro="${id}"><td><input type="checkbox" class="ck" data-sel="${esc(x.key)}" aria-label="Pilih entri"${SEL.has(x.key)?' checked':''}></td><td>${fmtD(x.d)}</td><td>${esc(x.e)}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${esc(tidyTitle(x.jt||x.t))}</td><td>${x.c==='Lainnya'?'<span class="hint">—</span>':esc(x.c)}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint" title="Status asli In Progress">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button>${x.edited?'<br><span class="pill no">diedit</span>':''}</td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="10">${edForm(x)}</td></tr>`:''}${drOpen===id?`<tr class="drd"><td colspan="10">${jobBox(x,'d'+id)}</td></tr>`:''}`}).join('')||'<tr><td colspan="10" class="empty">Tidak ada entri yang cocok.</td></tr>'}
+  <div class="scroll"><table class="stack drt"><thead><tr><th style="width:34px"><input type="checkbox" class="ck" data-selall="1" aria-label="Pilih semua di halaman ini"${P.length&&P.every(x=>SEL.has(x.key))?' checked':''}></th><th>Tanggal</th><th>Equipment</th><th>Lokasi</th><th>Tipe</th><th>Anggaran</th><th>Pekerjaan</th><th>Masalah</th><th>Status</th><th>PIC</th><th></th></tr></thead><tbody>
+  ${P.map((x,i)=>{const id=drPage*per+i;return `<tr class="dr-row${SEL.has(x.key)?' selr':''}" data-dro="${id}"><td><input type="checkbox" class="ck" data-sel="${esc(x.key)}" aria-label="Pilih entri"${SEL.has(x.key)?' checked':''}></td><td>${fmtD(x.d)}</td><td>${esc(x.e)}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${x.ag?`<span class="agp">${esc(x.ag)}</span>`:'<span class="hint">—</span>'}</td><td>${esc(tidyTitle(x.jt||x.t))}</td><td>${x.c==='Lainnya'?'<span class="hint">—</span>':esc(x.c)}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint" title="Status asli In Progress">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button>${x.edited?'<br><span class="pill no">diedit</span>':''}</td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${drOpen===id?`<tr class="drd"><td colspan="10">${jobBox(x,'d'+id)}</td></tr>`:''}`}).join('')||'<tr><td colspan="10" class="empty">Tidak ada entri yang cocok.</td></tr>'}
   </tbody></table></div>
   <div class="pager"><button class="btn lite" data-drp="-1"${drPage?'':' disabled'}>‹ Sebelumnya</button><span>Halaman ${drPage+1} dari ${pages}</span><button class="btn lite" data-drp="1"${drPage<pages-1?'':' disabled'}>Berikutnya ›</button></div></div>`;
 }
@@ -2246,6 +2253,61 @@ function drData(B){
 let upImp=null,upErr='',upBusy=false;
 const CATS=[['Low pressure / low rate',/low pres|low rate|tekanan (rendah|drop|turun)|pressure drop/],['V-belt putus / slip',/v-? ?belt/],['Noise (gear box / power end)',/noise|bunyi/],['Bocor (seal / packing / stuffing box)',/bocor|bocoor|leak|rembes|packing|stuffing box|mech\.? ?seal|mechanical seal|oil seal/],['PTO / kopling slip',/\bpto\b|power take off|clutch|kopling/],['Low power / low kompresi',/low power|low kompresi|tenaga (lemah|kurang)/],['Bearing / wrist pin',/wrist pin|bearing|crank pin/],['Overheat / high temperature',/overheat|over heat|high temp|temperatur/],['Shutdown / tidak bisa running',/can'?t (running|start)|tidak (bisa|dapat|mau) (running|start|hidup|jalan|beroperasi)|susah hidup|shut ?down|\btrip\b/],['Pompa stuck / kavitasi',/stuck|macet|kavitasi|anginan|tidak keluar cairan|tidak menyedot/],['Getaran tinggi',/vibrasi|getaran|vibration/],['Elmot / kelistrikan',/elmot|easygen|module|battery|aki\b|starter|alternator|voltage|underfreq|governor|emcp|alarm/],['Kompersi HPU ke BPU',/kompersi|konversi/],['Start-up / relokasi BPU',/start-? ?up|relokasi|pindah|install|instal|pemasangan|ex pes|job pes|down stroke|perubahan.*\bsl\b/],['Overhaul / general repair',/\btoh\b|\bgoh\b|overhaul|general repair/]];
 const catOf=t=>{t=t.toLowerCase();for(const [n,r] of CATS)if(r.test(t))return n;return 'Lainnya'};
+/* masalah spesifik per pekerjaan: komponen + gejala dari judul & detail laporan */
+const PB_COMP=[
+ ['Aftercooler',/after ?cooler/],['Intercooler',/inter ?cooler/],['Oil cooler',/oil ?cooler/],['Radiator',/radiator/],['Water pump',/water ?pump|pompa air (engine|radiator)/],
+ ['Turbocharger',/turbo/],['Injektor',/injector|injektor|nozzle/],['Fuel pump',/fuel (injection )?pump|pompa (solar|bbm)/],['Karburator',/carbur|karbur/],['Magneto',/magneto/],
+ ['Busi',/spark ?plug|\bbusi\b/],['Ignition coil',/ignition coil|\bcoil\b/],['Governor',/governor/],['Motor starter',/starter|dinamo start|elektrik starting|electric start|s[ae]lenoid|solenoid/],['Gas regulator',/gas regulator|regulator gas/],['Alternator',/alternator/],
+ ['Battery',/battery|batere|\baki\b|\baccu\b/],['Panel kontrol',/emcp|easygen|easy gen|panel|module|modul|\bplc\b|controller/],['AVR',/\bavr\b/],['Sensor',/sensor|switch|pick ?up|\bmpu\b/],
+ ['Elmot',/elmot|electric motor|motor listrik|el\.? ?motor/],['Kabel',/kabel|cable|wiring/],['Gearbox',/gear ?box|gear reducer|reducer/],['V-belt',/v-? ?belt|\bbelt\b/],['Pulley',/pulley|puli/],
+ ['Kopling',/coupling|kopling|clutch/],['PTO',/\bpto\b|power take off/],['Crankshaft',/crank ?shaft|krukas/],['Connecting rod',/connecting ?rod|con ?rod/],['Piston',/piston/],
+ ['Liner',/liner/],['Cylinder head',/cylinder head|head silinder|cyl\.? ?head|silinder head/],['Valve engine',/intake valve|exhaust valve|katup/],['Rocker arm',/rocker/],['Camshaft',/cam ?shaft|noken/],
+ ['Wrist pin',/wrist ?pin/],['Crosshead',/cross ?head/],['Bearing',/bearing|bushing|laher/],['Mechanical seal',/mech\.? ?seal|mechanical seal|mechseal/],['Oil seal',/oil seal/],
+ ['Packing',/packing|stuffing box|gland/],['Plunger',/plunger/],['Impeller',/impel/],['Casing pompa',/casing|volute/],['Shaft',/\bshaft\b|poros|\bas\b/],
+ ['Valve',/valve|klep|check valve/],['Manifold',/manifold/],['Knalpot',/exhaust|muffler|knalpot/],['Selang',/hose|selang/],['Gasket',/gasket/],['Pipa',/pipa|pipe|piping|line\b|flange|sambungan/],
+ ['Pressure gauge',/gauge|manometer/],['Filter',/filter|strainer|saringan/],['Pondasi',/pondasi|fondasi|skid|base ?frame/],['Walking beam',/walking beam/],['Horsehead',/horse ?head/],
+ ['Counterweight',/counter ?weight/],['Rem',/\bbrake\b|\brem\b/],['Polished rod',/polish(ed)? rod/],['Sucker rod',/sucker rod/],['Rod pompa',/pony rod|plunger rod|piston rod|pump rod|extension rod|\bextention\b|\bextension\b|\brod\b/],['Generator',/generator|voltage|voltase|frekuensi|frequency/],['Fluid end',/fluid end/],['Rubber piston',/rubber piston|ruber piston/],['Cover liner',/cover liner/],['Cover valve',/cover valve/],['Actuator',/actuator|aktuator/],['Carter',/carter|oil pan/],['Baut / mounting',/baut|\bbolt|mounting/],['Wireline',/wire ?line|bridle|sling/],
+ ['Oli',/\boli\b|\boil\b|pelumas|lube/],['Air pendingin',/coolant|air pendingin|jwac/]];
+const PB_SYM=[
+ ['bocor',/bocor|bocoor|kebocoran|rembes|merembes|\bleak/],['putus',/putus|broken belt/],['patah',/patah|broken|break\b|drat (rusak|dol|aus)/],['retak',/retak|crack/],['aus',/\baus\b|wear|tergerus|terkikis|gompal/],
+ ['slip',/\bslip/],['macet',/macet|stuck|seized|nyangkut|terkunci/],['kendor',/kendor|kendur|longgar|loose|lepas/],['bunyi abnormal',/noise|bunyi|berisik|ketukan|knocking/],['getaran tinggi',/vibrasi|getaran|vibration/],
+ ['overheat',/overheat|over heat|high temp|temperatur (tinggi|naik)|panas berlebih/],['tekanan rendah',/low pres|low discharge|tekanan (rendah|drop|turun|lemah)|pressure (drop|low)|low rate/],['tekanan tinggi',/high pres|tekanan tinggi|over ?pressure/],
+ ['tenaga lemah',/low power|tenaga (lemah|kurang)|power (turun|drop)|loss power/],['kompresi rendah',/low kompres|low compres|kompresi (rendah|lemah)/],['hunting',/hunting|rpm (naik turun|tidak stabil)|tidak stabil/],
+ ['tidak bisa start',/can'?t (running|start)|tidak (bisa|dapat|mau) (running|start|hidup|jalan|beroperasi|di ?start)|susah (hidup|start)|gagal start/],['mati / trip',/\bmati\b|\btrip\b|off sendiri|berhenti sendiri|shutdown sendiri/],
+ ['tidak menyedot',/tidak menyedot|kavitasi|anginan|tidak keluar cairan|no flow|tidak ada aliran/],['kotor / buntu',/kotor|buntu|tersumbat|clog|kerak/],['habis',/habis|kosong|kurang\b/],['tegangan rendah',/low voltage|tegangan (rendah|drop|lemah)|voltase (rendah|drop)/],['lemah',/lemah|drop\b|soak/],
+ ['rusak',/rusak|damage|defect|tidak berfungsi|not function|error|eror/],['detonasi',/detonat/],['overload',/over ?load/],['berasap',/asap|smoke|berasap/],['korsleting',/korslet|short|terbakar|gosong/]];
+const PB_WORK=[['Overhaul (TOH/GOH/IOH)',/\btoh\b|\bgoh\b|\bioh\b|overhaul|general repair/],['Kompersi HPU ke BPU',/kompersi|konversi/],['Start-up / relokasi BPU',/start-? ?up (bpu|pumping|unit|sumur)|relokasi|pindah (bpu|lokasi|sumur)|(install|instal|pemasangan)(asi)? (new )?(bpu|pumping unit)|down stroke/],['Rekondisi di workshop',/rekondisi/],['Bongkar pasang / mobilisasi unit',/workshop|\bws\b|install|instal|dismantle|mobilisasi|unloading|lifting|pemasangan/]];
+const PB_ONLY={'Oli':/bocor|habis|kotor|rembes|kurang|kontaminasi/,'Pipa':/bocor|patah|retak|kotor/,'Filter':/kotor|buntu|rusak|bocor/,'Air pendingin':/habis|bocor/,'Rod pompa':/patah|kendor|aus|bocor/,'Shaft':/patah|aus|bengkok|retak/,'Fluid end':/kotor|bocor|retak/,'Baut / mounting':/patah|putus|kendor|kendur|lepas|longgar|loose|broken/,'Carter':/bocor|retak|patah/,'Battery':/low voltage|tegangan|lemah|soak|habis|rusak|drop|kosong|bocor|kurang/};
+const pbEq=x=>{const t=(String(x.jt||x.t||'')+' '+String(x.e||'')).toLowerCase();return /engine|genset|generator|prime mover|\bgeg\b|mesin/.test(t)?'Engine':/\bbpu\b|pumping unit/.test(t)?'BPU':/elmot|motor listrik/.test(t)?'Elmot':/pompa|pump|\bwip\b/.test(t)?'Pompa':'Unit'};
+function pbPair(s){let best=null,fb='',fi=1e9;
+  PB_SYM.forEach(([sn,sr],si)=>{const re=new RegExp(sr.source,'g');let m;while((m=re.exec(s))){if(m.index<fi){fi=m.index;fb=sn}
+    for(const [cn,cr] of PB_COMP){if(PB_ONLY[cn]&&!PB_ONLY[cn].test(m[0]))continue;const rc=new RegExp(cr.source,'g');let mm;while((mm=rc.exec(s))){
+      const d=Math.abs(mm.index-m.index)+(mm.index>m.index?8:0);if(d<=60&&(!best||d<best.d))best={p:cn+' '+sn,d}}}
+    if(!m[0].length)re.lastIndex++}});
+  return best?{p:best.p}:{s:fb}}
+const pbCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function probOf(x){const p=probOf0(x);return p.replace(/^Radiator (habis|kurang)/,'Air radiator kurang')}
+function probOf0(x){
+  const T=String(x.jt||x.t||'').toLowerCase().replace(/shut ?down/g,' mati '),D=String(x.det||'').replace(/\r/g,'').toLowerCase(),K=String(x.kd||'').toLowerCase();
+  const lines=D.split('\n').map(s=>s.replace(/^[\s*•\-'⁠]+/,'').trim()).filter(Boolean);
+  const L0=((String(x.t||'').toLowerCase()===T?'':String(x.t||'').toLowerCase()+' ')+(lines[0]||'')).replace(/shut ?down/g,' mati ');
+  // 1. masalah yang ditulis di judul / baris pertama laporan
+  const r=pbPair(T);if(r.p)return r.p;
+  const r2=pbPair(L0);if(r2.p)return r2.p;const sym=r.s||r2.s;
+  const ph=T+' '+L0+' '+(lines[1]||''),pm=ph.match(/problem\s*:?\s*([a-z0-9 \-\/']{3,40})|\(([a-z0-9 \-\/']{3,30}) problem/);
+  if(pm&&!sym){const w=pm[1]||pm[2],q=pbPair(w);if(q.p)return q.p;for(const [cn,cr] of PB_COMP)if(cr.test(w))return cn+' bermasalah'}
+  // 2. temuan di detail laporan dan kendala (kalau judul hanya menyebut gejala / pekerjaan CM)
+  const all=T+' '+L0,cm=sym||/\b(cm|ts|t\/s|troubleshoot\w*|corrective|perbaikan|repair)\b/.test(all)||/corrective/i.test(x.ty||'');
+  let gt='';
+  if(!sym)for(const [n,re] of PB_WORK.slice(0,4))if(re.test(T))return n;
+  if(cm)for(const s of [...lines.slice(1),...K.split(/[\n.;]+/)].flatMap(l=>l.split(/[.;]|,\s(?=\D)/)).map(z=>z.trim()).filter(Boolean)){
+    if(/\b(ok|normal|aman|baik)\b/.test(s))continue;const q=pbPair(s);if(q.p)return q.p;
+    if(sym&&!gt&&/\b(ganti|replace|penggantian|repair|perbaik\w*)\b/.test(s))for(const [cn,cr] of PB_COMP)if(!PB_ONLY[cn]&&cr.test(s)){gt=cn;break}}
+  if(sym)return pbEq(x)+' '+sym+(gt?' (ganti '+gt.toLowerCase()+')':'');
+  {const g=T.match(/\b(ganti|replace|penggantian|repair|perbaikan)\b(.{0,40})/);if(g)for(const [cn,cr] of PB_COMP)if(cr.test(g[2]))return 'Ganti / perbaikan '+cn.toLowerCase()}
+  // 3. jenis pekerjaan terencana
+  for(const [n,re] of PB_WORK)if(re.test(all))return n;
+  return 'Lainnya'}
 const xcl=v=>v==null?'':String(v).replace(/\s+/g,' ').trim();
 const xml=v=>v==null?'':String(v).replace(/\r/g,'').split('\n').map(l=>l.replace(/[ \t]+/g,' ').trim()).filter(Boolean).join('\n');
 const xtl=t=>String(t||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
@@ -2302,7 +2364,7 @@ async function parseDRX(buf,name){
   for(let i=hr+1;i<A.length;i++){const r=A[i]||[];const R={};for(const k in H)R[k]=r[H[k]];
     if(!xcl(R.t)&&!xcl(R.det))continue;
     const d=dt(R.sub)||dt(R.s),t=titleMain(R.t);let stat=xcl(R.stat);stat=stat?stat.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):'';if(stat==='In progress')stat='In Progress';
-    const x={m:d?+d.slice(5,7):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:catOf(t+' '+String(R.det||'').split('\n')[0]),u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};
+    const x={m:d?+d.slice(5,7):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:'',u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};x.c=probOf(x);
     [x.pf,x.pk,x.pt]=xpump(x);[x.snE,x.snP,x.snB]=xsn(x);
     recs.push(x)}
   const cols=Object.keys(IX).sort((a,b)=>IX[a]-IX[b]);
@@ -3391,7 +3453,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   const mq=matchMedia('(max-width:860px)');let mFlt=false;
   /* layar gaya RAM Rotary Mobile untuk HP: data tetap dari website (Daily Report, jadwal, gudang, akun) */
   {
-  const MX={r:'list',q:'',t:'Semua',n:40,j:'week',wk:0,sel:''};
+  const MX={r:'list',q:'',t:'Semua',ag:'Semua',n:40,j:'week',wk:0,sel:''};
   const IC={
     rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
     cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
@@ -3459,17 +3521,17 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   function mRepRows(){
     if(!DR)return drErr?`<p class="mx-empty">${esc(drErr)}</p>`:loading;
     const q=MX.q.trim().toLowerCase();
-    let L=DR.filter(x=>x.d);if(MX.t!=='Semua')L=L.filter(x=>tyOf(x)[0]===MX.t||(MX.t==='Lain'&&!TY[x.ty]));
+    let L=DR.filter(x=>x.d);if(MX.t!=='Semua')L=L.filter(x=>tyOf(x)[0]===MX.t||(MX.t==='Lain'&&!TY[x.ty]));if(MX.ag!=='Semua')L=L.filter(x=>MX.ag==='Kosong'?!x.ag:x.ag===MX.ag);
     if(q)L=L.filter(x=>[x.t,x.jt,x.u,x.un,x.mt,x.l,x.st,x.pic,x.sn,x.det,x.k,x.ag].join(' ').toLowerCase().includes(q));
     L=L.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
     if(!L.length)return '<p class="mx-empty">Tidak ada laporan yang cocok.</p>';
     let h='',last='';L.slice(0,MX.n).forEach(x=>{if(x.d!==last){last=x.d;h+=`<div class="mx-day">${esc(dayLbl(x.d))}</div>`}const T=tyOf(x);
-      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div><div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
+      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div>${x.c&&x.c!=='Lainnya'?`<div class="mx-pb${PB_WORK.some(w=>w[0]===x.c)?' wk':''}">${esc(x.c)}</div>`:''}<div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
     if(L.length>MX.n)h+=`<button type="button" class="mx-load" data-mxmore>Muat lebih banyak (${nf(L.length-MX.n)} lagi)</button>`;
     return h;
   }
   function mRepChips(){if(!DR)return '';const L=DR.filter(x=>x.d),n=t=>t==='Semua'?L.length:L.filter(x=>tyOf(x)[0]===t||(t==='Lain'&&!TY[x.ty])).length;
-    return ['Semua','CM','PM','PdM','Lain'].map(t=>`<button type="button" class="mx-chip${MX.t===t?' on':''}" data-mxt="${t}">${t==='Lain'?'Lainnya':t}<span>${nf(n(t))}</span></button>`).join('')}
+    return ['Semua','CM','PM','PdM','Lain'].map(t=>`<button type="button" class="mx-chip${MX.t===t?' on':''}" data-mxt="${t}">${t==='Lain'?'Lainnya':t}<span>${nf(n(t))}</span></button>`).join('')+(DR.some(x=>x.ag)?`<span class="mx-sep"></span>`+['Semua','ABO','ABI',...[...new Set(L.map(x=>x.ag).filter(a=>a&&a!=='ABO'&&a!=='ABI'))],'Kosong'].map(a=>{const c=a==='Semua'?L.length:L.filter(x=>a==='Kosong'?!x.ag:x.ag===a).length;return c||a==='Semua'?`<button type="button" class="mx-chip${MX.ag===a?' on':''}" data-mxag="${esc(a)}">${a==='Semua'?'Semua anggaran':a==='Kosong'?'Tanpa anggaran':a}<span>${nf(c)}</span></button>`:''}).join(''):'')}
   function mRep(){if(!DR&&!drErr)loadDR();
     return `<div class="mx-seg"><button type="button" class="${MX.r==='list'?'on':''}" data-mxr="list">Laporan</button><button type="button" class="${MX.r==='ana'?'on':''}" data-mxr="ana">Analisis lengkap</button></div>
     ${MX.r==='list'?`<label class="mx-search">${IC.search}<input id="mxq" type="search" placeholder="Cari unit, lokasi, mekanik" autocomplete="off" value="${esc(MX.q)}"></label><div class="mx-chips">${mRepChips()}</div><div id="mxlist">${mRepRows()}</div>`:''}`;
@@ -3562,6 +3624,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     if(t.closest('[data-mxbell]')){const bl=document.querySelector('.main>.bar .bell');if(bl){e.stopPropagation();bl.click()}return}
     if(b=t.closest('[data-mxr]')){MX.r=b.dataset.mxr;show(cur,true);return}
     if(b=t.closest('[data-mxj]')){MX.j=b.dataset.mxj;show(cur,true);return}
+    if(b=t.closest('[data-mxag]')){MX.ag=b.dataset.mxag;MX.n=40;document.querySelectorAll('[data-mxag]').forEach(x=>x.classList.toggle('on',x===b));$('#mxlist').innerHTML=mRepRows();return}
     if(b=t.closest('[data-mxt]')){MX.t=b.dataset.mxt;MX.n=40;document.querySelectorAll('[data-mxt]').forEach(x=>x.classList.toggle('on',x===b));$('#mxlist').innerHTML=mRepRows();return}
     if(t.closest('[data-mxmore]')){MX.n+=40;$('#mxlist').innerHTML=mRepRows();return}
     if(b=t.closest('[data-mxrep]')){mDetail(b.dataset.mxrep);return}
