@@ -614,6 +614,11 @@ select.sps{min-width:175px}
  .mx-kv dt{color:var(--mute)}.mx-kv dd{margin:0;color:var(--head);font-weight:600;text-align:right;overflow-wrap:anywhere}
  .mx-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.45;color:var(--head)}
  .mx-steps li{display:flex;gap:10px}.mx-steps li::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;background:#e3f4ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f8a5f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat;margin-top:1px}
+ .mx-pp{height:8px;border-radius:5px;background:#edf0f5;overflow:hidden;flex:1;min-width:0}
+ .mx-pp.big{height:12px;border-radius:7px;margin-top:8px}
+ .mx-pp i{display:block;height:100%;border-radius:inherit;transform-origin:left;animation:mGrowX .8s cubic-bezier(.22,1,.36,1) both}
+ .mx-ppr{display:flex;align-items:center;gap:10px}.mx-ppr b{font-size:12px;color:var(--head);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+ .mx-ppt{display:flex;align-items:baseline;gap:8px}.mx-ppt b{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.mx-ppt span{font-size:12.5px;color:var(--mute);font-weight:600}
  .mx-pre{white-space:pre-line;font-size:13.5px;line-height:1.5;color:var(--head);margin:0}
  /* jadwal */
  .mx-week{display:flex;gap:6px;margin:0 0 6px}
@@ -3340,6 +3345,9 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   const ttlOf=x=>(typeof tidyTitle==='function'?tidyTitle(x.jt||x.t||''):(x.jt||x.t||''))||unitOf(x);
   const stOf=x=>x.stat==='Completed'?'<span class="mx-sts done">● Selesai</span>':x.stat==='Cancel'?'<span class="mx-sts cx">● Batal</span>':'<span class="mx-sts prog">● Berjalan</span>';
   const DD=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const ppOf=x=>x.stat==='Completed'?1:x.stat==='Cancel'?null:typeof x.pp==='number'&&isFinite(x.pp)?Math.max(0,Math.min(1,x.pp)):null;
+  const ppCol=v=>v>=1?'#0f8a5f':v>=.6?'#2453e6':v>=.3?'#c77a0a':'#d62839';
+  const ppBar=(v,big)=>`<div class="mx-pp${big?' big':''}"><i style="width:${Math.round(v*100)}%;background:${ppCol(v)}"></i></div>`;
   const dayLbl=d=>{const t=key(now),y=dAddK(t,-1);if(d===t)return 'Hari ini';if(d===y)return 'Kemarin';const o=new Date(d+'T00:00');return DD[o.getDay()]+', '+o.getDate()+' '+DMF[o.getMonth()]+' '+o.getFullYear()};
   function dAddK(k,n){const o=new Date(k+'T00:00');o.setDate(o.getDate()+n);return key(o)}
   const loading='<p class="mx-empty">Memuat data Daily Report…</p>';
@@ -3385,7 +3393,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     L=L.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
     if(!L.length)return '<p class="mx-empty">Tidak ada laporan yang cocok.</p>';
     let h='',last='';L.slice(0,MX.n).forEach(x=>{if(x.d!==last){last=x.d;h+=`<div class="mx-day">${esc(dayLbl(x.d))}</div>`}const T=tyOf(x);
-      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div><div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div></button>`});
+      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div><div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
     if(L.length>MX.n)h+=`<button type="button" class="mx-load" data-mxmore>Muat lebih banyak (${nf(L.length-MX.n)} lagi)</button>`;
     return h;
   }
@@ -3404,7 +3412,10 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
       <div class="mx-dc"><dl class="mx-kv">${kv.map(a=>`<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('')}</dl></div>
       ${steps.length?`<div class="mx-dc"><h5>Pekerjaan</h5><ul class="mx-steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
       ${x.nx?`<div class="mx-dc"><h5>Rencana berikutnya</h5><p class="mx-pre">${esc(x.nx)}</p></div>`:''}
-      ${x.kd?`<div class="mx-dc"><h5>Kendala</h5><p class="mx-pre">${esc(x.kd)}</p></div>`:''}`;
+      ${x.kd?`<div class="mx-dc"><h5>Kendala</h5><p class="mx-pre">${esc(x.kd)}</p></div>`:''}
+      ${(()=>{const v=ppOf(x);if(v==null)return '';
+        return `<div class="mx-dc"><h5>Progress pekerjaan</h5><div class="mx-ppt"><b style="color:${ppCol(v)}">${Math.round(v*100)}%</b><span>${v>=1?'Selesai':'per '+esc(fmtD(x.d))}</span></div>${ppBar(v,1)}
+        </div>`})()}`;
     P.scrollTop=0;requestAnimationFrame(()=>P.classList.add('on'));try{history.pushState({mx:1},'')}catch(_){}
   }
   function mBack(fromPop){const P=$('#mxPush');if(!P||!P.classList.contains('on'))return;P.classList.remove('on');if(!fromPop)try{history.back()}catch(_){}}
