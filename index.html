@@ -801,6 +801,8 @@ select.sps{min-width:175px}
 }
 @media(max-width:860px) and (prefers-reduced-motion:reduce){#app>aside{transition:none}}
 @media (display-mode:standalone){html,body{overscroll-behavior-y:none}body{-webkit-user-select:none;user-select:none}input,textarea,select,[contenteditable],td,.drop,.ntoast,p{-webkit-user-select:text;user-select:text}}
+/* aplikasi Android (APK, WebView): perilaku sama seperti PWA yang dipasang */
+html.ram-apk,html.ram-apk body{overscroll-behavior-y:none}html.ram-apk body{-webkit-user-select:none;user-select:none}html.ram-apk :is(input,textarea,select,[contenteditable],td,.drop,.ntoast,p){-webkit-user-select:text;user-select:text}
 .pwa-out{display:none!important}@media(max-width:860px){.pwa-out{display:flex!important;color:#ffb3ba!important}}
 </style>
 </head>
@@ -823,7 +825,8 @@ select.sps{min-width:175px}
 /* Layar pembuka aplikasi (hanya saat dibuka dari ikon layar utama): kanvas engineering seperti panel kiri login, interaktif */
 (function(){
   var el=document.getElementById('boot');
-  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/RAMRotaryApp/.test(navigator.userAgent);
+  if(/RAMRotaryApp/.test(navigator.userAgent))document.documentElement.classList.add('ram-apk');
   if(!sa){el.remove();return}
   el.hidden=false;
   var cv=document.getElementById('btCanvas'),ctx=cv.getContext('2d'),RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3605,7 +3608,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   $('#homeLogo').addEventListener('click',goHome);$('#homeLogo').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}});$('#mLogo').addEventListener('click',goHome);
   let wasHidden=app.classList.contains('hide');new MutationObserver(()=>{const h=app.classList.contains('hide');if(wasHidden&&!h)scrollTo(0,0);wasHidden=h}).observe(app,{attributes:true,attributeFilter:['class']});
   addEventListener('keydown',e=>{if(e.key==='Escape')openNav(false)});
-  const isSA=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const isSA=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/RAMRotaryApp/.test(navigator.userAgent);
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   let dp=null;const box=$('#pwaBtn');
   if(!isSA()&&isIOS){box.classList.remove('hide');box.onclick=()=>$('#pwaIos').classList.toggle('hide')}
