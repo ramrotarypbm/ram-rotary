@@ -595,6 +595,7 @@ select.sps{min-width:175px}
  .mx-rep .meta span:last-child{margin-left:auto}
  .mx-av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none}
  .mx-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.02em;flex:none}
+ .mx-ag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#7a5a12;background:#f6ecd4;flex:none}
  .mx-cm{background:#fce8ea;color:#d62839}.mx-pm{background:#e9eefc;color:#2453e6}.mx-pdm{background:#e3f4ec;color:#0f8a5f}.mx-sp{background:#eef0f4;color:#5b6474}
  .mx-sts{font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}.mx-sts.done{color:#0f8a5f}.mx-sts.prog{color:#c77a0a}.mx-sts.cx{color:#8a8f94}
  .mx-load{all:unset;display:block;margin:6px auto 0;padding:10px 18px;border-radius:999px;background:#eaf0fb;color:#1D54B8;font-weight:600;font-size:13px;cursor:pointer}
@@ -1963,8 +1964,8 @@ function derive(o){
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
 }
 function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d&&o.d.startsWith('2026'))o.m=+o.d.slice(5,7);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);return o}
-const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic'];
-function applyEd(o){const e=EDITS[o.key];if(!e)return;if(e.d&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)){o.d=e.d;o.m=+e.d.slice(5,7)}if(e.k2!=null&&e.k2!==o.k2){o.k2=e.k2;derive(o)}for(const f of ED_F)if(f!=='k2'&&e[f]!=null&&e[f]!=='')o[f]=e[f];if(e.stat)o.auto=null;o.edited=true;
+const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic','ag'];
+function applyEd(o){const e=EDITS[o.key];if(!e)return;if(e.d&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)){o.d=e.d;o.m=+e.d.slice(5,7)}if(e.k2!=null&&e.k2!==o.k2){o.k2=e.k2;derive(o)}for(const f of ED_F)if(f!=='k2'&&e[f]!=null&&e[f]!=='')o[f]=e[f];if(e.stat)o.auto=null;o.edited=Object.keys(e).some(k=>k!=='ag'&&k!=='at');
   const TI='Tidak teridentifikasi',BL=[...new Set(['CAT','Caterpillar',...BRANDS.map(b=>b[0]),'Emsco','Gardner Denver','Dawson Downie','IDP','Torishima','KSB','Ebara','Jaffa','Ideco','National','Mudking','Rotor','Goulds','Allis Chalmers','Bukaka','Thomassen','Lufkin'])];
   if(e.un&&(!e.mk||!e.em)){const u=String(e.un).replace(/\s*No\.?\s*\d+\s*$/i,'').trim();const b=BL.find(b=>u.toLowerCase()===b.toLowerCase()||u.toLowerCase().startsWith(b.toLowerCase()+' '));
     if(b){if(!e.mk)o.mk=b==='Caterpillar'?'CAT':b;const rest=u.slice(b.length).trim();if(!e.em&&rest)o.em=/^arrow$/i.test(b)?'Arrow '+rest:rest}
@@ -1999,6 +2000,7 @@ function edForm(x){
   <label>Kategori<select name="k2">${kOpt.map(([k,n])=>`<option value="${k}"${k===x.k2?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
   ${inp('st','Struktur',x.st)}${inp('l','Lokasi',x.l)}<label>Sumur / well<input name="w" value="${esc(x.w||'')}" placeholder="mis. LKT-25"></label>${inp('un','Unit',x.un)}${inp('no','No. unit',x.no)}<label>SN<input name="sn" value="${esc(x.sn||'')}" placeholder="Nomor seri"></label>${inp('mk','Merk',x.mk)}${inp('ej','Jenis',x.ej)}${inp('em','Tipe',x.em)}
   ${inp('ty','Tipe maintenance',x.ty)}
+  <label>Tipe anggaran<select name="ag"><option value="">—</option>${[...new Set(['ABO','ABI',...DR.map(r=>r.ag).filter(Boolean)])].map(v=>`<option${v===x.ag?' selected':''}>${esc(v)}</option>`).join('')}</select></label>
   <label>Status<select name="stat">${['In Progress','Completed'].map(v=>`<option${v===x.stat?' selected':''}>${v}</option>`).join('')}</select></label>
   <label>Masalah<input name="c" value="${esc(x.c&&x.c!=='Lainnya'?x.c:'')}" placeholder="Ketik masalah, mis. Kebocoran oli" maxlength="80"></label>
   <label style="grid-column:1/-1">Pekerjaan<input name="jt" value="${esc(tidyTitle(x.jt||x.t))}"></label>
@@ -2168,11 +2170,11 @@ const EDFORMS=new Set(['spuf','snaf','spbf','edf','bef','cf','spf','tyf','qef','
 ['click','change','input','submit'].forEach(t=>document.addEventListener(t,e=>{if(CANED()||!e.target||!e.target.closest)return;
   const hit=t==='submit'?EDFORMS.has(e.target.id):e.target.closest(EDSEL)||(e.target.form&&EDFORMS.has(e.target.form.id)&&t!=='input');
   if(hit){e.preventDefault();e.stopImmediatePropagation();if(t!=='input'){flash='Hanya admin yang bisa mengubah data.';if(typeof show==='function')show(cur,true)}}},true));
-function drBase(){[['e','e'],['ty','ty'],['sx','st'],['l','l']].forEach(([f,k])=>{if(drF[f]!=='Semua'&&!opHas('dr:'+k,drF[f])&&!DR.some(x=>x[k]===drF[f]))drF[f]='Semua'});if(drF.l!=='Semua'&&drF.sx!=='Semua'&&!opHas('dr:l',drF.l)&&!DR.some(x=>x.st===drF.sx&&x.l===drF.l))drF.l='Semua';return DR.filter(x=>inR(x,drF)&&(drF.e==='Semua'||x.e===drF.e)&&(drF.ty==='Semua'||x.ty===drF.ty)&&(drF.sx==='Semua'||x.st===drF.sx)&&(drF.l==='Semua'||x.l===drF.l))}
+function drBase(){[['e','e'],['ty','ty'],['sx','st'],['l','l']].forEach(([f,k])=>{if(drF[f]!=='Semua'&&!opHas('dr:'+k,drF[f])&&!DR.some(x=>x[k]===drF[f]))drF[f]='Semua'});if(drF.l!=='Semua'&&drF.sx!=='Semua'&&!opHas('dr:l',drF.l)&&!DR.some(x=>x.st===drF.sx&&x.l===drF.l))drF.l='Semua';return DR.filter(x=>inR(x,drF)&&(drF.e==='Semua'||x.e===drF.e)&&(drF.ty==='Semua'||x.ty===drF.ty)&&(!drF.ag||drF.ag==='Semua'||(drF.ag==='(kosong)'?!x.ag:x.ag===drF.ag))&&(drF.sx==='Semua'||x.st===drF.sx)&&(drF.l==='Semua'||x.l===drF.l))}
 function drFilters(){
   const sel=(id,lab,list,v,op)=>`<label>${lab}<select data-df="${id}">${(op?opOpts(op,list):list).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   const mo=(id,lab,v)=>`<label>${lab}<select data-df="${id}">${DM.slice(0,11).map((m,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>${m} 2026</option>`).join('')}</select></label>`;
-  return `<div class="addf drf">${opBar(['dr:e','dr:ty','dr:st','dr:l'])}${`<label>Dari tanggal<input type="date" data-df="from" min="2025-12-01" max="2026-12-31" value="${drF.from}"></label><label>Sampai tanggal<input type="date" data-df="to" min="2025-12-01" max="2026-12-31" value="${drF.to}"></label>`}${sel('e','Equipment',['Semua',...uniq(DR,'e')],drF.e,'dr:e')}${sel('ty','Tipe maintenance',['Semua',...uniq(DR,'ty')],drF.ty,'dr:ty')}${sel('sx','Struktur',['Semua',...uniq(DR,'st')],drF.sx,'dr:st')}${sel('l','Lokasi',['Semua',...uniq(DR.filter(x=>drF.sx==='Semua'||x.st===drF.sx),'l')],drF.l,'dr:l')}</div>`;
+  return `<div class="addf drf">${opBar(['dr:e','dr:ty','dr:st','dr:l'])}${`<label>Dari tanggal<input type="date" data-df="from" min="2025-12-01" max="2026-12-31" value="${drF.from}"></label><label>Sampai tanggal<input type="date" data-df="to" min="2025-12-01" max="2026-12-31" value="${drF.to}"></label>`}${sel('e','Equipment',['Semua',...uniq(DR,'e')],drF.e,'dr:e')}${sel('ty','Tipe maintenance',['Semua',...uniq(DR,'ty')],drF.ty,'dr:ty')}${DR.some(x=>x.ag)?sel('ag','Tipe anggaran',['Semua',...uniq(DR,'ag').filter(Boolean),'(kosong)'],drF.ag||'Semua',''):''}${sel('sx','Struktur',['Semua',...uniq(DR,'st')],drF.sx,'dr:st')}${sel('l','Lokasi',['Semua',...uniq(DR.filter(x=>drF.sx==='Semua'||x.st===drF.sx),'l')],drF.l,'dr:l')}</div>`;
 }
 const inR=(x,F)=>!x.d||(x.d>=F.from&&x.d<=F.to);
 const monthsOf=F=>{const a=F.from<'2026'?1:+F.from.slice(5,7),b=F.to>'2026-12-31'?12:F.to<'2026'?1:+F.to.slice(5,7);const o=[];for(let m=a;m<=b;m++)o.push(m);return o};
@@ -2286,7 +2288,7 @@ function xsn(x){const M=(MDR||{}).sn||[];const tt=['mt','t','jt','u'].map(k=>Str
   const loc=xnl(x.l);let n=tt.match(/\b(?:No\.?|#)\s*0?(\d{1,2})\b/i);n=n?+n[1]:0;
   for(const c of 'epb'){if(out[c])continue;let cand=M.filter(m=>m[0]===loc&&m[1]===c);const all=cand.length;if(n)cand=cand.filter(m=>m[2]===n);if(cand.length===1&&(n||all===1))out[c]=cand[0][3]}
   return [out.e,out.p,out.b]}
-const XH={'equipment name':'e','manufacture and type':'mt','structure':'st','location category':'lc','location':'l','well location':'w','maintenance type':'ty','title of work':'t','information detail':'det','start':'s','finish':'f','status':'stat','progress':'pg','progress (%)':'pp','kendala':'kd','next action':'nx','kontraktor':'k','pic':'pic','tanggal submit daily report':'sub'};
+const XH={'equipment name':'e','manufacture and type':'mt','structure':'st','location category':'lc','location':'l','well location':'w','maintenance type':'ty','title of work':'t','information detail':'det','start':'s','finish':'f','status':'stat','progress':'pg','progress (%)':'pp','kendala':'kd','next action':'nx','kontraktor':'k','pic':'pic','tanggal submit daily report':'sub','tipe anggaran':'ag','anggaran':'ag'};
 async function parseDRX(buf,name){
   const X=await loadLib('lib/xlsx.full.min.js','XLSX');
   const wb=X.read(buf,{type:'array'});
@@ -2300,7 +2302,7 @@ async function parseDRX(buf,name){
   for(let i=hr+1;i<A.length;i++){const r=A[i]||[];const R={};for(const k in H)R[k]=r[H[k]];
     if(!xcl(R.t)&&!xcl(R.det))continue;
     const d=dt(R.sub)||dt(R.s),t=titleMain(R.t);let stat=xcl(R.stat);stat=stat?stat.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):'';if(stat==='In progress')stat='In Progress';
-    const x={m:d?+d.slice(5,7):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:catOf(t+' '+String(R.det||'').split('\n')[0]),u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null};
+    const x={m:d?+d.slice(5,7):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:catOf(t+' '+String(R.det||'').split('\n')[0]),u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};
     [x.pf,x.pk,x.pt]=xpump(x);[x.snE,x.snP,x.snB]=xsn(x);
     recs.push(x)}
   const cols=Object.keys(IX).sort((a,b)=>IX[a]-IX[b]);
@@ -2314,7 +2316,13 @@ function drxMerge(L){const have={};RAW.forEach(R=>{const b=R.key.replace(/-\d+$/
   L.forEach(r=>{const c={};r.recs.forEach(x=>{const b=rowBase(x);c[b]=(c[b]||0)+1;if(c[b]>(tot[b]||0)){fresh.push(x);recs.push(x)}else dup.push(x)});for(const b in c)tot[b]=Math.max(tot[b]||0,c[b])});
   const ds=L.flatMap(r=>r.recs).map(x=>x.d).filter(Boolean).sort();
   return {name:L.map(r=>r.name).join(', '),sheet:[...new Set(L.map(r=>r.sheet))].join('", "'),cols:L[0].cols,recs:L.flatMap(r=>r.recs),fresh,dup,from:ds[0]||'',to:ds[ds.length-1]||''}}
+/* laporan lama yang sudah ada: isi Tipe anggaran yang masih kosong dari file (disimpan sebagai edit, data asli tidak diubah) */
+let drxAgN=0;
+function drxAgList(I){const by={};(DR||[]).forEach(o=>by[o.key]=o);const cnt={},list=[];
+  I.recs.forEach(x=>{const b=rowBase(x);cnt[b]=(cnt[b]||0)+1;const k=b+'-'+cnt[b],o=by[k];if(o&&x.ag&&!o.ag)list.push([k,{...((EDITS||{})[k]||{}),ag:x.ag}])});return list}
+async function drxAg(I,btn){drxAgN=0;const list=drxAgList(I);if(list.length){await saveMany(list,btn);drxAgN=list.length}}
 async function saveDRX(I,btn){if(!CANED())throw new Error('Hanya admin yang bisa mengubah data.');
+  await drxAg(I,btn);
   const rows=I.fresh.map(x=>I.cols.map(c=>x[c]??''));
   const sb=typeof SB!=='undefined'&&SB;
   if(sb){const {data:mx,error:e0}=await sb.from('daily_reports').select('id').order('id',{ascending:false}).limit(1);if(e0)throw new Error(e0.message);let id=mx&&mx.length?mx[0].id+1:0;
@@ -2333,7 +2341,7 @@ function drUpload(){
   if(upBusy)imp=`<p class="hint">${esc(typeof upBusy==='string'?upBusy:'Membaca file…')}</p>`;
   else if(upImp){const I=upImp;imp=`${upErr?`<p class="err">${esc(upErr)}</p>`:''}<p><b>${esc(I.name)}</b> · sheet "${esc(I.sheet)}": ${nf(I.recs.length)} baris terbaca (${fmtD(I.from)} – ${fmtD(I.to)}). <b>${nf(I.fresh.length)} baris baru</b>, ${nf(I.dup.length)} sudah ada dan dilewati.</p>
     ${I.fresh.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Pekerjaan (sudah dirapikan)</th><th>Tipe</th><th>Status</th></tr></thead><tbody>${I.fresh.slice(0,15).map(x=>`<tr><td>${fmtD(x.d)}</td><td>${esc(x.l)}</td><td>${esc(tidyTitle(x.jt||x.t))}</td><td>${esc(x.ty)}</td><td>${esc(x.stat)}</td></tr>`).join('')}</tbody></table></div>${I.fresh.length>15?`<p class="hint">dan ${nf(I.fresh.length-15)} baris lainnya.</p>`:''}`:''}
-    <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px">${I.fresh.length?`<button class="btn" data-upsave="1">Simpan ${nf(I.fresh.length)} baris baru</button>`:''}<button class="btn lite" data-upcancel="1">${I.fresh.length?'Batal':'Tutup'}</button></div>`}
+    <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px">${(()=>{const na=drxAgList(I).length;return (I.fresh.length||na?`<button class="btn" data-upsave="1">Simpan ${[I.fresh.length?nf(I.fresh.length)+' baris baru':'',na?'tipe anggaran '+nf(na)+' laporan lama':''].filter(Boolean).join(' + ')}</button>`:'')+`<button class="btn lite" data-upcancel="1">${I.fresh.length||na?'Batal':'Tutup'}</button>`})()}</div>`}
   else imp=`<label class="up">Pilih file Daily Report (bisa beberapa sekaligus)<input type="file" id="drx" multiple accept="${XLS_ACC}"></label><p class="hint">Bisa file Excel (.xlsx, .xlsm, .xlsb, .xls), CSV, atau ODS, dan bisa pilih beberapa file sekaligus. Website membaca sheet "Mechanical Rotary", lalu otomatis mengisi kategori, unit, merk, tipe, SN, dan merapikan ejaan sesuai PUEBI/EYD. Baris yang sudah ada tidak akan dobel.</p>${upErr?`<p class="err">${esc(upErr)}</p>`:''}`;
   return `<div class="two"><div class="card mimp"><h2>Upload Excel Daily Report</h2>${flashP()}${imp}</div>
   <div class="card"><h2>Kamus koreksi ejaan</h2><p class="hint">Tambahkan kata atau frasa yang sering salah. Koreksi ini otomatis dipakai di semua teks (Daily Report, History, Laporan harian) selama "Rapikan teks otomatis" aktif. Sudah ada ±360 koreksi bawaan.</p>
@@ -2350,7 +2358,7 @@ P.addEventListener('change',e=>{if(e.target.id!=='drx')return;const fs=[...e.tar
     upImp=R.length===1?R[0]:drxMerge(R);upErr=bad.length?'Sebagian file tidak terbaca: '+bad.join(' · '):'';show(cur,true)})()});
 P.addEventListener('click',e=>{
   if(e.target.closest('[data-upcancel]')){upImp=null;show(cur,true);return}
-  const sv=e.target.closest('[data-upsave]');if(sv){const I=upImp;sv.disabled=true;sv.textContent='Menyimpan…';saveDRX(I,sv).then(()=>{flash=`${nf(I.fresh.length)} baris baru dari ${I.name} tersimpan. Teks dirapikan otomatis saat ditampilkan.`;upImp=null;show(cur,true)}).catch(er=>{sv.disabled=false;sv.textContent='Coba simpan lagi';upErr='Gagal menyimpan: '+er.message;flash=upErr;show(cur,true)});return}
+  const sv=e.target.closest('[data-upsave]');if(sv){const I=upImp;sv.disabled=true;sv.textContent='Menyimpan…';saveDRX(I,sv).then(()=>{flash=(I.fresh.length?`${nf(I.fresh.length)} baris baru dari ${I.name} tersimpan.${drxAgN?` Tipe anggaran ${nf(drxAgN)} laporan lama ikut dilengkapi.`:''} Teks dirapikan otomatis saat ditampilkan.`:`Tipe anggaran ${nf(drxAgN)} laporan lama dilengkapi dari ${I.name}.`);upImp=null;show(cur,true)}).catch(er=>{sv.disabled=false;sv.textContent='Coba simpan lagi';upErr='Gagal menyimpan: '+er.message;flash=upErr;show(cur,true)});return}
   const td=e.target.closest('[data-tydel]');if(td){UFv++;calSaveList([[td.dataset.tydel,{}]]).then(()=>{UFv++;show(cur,true)}).catch(er=>alertEd(er));return}
 });
 P.addEventListener('submit',e=>{if(e.target.id!=='tyf')return;e.preventDefault();e.stopPropagation();const a=e.target.a.value.trim(),b=e.target.b.value.trim();if(!a||!b)return;UFv++;calSaveList([['ty:'+hkey(a.toLowerCase()),{from:a,to:b}]]).then(()=>{UFv++;flash=`Koreksi "${a}" → "${b}" ditambahkan.`;show(cur,true)}).catch(er=>alertEd(er))},true);
@@ -2646,7 +2654,7 @@ function reportText(list,date){
   return `*LAPORAN PEKERJAAN MECHANICAL ROTARY*\n*${day}*\n\n`+g.map(([h,xs],i)=>`${i+1}. *${h} :*\n`+xs.map(jobText).join('\n\n')).join('\n\n');
 }
 const waHTML=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
-const jobBox=(x,id)=>`<div class="wa">${waHTML(jobText(x))}</div><p class="hint" style="margin-top:8px">Unit: ${esc(x.un||x.mt)||'—'}${x.sn?' · SN '+esc(x.sn):''} · Lokasi: ${esc(x.l)||'—'}${x.w?' ('+esc(x.w)+')':''} · Mulai: ${fmtD(x.s)} · Selesai: ${fmtD(x.f)} · Status di laporan: ${esc(x.stat0)}${x.auto?` → Completed di laporan ${fmtD(x.auto)}`:''} · Kontraktor: ${esc(x.k)||'—'}</p><button class="btn lite" data-copyjob="${id}" style="min-height:40px">Salin teks pekerjaan ini</button>`;
+const jobBox=(x,id)=>`<div class="wa">${waHTML(jobText(x))}</div><p class="hint" style="margin-top:8px">Unit: ${esc(x.un||x.mt)||'—'}${x.sn?' · SN '+esc(x.sn):''} · Lokasi: ${esc(x.l)||'—'}${x.w?' ('+esc(x.w)+')':''} · Mulai: ${fmtD(x.s)} · Selesai: ${fmtD(x.f)} · Status di laporan: ${esc(x.stat0)}${x.auto?` → Completed di laporan ${fmtD(x.auto)}`:''} · Kontraktor: ${esc(x.k)||'—'}${x.ag?' · Anggaran: '+esc(x.ag):''}</p><button class="btn lite" data-copyjob="${id}" style="min-height:40px">Salin teks pekerjaan ini</button>`;
 let rdDate='',drLast=[],eqLast=[];
 let lhEdit=false;
 const lhKey=()=>{const sg=[drF.e,drF.ty,drF.sx,drF.l].join('|');return 'lh:'+rdDate+(sg==='Semua|Semua|Semua|Semua'?'':':'+hkey(sg))};
@@ -3121,7 +3129,7 @@ const stamp=()=>key(new Date());
 document.getElementById('pg').addEventListener('click',e=>{
   const b=e.target.closest('[data-xl]');if(!b)return;e.stopPropagation();const k=b.dataset.xl;
   if(k==='eq'){const L=eqLast||[];xlsxExport(`History ${RC[cur]?RC[cur].n:'Equipment'} ${stamp()}.xlsx`,'History',['Tanggal','Struktur','Lokasi','Sumur','Unit','Jenis','No. unit','SN','Merk','Tipe','Pekerjaan','Detail pekerjaan','Tipe maintenance','Status','PIC'],L.map(x=>[x.d,x.st,x.l,x.w||'',x.un||x.mt||'',x.ej||'',x.no||'',x.sn||'',x.mk||'',x.em||'',tidyTitle(x.jt||x.t),String(x.det||''),x.ty,x.stat,x.pic||'']),b);return}
-  if(k==='dr'){const L=drLast||[];xlsxExport(`Daily Report ${stamp()}.xlsx`,'Daily Report',['Tanggal','Equipment','Struktur','Lokasi','Sumur','Unit','Tipe maintenance','Pekerjaan','Detail pekerjaan','Masalah','Status','PIC','Kontraktor'],L.map(x=>[x.d,x.e,x.st,x.l,x.w||'',x.u||'',x.ty,tidyTitle(x.jt||x.t),String(x.det||''),x.c==='Lainnya'?'':x.c,x.stat,x.pic||'',x.k||'']),b);return}
+  if(k==='dr'){const L=drLast||[];xlsxExport(`Daily Report ${stamp()}.xlsx`,'Daily Report',['Tanggal','Equipment','Struktur','Lokasi','Sumur','Unit','Tipe maintenance','Pekerjaan','Detail pekerjaan','Masalah','Status','PIC','Kontraktor','Tipe anggaran'],L.map(x=>[x.d,x.e,x.st,x.l,x.w||'',x.u||'',x.ty,tidyTitle(x.jt||x.t),String(x.det||''),x.c==='Lainnya'?'':x.c,x.stat,x.pic||'',x.k||'',x.ag||'']),b);return}
   if(k==='equip'){const L=EQLAST||[];xlsxExport(`Equipment ${stamp()}.xlsx`,'Equipment',['Unit','Lokasi','Struktur','Deskripsi','Tipe','Manufaktur','Model','SN','SAP Tag','Jumlah history','Remarks'],L.map(u=>[u.u,u.l,u.s,u.d,u.t,u.m,u.mo,u.sn,u.sap||'',DR?histOf(u).length:'',(u.rm||[]).map((r,i)=>(i+1)+'. '+r).join('\n')]),b);return}
   if(k==='wh'){xlsxExport(`Stok gudang ${stamp()}.xlsx`,'Stok gudang',['Kode','Nama barang','Kategori','Satuan','Stok','Stok minimal','Status','Lokasi rak','Keterangan'],(WHLAST||[]).map(s=>[s.kode||'',s.n,s.kat||'',s.u||'',s.q,s.m,whStatT(s),s.lok||'',s.ket||'']),b);return}
   if(k==='wm'){const isIn=cur==='masuk';xlsxExport(`Barang ${cur} ${stamp()}.xlsx`,'Barang '+cur,['Tanggal','Barang','Jumlah','Satuan',isIn?'Pemasok':'Keterangan (ke mana)',isIn?'No. PO / dokumen':'Penerima / PIC',isIn?'Keterangan':'No. WO / notifikasi','Dicatat oleh'],(MVLAST||[]).map(m=>isIn?[m.d,m.n,m.q,m.u||'',m.w||'',m.doc||'',m.ket||'',m.by||'']:[m.d,m.n,m.q,m.u||'',m.ket||'',m.w||'',m.doc||'',m.by||'']),b);return}
@@ -3227,7 +3235,7 @@ pg.addEventListener('submit',e=>{
     const cmp=(n,b)=>{const sv=f[n].value;const v=String((sv==='__new'?f[n+'_new'].value:sv)||'').trim();if(v&&v!==String(b??''))diff[n]=v};
     if(f.k2.value!==base.k2)diff.k2=f.k2.value;
     const b2=Object.assign({},base);if(diff.k2!=null){b2.k2=diff.k2;derive(b2)}
-    ['d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c'].forEach(n=>cmp(n,b2[n]));cmp('jt',tidyTitle(base.jt||base.t));cmp('pic',base.pic);{const v=String(f.det.value||'').replace(/\r/g,'').trim();if(v&&v!==String(base.det||'').trim())diff.det=v}
+    ['d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','ag'].forEach(n=>cmp(n,b2[n]));cmp('jt',tidyTitle(base.jt||base.t));cmp('pic',base.pic);{const v=String(f.det.value||'').replace(/\r/g,'').trim();if(v&&v!==String(base.det||'').trim())diff.det=v}
     eqF.edit='';const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Menyimpan…';
     saveEd(k,diff).catch(er=>alertEd(er));return;
   }
@@ -3452,11 +3460,11 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     if(!DR)return drErr?`<p class="mx-empty">${esc(drErr)}</p>`:loading;
     const q=MX.q.trim().toLowerCase();
     let L=DR.filter(x=>x.d);if(MX.t!=='Semua')L=L.filter(x=>tyOf(x)[0]===MX.t||(MX.t==='Lain'&&!TY[x.ty]));
-    if(q)L=L.filter(x=>[x.t,x.jt,x.u,x.un,x.mt,x.l,x.st,x.pic,x.sn,x.det,x.k].join(' ').toLowerCase().includes(q));
+    if(q)L=L.filter(x=>[x.t,x.jt,x.u,x.un,x.mt,x.l,x.st,x.pic,x.sn,x.det,x.k,x.ag].join(' ').toLowerCase().includes(q));
     L=L.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
     if(!L.length)return '<p class="mx-empty">Tidak ada laporan yang cocok.</p>';
     let h='',last='';L.slice(0,MX.n).forEach(x=>{if(x.d!==last){last=x.d;h+=`<div class="mx-day">${esc(dayLbl(x.d))}</div>`}const T=tyOf(x);
-      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div><div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
+      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div><div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
     if(L.length>MX.n)h+=`<button type="button" class="mx-load" data-mxmore>Muat lebih banyak (${nf(L.length-MX.n)} lagi)</button>`;
     return h;
   }
@@ -3468,7 +3476,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   }
   function mDetail(k){const x=(DR||[]).find(r=>r.key===k);if(!x)return;const T=tyOf(x);
     const steps=String(x.det||'').split('\n').map(s=>s.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);
-    const kv=[['Tanggal',fmtD(x.d)],['Unit',unitOf(x)],['Lokasi',[x.l,x.st].filter(Boolean).join(' · ')],['Equipment',x.e],['SN',x.sn],['PIC',x.pic],['Pelaksana',x.k],['Masalah',x.c&&x.c!=='Lainnya'?x.c:''],['Status',x.stat==='Completed'?'Selesai':x.stat==='Cancel'?'Batal':'Masih berjalan']].filter(a=>a[1]);
+    const kv=[['Tanggal',fmtD(x.d)],['Unit',unitOf(x)],['Lokasi',[x.l,x.st].filter(Boolean).join(' · ')],['Equipment',x.e],['SN',x.sn],['PIC',x.pic],['Pelaksana',x.k],['Tipe anggaran',x.ag],['Masalah',x.c&&x.c!=='Lainnya'?x.c:''],['Status',x.stat==='Completed'?'Selesai':x.stat==='Cancel'?'Batal':'Masih berjalan']].filter(a=>a[1]);
     let P=$('#mxPush');if(!P){P=document.createElement('div');P.id='mxPush';P.className='mx-push';document.body.appendChild(P);P.addEventListener('click',e=>{if(e.target.closest('[data-mxback]'))mBack()})}
     P.innerHTML=`<div class="mx-nav"><button type="button" data-mxback><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Laporan</button><b>Detail</b></div>
       <div class="mx-dc"><div style="display:flex;gap:8px;align-items:center"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}</div><h4>${esc(ttlOf(x))}</h4></div>
