@@ -5,20 +5,21 @@
 <style>html.authed #login{display:none!important}/* Work Order */
 .wo-fs{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
 .wo-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;min-width:0}
-.wo-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.wo-c{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);border-left:4px solid #e09b2d;min-width:0}
-.wo-c.done{border-left-color:#2e8b57}
-.wo-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.wo-no{font-weight:800;color:#0B2A5B}.wo-d{margin-left:auto;font-size:12px;color:#8a93a3}
-.wo-c h3{margin:8px 0 6px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
-.wo-m{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}
-.wo-m span{min-width:0;overflow-wrap:anywhere}.wo-m b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#8a93a3}
-.wo-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wo-a .btn{width:auto;text-decoration:none}
+.wo-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wo-c{padding:10px 14px;background:var(--card);border-left:4px solid #e09b2d;border-bottom:1px solid var(--line);min-width:0}
+.wo-c:last-child{border-bottom:0}.wo-c.done{border-left-color:#2e8b57}.wo-c:hover{background:#f8fafd}
+.wo-r{display:flex;gap:14px;align-items:center}.wo-i{flex:1;min-width:0}
+.wo-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wo-h .pill{font-size:11px;padding:2px 8px}
+.wo-no{font-weight:800;color:#0B2A5B;font-size:13px}.wo-d{font-size:12px;color:#8a93a3}
+.wo-c h3{margin:3px 0 2px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+.wo-m{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:#5b6576}
+.wo-m span{min-width:0;overflow-wrap:anywhere}
+.wo-a{display:flex;gap:6px;flex-shrink:0;align-items:center}.wo-a .btn{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:34px;padding:0 12px;font-size:13px;text-decoration:none;white-space:nowrap}.wo-a .btn.on{background:#0B2A5B;color:#fff;border-color:#0B2A5B}
 .wo-n{white-space:pre-wrap;font-size:13px;line-height:1.5;font-family:inherit;background:#f5f7fb;border-radius:10px;padding:10px 12px;margin:10px 0 0;overflow-wrap:anywhere;max-height:360px;overflow:auto}
-.wo-t{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.wo-t th{text-align:left;font-weight:600;color:#8a93a3;padding:4px 10px 4px 0;width:38%;vertical-align:top}.wo-t td{padding:4px 0;overflow-wrap:anywhere}
+.wo-t{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.wo-t th{text-align:left;font-weight:600;color:#8a93a3;padding:4px 10px 4px 0;width:min(38%,180px);vertical-align:top}.wo-t td{padding:4px 0;overflow-wrap:anywhere}
 .wo-x{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fce8ea;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
 .wo-ef textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
-@media(max-width:700px){.wo-fs{grid-template-columns:1fr 1fr}.wo-q{grid-column:1/-1}.wo-l{grid-template-columns:1fr}}
+@media(max-width:700px){.wo-fs{grid-template-columns:1fr 1fr}.wo-q{grid-column:1/-1}.wo-r{flex-direction:column;align-items:stretch;gap:8px}.wo-a{flex-wrap:wrap}.wo-a .btn{flex:1}}
 </style>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
@@ -3525,10 +3526,10 @@ function woView(){
       <label style="grid-column:1/-1">Deskripsi<textarea name="notes" rows="5">${v('notes')}</textarea></label>
       <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" style="width:auto"${dis}>${WO.saving?'Menyimpan…':'💾 Simpan'}</button><button class="btn lite" type="button" data-wocancel="1" style="width:auto">Batal</button></div></form>`};
   const card=w=>{const op=WO.open===w.id,dn=woDone(w),id=esc(w.id);
-    return `<div class="wo-c${dn?' done':''}"><div class="wo-h"><span class="wo-no">${w.wo_no?'WO '+esc(w.wo_no):'WO'}</span><span class="pill" style="background:${dn?'#e3f4ea;color:#1d7a46':'#fdf1dc;color:#a8650a'}">${dn?'Selesai':'Terbuka'}</span>${w.priority&&w.priority!=='Medium'?`<span class="pill" style="background:#fce8ea;color:#c0392b">${esc(w.priority)}</span>`:''}<span class="wo-d">${esc(woFmt(woDate(w)))}</span></div>
+    return `<div class="wo-c${dn?' done':''}"><div class="wo-r"><div class="wo-i"><div class="wo-h"><span class="wo-no">${w.wo_no?'WO '+esc(w.wo_no):'WO'}</span><span class="pill" style="background:${dn?'#e3f4ea;color:#1d7a46':'#fdf1dc;color:#a8650a'}">${dn?'Selesai':'Terbuka'}</span>${w.priority&&w.priority!=='Medium'?`<span class="pill" style="background:#fce8ea;color:#c0392b">${esc(w.priority)}</span>`:''}<span class="wo-d">${esc(woFmt(woDate(w)))}</span></div>
       <h3>${esc(w.title||'(tanpa judul)')}</h3>
-      <div class="wo-m">${w.location?`<span><b>Lokasi</b>${esc(w.location)}</span>`:''}${w.equipment?`<span><b>Equipment</b>${esc(w.equipment)}</span>`:''}${w.requester?`<span><b>Dari</b>${esc(w.requester)}</span>`:''}${w.due_at?`<span><b>Batas</b>${esc(woFmt(w.due_at))}</span>`:''}</div>
-      <div class="wo-a">${/^https:\/\//i.test(w.link||'')?`<a class="btn" href="${esc(w.link)}" target="_blank" rel="noopener">Buka di Planner ↗</a>`:''}<button class="btn lite" type="button" data-woopen="${id}">${op?'Tutup detail':'Detail'}</button>${ed?`<button class="btn lite" type="button" data-woed="${id}">✎ Edit</button><button class="btn lite" type="button" data-wodel="${id}" style="color:#c0392b">Hapus</button>`:''}</div>
+      <div class="wo-m">${[w.location&&'📍 '+w.location,w.equipment&&'⚙ '+w.equipment,w.requester&&'dari '+w.requester,w.due_at&&'batas '+woFmt(w.due_at)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+      <div class="wo-a">${/^https:\/\//i.test(w.link||'')?`<a class="btn lite" href="${esc(w.link)}" target="_blank" rel="noopener" title="Buka di Planner">Planner ↗</a>`:''}<button class="btn lite${op?' on':''}" type="button" data-woopen="${id}">${op?'Tutup':'Detail'}</button>${ed?`<button class="btn lite${WO.ed===w.id?' on':''}" type="button" data-woed="${id}">✎ Edit</button><button class="btn lite" type="button" data-wodel="${id}" style="color:#c0392b" title="Hapus WO">🗑 Hapus</button>`:''}</div></div>
       ${WO.del===w.id?`<div class="wo-x"><b>Hapus ${w.wo_no?'WO '+esc(w.wo_no):'WO ini'}?</b> Data tidak bisa dikembalikan. <button class="btn" type="button" data-wodelok="${id}" style="width:auto;background:#c0392b"${dis}>Ya, hapus</button><button class="btn lite" type="button" data-wocancel="1" style="width:auto">Batal</button></div>`:''}
       ${WO.ed===w.id?form(w):op?det(w):''}</div>`};
   return `<div class="stats"><div class="card stat"><span>Total WO</span><b>${nf(A.length)}</b><small>masuk dari Planner</small></div><div class="card stat"><span>Masih terbuka</span><b>${nf(nOpen)}</b><small>belum selesai</small></div><div class="card stat"><span>Bulan ini</span><b>${nf(nMo)}</b><small>WO baru</small></div></div>
