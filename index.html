@@ -2,7 +2,21 @@
 <html lang="id">
 <head>
 <script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)||k==='rcram'){document.documentElement.classList.add('authed');break}}}catch(e){}</script>
-<style>html.authed #login{display:none!important}</style>
+<style>html.authed #login{display:none!important}/* Work Order */
+.wo-fs{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.wo-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;min-width:0}
+.wo-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.wo-c{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);border-left:4px solid #e09b2d;min-width:0}
+.wo-c.done{border-left-color:#2e8b57}
+.wo-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wo-no{font-weight:800;color:#0B2A5B}.wo-d{margin-left:auto;font-size:12px;color:#8a93a3}
+.wo-c h3{margin:8px 0 6px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.wo-m{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}
+.wo-m span{min-width:0;overflow-wrap:anywhere}.wo-m b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#8a93a3}
+.wo-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wo-a .btn{width:auto;text-decoration:none}
+.wo-n{white-space:pre-wrap;font-size:13px;line-height:1.5;font-family:inherit;background:#f5f7fb;border-radius:10px;padding:10px 12px;margin:10px 0 0;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+@media(max-width:700px){.wo-fs{grid-template-columns:1fr 1fr}.wo-q{grid-column:1/-1}.wo-l{grid-template-columns:1fr}}
+</style>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -576,9 +590,9 @@ select.sps{min-width:175px}
  .mx-sect{margin:20px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
  .mx-sect h3{margin:0;font-size:16px;font-weight:700;color:var(--head)}
  .mx-sect a,.mx-sect button{all:unset;font-size:13px;color:#2453e6;font-weight:600;cursor:pointer}
- .mx-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+ .mx-qa{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
  .mx-qa button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--ink,#2b3648);text-align:center;line-height:1.2;-webkit-tap-highlight-color:transparent}
- .mx-qa .qi{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);transition:transform .15s}
+ .mx-qa .qi{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);transition:transform .15s}
  .mx-qa .qi svg{width:24px;height:24px}.mx-qa button:active .qi{transform:scale(.93)}
  .mx-al{all:unset;box-sizing:border-box;width:100%;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 8px;cursor:pointer}
  .mx-al:active{background:#f0f3f9}
@@ -1303,8 +1317,8 @@ const icons={
 };
 icons.bpu='<path d="M3 21h18M7 21l4-11 4 11M4 7l14-3M11 10V5.5M18 4v9"/><circle cx="18" cy="14" r="1.5"/>';['cen','plg','rec'].forEach(k=>icons[k]=icons.pompa);['cat','mnr'].forEach(k=>icons[k]=icons.engine);
 icons.equip='<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>';icons.hist='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
-icons.users='<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a7 7 0 0 0-4-6.3"/>';
-const pages=[['dasbor','Dashboard'],['daily','Daily Report'],['equip','Equipment'],'History Equipment',{g:'Pompa',ic:'pompa',items:[['cen','Pompa Centrifugal'],['plg','Pompa Plunger'],['rec','Pompa Reciprocating']]},{g:'Engine',ic:'engine',items:[['cat','Engine Caterpillar'],['mnr','Engine Minor']]},{g:'BPU',ic:'bpu',items:[['bpu','BPU / SRP']]},'Perawatan',{g:'Kalender',ic:'kalender',items:[['spm','Schedule PM'],['kcm','Kalender CM'],['kpdm','Kalender PdM']]},{g:'Gudang',ic:'gudang',items:[['stok','Stok gudang'],['masuk','Barang masuk'],['keluar','Barang keluar'],['habis','Barang habis']]},'Admin',['users','Kelola User']];
+icons.wo='<path d="M9 3h6a1 1 0 0 1 1 1v2H8V4a1 1 0 0 1 1-1z"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M14.5 11.5l-3 3-1.5-1.5M8 18h8"/>';icons.users='<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a7 7 0 0 0-4-6.3"/>';
+const pages=[['dasbor','Dashboard'],['daily','Daily Report'],['wo','Work Order'],['equip','Equipment'],'History Equipment',{g:'Pompa',ic:'pompa',items:[['cen','Pompa Centrifugal'],['plg','Pompa Plunger'],['rec','Pompa Reciprocating']]},{g:'Engine',ic:'engine',items:[['cat','Engine Caterpillar'],['mnr','Engine Minor']]},{g:'BPU',ic:'bpu',items:[['bpu','BPU / SRP']]},'Perawatan',{g:'Kalender',ic:'kalender',items:[['spm','Schedule PM'],['kcm','Kalender CM'],['kpdm','Kalender PdM']]},{g:'Gudang',ic:'gudang',items:[['stok','Stok gudang'],['masuk','Barang masuk'],['keluar','Barang keluar'],['habis','Barang habis']]},'Admin',['users','Kelola User']];
 const pageList=pages.flatMap(p=>Array.isArray(p)?[p]:p.items||[]);pageList.push(['profil','Profil saya']);
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
 ['spm','kcm','kpdm'].forEach(k=>icons[k]=icons.kalender);icons.stok=icons.gudang;
@@ -1840,6 +1854,7 @@ const views={
   kpdm:()=>calView('PdM'),
   equip:()=>equipView(),
   users:()=>usersView(),
+  wo:()=>woView(),
   profil:()=>profView(),
   daily:()=>drView(),
   habis:()=>habisView()
@@ -3353,7 +3368,7 @@ function show(p,keep){
   if(p==='kalender')p='spm';
   if(!views[p])p='dasbor';
   if(p!==cur){filter='Semua';flash='';if(RC[p])Object.assign(eqF,{ej:'Semua',em:'Semua',ty:'Semua',from:DMIN,to:DMAX,sx:'Semua',l:'Semua',stf:'Semua',q:'',page:0,open:-1});if(RC[p]&&EQJ){eqF.q=EQJ;EQJ='';eqTab='list'}}
-  cur=p;paintBell();$('#sample').classList.toggle('hide',p==='daily'||p==='users'||p==='profil'||!!RC[p]);
+  cur=p;paintBell();$('#sample').classList.toggle('hide',p==='daily'||p==='wo'||p==='users'||p==='profil'||!!RC[p]);
   $('#ttl').textContent=pageList.find(x=>x[0]===p)[1];
   const pg=$('#pg');
 pg.innerHTML=views[p]();
@@ -3463,6 +3478,50 @@ pg.addEventListener('submit',e=>{
   show(cur,true);
 });
 
+/* ---------- Work Order (WO dari Planner lewat email -> Supabase work_orders) ---------- */
+const WO={list:null,err:'',busy:false,at:0,q:'',l:'Semua',e:'Semua',s:'Semua',open:''};
+async function woLoad(){if(!SB||WO.busy)return;WO.busy=true;
+  try{const {data,error}=await SB.from('work_orders').select('id,title,plan,priority,percent,due_at,created_at,completed_at,notes,link,wo_no,requester,requester_email,wo_date,location,equipment,received_at').order('received_at',{ascending:false}).limit(2000);
+    if(error)throw error;WO.list=data||[];WO.err=''}
+  catch(e){WO.err='Gagal memuat Work Order: '+(e.message||e);WO.list=WO.list||[]}
+  WO.busy=false;WO.at=Date.now();if(cur==='wo'||cur==='dasbor')show(cur,true)}
+const woDone=w=>!!w.completed_at||w.percent===100;
+const woDate=w=>w.wo_date||(w.created_at||w.received_at||'').slice(0,10);
+const woFmt=d=>{if(!d)return '-';const x=new Date(d.length===10?d+'T00:00':d);return isNaN(+x)?d:x.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
+function woNew(){if(!WO.list)return [];const t=Date.now()-3*864e5;return WO.list.filter(w=>!woDone(w)&&+new Date(w.received_at||w.created_at||0)>=t)}
+function woView(){
+  if(!SB)return '<div class="card"><p class="empty">Work Order hanya tersedia di website yang terhubung ke Supabase.</p></div>';
+  if(WO.list===null||Date.now()-WO.at>60000){if(!WO.busy)woLoad();if(WO.list===null)return '<div class="card"><p class="empty">Memuat Work Order…</p></div>'}
+  const A=WO.list,uniq=k=>[...new Set(A.map(w=>w[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
+  const q=WO.q.toLowerCase().trim();
+  const L=A.filter(w=>(WO.l==='Semua'||w.location===WO.l)&&(WO.e==='Semua'||w.equipment===WO.e)&&(WO.s==='Semua'||(WO.s==='Selesai')===woDone(w))
+    &&(!q||[w.wo_no,w.title,w.location,w.equipment,w.requester,w.plan,w.notes].join(' ').toLowerCase().includes(q)));
+  const mo=key(now).slice(0,7),nOpen=A.filter(w=>!woDone(w)).length,nMo=A.filter(w=>woDate(w).startsWith(mo)).length;
+  const sel=(id,v,opts,lbl)=>`<label class="wo-f">${lbl}<select id="${id}">${['Semua',...opts].map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  const card=w=>{const op=WO.open===w.id,dn=woDone(w);
+    return `<div class="wo-c${dn?' done':''}"><div class="wo-h"><span class="wo-no">${w.wo_no?'WO '+esc(w.wo_no):'WO'}</span><span class="pill" style="background:${dn?'#e3f4ea;color:#1d7a46':'#fdf1dc;color:#a8650a'}">${dn?'Selesai':'Terbuka'}</span>${w.priority?`<span class="pill" style="background:#fce8ea;color:#c0392b">${esc(w.priority)}</span>`:''}<span class="wo-d">${esc(woFmt(woDate(w)))}</span></div>
+      <h3>${esc(w.title||'(tanpa judul)')}</h3>
+      <div class="wo-m">${w.location?`<span><b>Lokasi</b>${esc(w.location)}</span>`:''}${w.equipment?`<span><b>Equipment</b>${esc(w.equipment)}</span>`:''}${w.requester?`<span><b>Dari</b>${esc(w.requester)}</span>`:''}${w.plan?`<span><b>Tim</b>${esc(w.plan)}</span>`:''}${w.due_at?`<span><b>Batas</b>${esc(woFmt(w.due_at))}</span>`:''}</div>
+      <div class="wo-a">${/^https:\/\//i.test(w.link||'')?`<a class="btn" href="${esc(w.link)}" target="_blank" rel="noopener">Buka di Planner ↗</a>`:''}${w.notes?`<button class="btn lite" type="button" data-woopen="${esc(w.id)}">${op?'Tutup detail':'Lihat detail'}</button>`:''}</div>
+      ${op&&w.notes?`<pre class="wo-n">${esc(w.notes)}</pre>`:''}</div>`};
+  return `<div class="stats"><div class="card stat"><span>Total WO</span><b>${nf(A.length)}</b><small>masuk dari Planner</small></div><div class="card stat"><span>Masih terbuka</span><b>${nf(nOpen)}</b><small>belum selesai</small></div><div class="card stat"><span>Bulan ini</span><b>${nf(nMo)}</b><small>WO baru</small></div></div>
+  <div class="card"><div class="calhead"><h2>Work Order</h2><button class="btn lite" type="button" data-woref="1"${WO.busy?' disabled':''}>${WO.busy?'Memuat…':'↻ Muat ulang'}</button></div>
+  ${WO.err?`<p class="err">${esc(WO.err)}</p>`:''}
+  ${!A.length?`<p class="empty">Belum ada Work Order yang masuk.</p><p class="hint">WO dikirim otomatis dari email "[WO-RAM]" di Gmail lewat Google Apps Script. Kalau sudah ada email WO tapi belum muncul di sini, pastikan fungsi <b>pasangTrigger</b> sudah dijalankan sekali di Apps Script.</p>`:`
+  <div class="wo-fs"><label class="wo-f wo-q">Cari<input id="woq" type="search" value="${esc(WO.q)}" placeholder="No WO, pekerjaan, lokasi, equipment…" autocomplete="off"></label>${sel('wol',WO.l,uniq('location'),'Lokasi')}${sel('woe',WO.e,uniq('equipment'),'Equipment')}</div>
+  <div class="chips" style="margin:10px 0">${['Semua','Terbuka','Selesai'].map(s=>`<button type="button" data-wos="${s}" class="${s===WO.s?'on':''}">${s}</button>`).join('')}</div>
+  <p class="hint" style="margin:0 0 10px">${nf(L.length)} dari ${nf(A.length)} WO</p>
+  ${L.length?`<div class="wo-l">${L.slice(0,300).map(card).join('')}</div>${L.length>300?'<p class="hint">Menampilkan 300 WO terbaru. Persempit dengan pencarian atau filter.</p>':''}`:'<p class="empty">Tidak ada WO yang cocok dengan filter.</p>'}`}</div>`;
+}
+{
+  const P=document.getElementById('pg');let tq;
+  P.addEventListener('input',e=>{if(e.target.id!=='woq')return;clearTimeout(tq);const v=e.target.value;tq=setTimeout(()=>{WO.q=v;show(cur,true);const q=document.getElementById('woq');if(q){q.focus();q.setSelectionRange(v.length,v.length)}},250)});
+  P.addEventListener('change',e=>{if(e.target.id==='wol'){WO.l=e.target.value;show(cur,true)}else if(e.target.id==='woe'){WO.e=e.target.value;show(cur,true)}});
+  P.addEventListener('click',e=>{let b;
+    if((b=e.target.closest('[data-wos]'))){WO.s=b.dataset.wos;show(cur,true);return}
+    if((b=e.target.closest('[data-woopen]'))){WO.open=WO.open===b.dataset.woopen?'':b.dataset.woopen;show(cur,true);return}
+    if(e.target.closest('[data-woref]')){woLoad();show(cur,true)}});
+}
 /* ---------- kelola user (khusus admin, lewat fungsi server Supabase) ---------- */
 const ROLES=['Admin','Supervisor','Sr. Technician Mechanical Rotary','Teknisi'];
 const UM={list:null,me:null,err:'',msg:'',busy:false,del:null,pw:null};
@@ -3601,6 +3660,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   {
   const MX={r:'list',q:'',t:'Semua',n:40,j:'week',wk:0,sel:''};
   const IC={
+    wo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v2H8V4a1 1 0 0 1 1-1z"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M14.5 11.5l-3 3-1.5-1.5M8 18h8"/></svg>',
     rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
     cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
     eq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
@@ -3655,11 +3715,12 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     if(low.length)att+=al('habis','#fce8ea','#d62839',IC.warn,`${nf(low.length)} barang stok menipis`,esc(low.slice(0,3).map(i=>i.n).join(', ')));
     if(DR){const ip=DR.filter(x=>x.ty==='Corrective Maintenance'&&x.stat==='In Progress'&&x.d).sort((a,b)=>a.d<b.d?1:-1);
       if(ip.length)att+=al('daily','#fdf1dc','#c77a0a',IC.clock,`${nf(ip.length)} CM masih berjalan`,esc(ttlOf(ip[0]))+' · sejak '+esc(fmtD(ip[0].d)))}
+    if(SB&&WO.list===null&&!WO.busy)woLoad();const wn=woNew();if(wn.length)att=al('wo','#efe6fb','#7a3fd1',IC.wo,`${nf(wn.length)} WO baru masuk`,esc(wn.slice(0,2).map(w=>(w.wo_no?'WO '+w.wo_no+' · ':'')+(w.location||w.title||'')).join(', ')))+att;
     if(!att)att='<p class="mx-empty" style="padding:14px 0">Tidak ada yang perlu perhatian. Semua aman.</p>';
     const qa=(go,c,ic,l)=>`<button type="button" data-mxgo="${go}"><span class="qi" style="color:${c}">${ic}</span>${l}</button>`;
     return `<div class="mx">${hero}${stats}
       <div class="mx-sect"><h3>Menu cepat</h3></div>
-      <div class="mx-qa">${qa('daily','#2453e6',IC.rep,'Daily Report')}${qa('spm','#0f8a5f',IC.cal,'Schedule PM')}${qa('equip','#0f172a',IC.eq,'Equipment')}${qa('stok','#d62839',IC.box,'Stok gudang')}</div>
+      <div class="mx-qa">${qa('daily','#2453e6',IC.rep,'Daily Report')}${qa('wo','#7a3fd1',IC.wo,'Work Order')}${qa('spm','#0f8a5f',IC.cal,'Schedule PM')}${qa('equip','#0f172a',IC.eq,'Equipment')}${qa('stok','#d62839',IC.box,'Stok gudang')}</div>
       <div class="mx-sect"><h3>Perlu perhatian</h3><button type="button" data-mxbell>Semua</button></div>${att}
       <div class="mx-more">Ringkasan lengkap</div></div>`;
   }
