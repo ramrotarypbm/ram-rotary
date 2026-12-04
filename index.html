@@ -2358,6 +2358,8 @@ const opBar=(ops,inl)=>CANED()?`<button type="button" class="opmb${inl?' inl':''
 function locCanon(l){if(!l)return l;const t=String(l).replace(/\s+/g,' ').trim();const m=t.match(/^(?:LEMBAK|LBK|LKT)\s*[-.]?\s*0*(\d+)$/i);return m?'LBK '+m[1]:l}
 function opApplyDR(){if(!DR)return;DR.forEach(x=>{if(x.l)x.l=locCanon(x.l);if(x.w)x.w=locCanon(x.w)});if(snAlMap().size)DR.forEach(x=>{if(x.sn)x.sn=snDisp(x.sn)});DR.forEach(snTextFix);['e','ty','st','l','mk','ej','em'].forEach(f=>{const m=opMapFn('dr:'+f);if(m)DR.forEach(x=>{if(x[f]!=null)x[f]=m(x[f])})});DR.forEach(stMDG)}
 // WPS Modong selalu ber-structure MDG (data lama maupun laporan baru)
+// lokasi + nama sumur, mis. "Sumur Oil TLJ-152"
+function locW(x){const l=x.l||'',w=String(x.w||'').trim();return w&&w!=='-'&&!l.toLowerCase().includes(w.toLowerCase())?(l?l+' '+w:w):l}
 function stMDG(x){if(/modong|\bMDG\b/i.test((x.l||'')+' '+(x.hd||'')))x.st='MDG'}
 function opApplyEQ(){if(!EQ)return;EQ=EQ.map(u=>{const v=locCanon(u.l);return v===u.l?u:Object.assign({},u,{l:v})});if(snAlMap().size)EQ=EQ.map(u=>{const v=snDisp(u.sn);return v===u.sn?u:Object.assign({},u,{sn:v,sn0:u.sn})});['s','l','d','m'].forEach(f=>{const m=opMapFn('eq:'+f);if(m)EQ=EQ.map(u=>{const v=m(u[f]);return v===u[f]?u:Object.assign({},u,{[f]:v})})})}
 function opSrc(op){const [d,f]=op.split(':');
@@ -3883,7 +3885,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     L=L.slice().sort(drSort);
     if(!L.length)return '<p class="mx-empty">Tidak ada laporan yang cocok.</p>';
     let h='',last='';L.slice(0,MX.n).forEach(x=>{if(x.d!==last){last=x.d;h+=`<div class="mx-day">${esc(dayLbl(x.d))}</div>`}const T=tyOf(x);
-      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(x.l||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div>${x.c&&x.c!=='Lainnya'?`<div class="mx-pb${PB_WORK.some(w=>w[0]===x.c)?' wk':''}">${esc(x.c)}</div>`:''}<div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
+      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(locW(x)||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div>${x.c&&x.c!=='Lainnya'?`<div class="mx-pb${PB_WORK.some(w=>w[0]===x.c)?' wk':''}">${esc(x.c)}</div>`:''}<div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
     if(L.length>MX.n)h+=`<button type="button" class="mx-load" data-mxmore>Muat lebih banyak (${nf(L.length-MX.n)} lagi)</button>`;
     return h;
   }
@@ -3931,7 +3933,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   }
   function mDetail(k){const x=(DR||[]).find(r=>r.key===k);if(!x)return;const T=tyOf(x);
     const steps=String(x.det||'').split('\n').map(s=>s.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);
-    const kv=[['Tanggal',fmtD(x.d)],['Unit',unitOf(x)],['Lokasi',[x.l,x.st].filter(Boolean).join(' · ')],['Equipment',x.e],['SN',x.sn],['PIC',x.pic],['Pelaksana',x.k],['Tipe anggaran',x.ag],['Masalah',x.c&&x.c!=='Lainnya'?x.c:''],['Status',x.stat==='Completed'?'Selesai':x.stat==='Cancel'?'Batal':'Masih berjalan']].filter(a=>a[1]);
+    const kv=[['Tanggal',fmtD(x.d)],['Unit',unitOf(x)],['Lokasi',[locW(x),x.st].filter(Boolean).join(' · ')],['Equipment',x.e],['SN',x.sn],['PIC',x.pic],['Pelaksana',x.k],['Tipe anggaran',x.ag],['Masalah',x.c&&x.c!=='Lainnya'?x.c:''],['Status',x.stat==='Completed'?'Selesai':x.stat==='Cancel'?'Batal':'Masih berjalan']].filter(a=>a[1]);
     let P=$('#mxPush');if(!P){P=document.createElement('div');P.id='mxPush';P.className='mx-push';document.body.appendChild(P);P.addEventListener('click',e=>{if(e.target.closest('[data-mxback]'))mBack()})}
     P.innerHTML=`<div class="mx-nav"><button type="button" data-mxback><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Laporan</button><b>Detail</b></div>
       <div class="mx-dc"><div style="display:flex;gap:8px;align-items:center"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}</div><h4>${esc(ttlOf(x))}</h4></div>
