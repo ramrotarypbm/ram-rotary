@@ -2187,18 +2187,32 @@ addEventListener('online',()=>{offPaint();offFlush()});addEventListener('offline
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)offFlush()});
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='ram-synced'){offBoxLoad();if(SB)sbEdits()}});
 async function sbData(){try{const j=await sbData0();offPut('dr',j);return j}catch(e){const c=await offGet('dr');if(c)return c;throw e}}
+async function sbPages(q,size){/* halaman pertama + jumlah baris, sisanya diambil bersamaan (bukan satu per satu) */
+  const first=await q().range(0,size-1);if(first.error)throw new Error(first.error.message);const out=[...first.data];
+  if(first.data.length<size)return out;const n=first.count||0,jobs=[];
+  for(let f=size;f<n;f+=size)jobs.push(q(false).range(f,f+size-1));
+  for(const r of await Promise.all(jobs)){if(r.error)throw new Error(r.error.message);out.push(...r.data)}
+  for(let f=Math.max(n,size);;f+=size){const r=await q(false).range(f,f+size-1);if(r.error)throw new Error(r.error.message);out.push(...r.data);if(r.data.length<size)break}
+  return out}
 async function sbData0(){
-  const {data:meta,error:e1}=await SB.from('meta').select('v').eq('k','cols').single();if(e1)throw new Error(e1.message);
-  const rows=[];for(let from=0;;from+=1000){const {data,error}=await SB.from('daily_reports').select('id,row').order('id').range(from,from+999);if(error)throw new Error(error.message);rows.push(...data.map(d=>d.row));if(data.length<1000)break}
-  return {cols:meta.v,rows};
+  const [m,rows]=await Promise.all([SB.from('meta').select('v').eq('k','cols').single(),
+    sbPages((c=true)=>SB.from('daily_reports').select('id,row',c?{count:'exact'}:undefined).order('id'),1000)]);
+  if(m.error)throw new Error(m.error.message);
+  return {cols:m.data.v,rows:rows.map(d=>d.row)};
 }
-let sbCh=null;
+let sbCh=null,SRV={};
+function edMerge(){const m={...SRV};Object.values(OFF.box).forEach(it=>{if(it.d&&Object.keys(it.d).length)m[it.k]=it.d;else delete m[it.k]});EDITS=m;edReady=true;edChanged()}
+let edT=0,edC=0;
+function edSoon(){clearTimeout(edT);edT=setTimeout(()=>{edMerge();clearTimeout(edC);edC=setTimeout(()=>offPut('edits',Object.entries(SRV).map(([key,data])=>({key,data}))),3000)},400)}
 async function sbEdits(){
-  const load=async()=>{let all=[],bad=false;try{for(let from=0;;from+=1000){const {data,error}=await SB.from('edits').select('key,data').range(from,from+999);if(error){console.warn(error);bad=true;break}all.push(...data);if(data.length<1000)break}}catch(e){bad=true}
+  const load=async()=>{let all=[],bad=false;try{all=await sbPages((c=true)=>SB.from('edits').select('key,data',c?{count:'exact'}:undefined).order('key'),1000)}catch(e){console.warn(e);bad=true}
     if(bad&&!all.length){const c=await offGet('edits');if(c)all=c}else offPut('edits',all);
-    await offBoxLoad();const m={};all.forEach(r=>m[r.key]=r.data);Object.values(OFF.box).forEach(it=>{if(it.d&&Object.keys(it.d).length)m[it.k]=it.d;else delete m[it.k]});EDITS=m;edReady=true;edChanged()};
+    await offBoxLoad();const m={};all.forEach(r=>m[r.key]=r.data);SRV=m;edMerge()};
   await load();dbE={sb:true};
-  if(!sbCh)sbCh=SB.channel('edits').on('postgres_changes',{event:'*',schema:'public',table:'edits'},()=>load()).subscribe();
+  /* perubahan dari user lain: terapkan baris yang berubah saja, tidak mengunduh ulang semua edit */
+  if(!sbCh)sbCh=SB.channel('edits').on('postgres_changes',{event:'*',schema:'public',table:'edits'},p=>{
+    const k=(p.new&&p.new.key)||(p.old&&p.old.key);if(!k)return;
+    if(p.eventType==='DELETE'){if(!(k in SRV))return;delete SRV[k]}else if(p.new&&p.new.data){if(JSON.stringify(SRV[k])===JSON.stringify(p.new.data))return;SRV[k]=p.new.data}else return;edSoon()}).subscribe();
 }
 async function sbSave(list,btn){
   if(list.length>30&&navigator.onLine){let done=0;const rest=[];
@@ -2207,13 +2221,14 @@ async function sbSave(list,btn){
       try{if(up.length){const {error}=await SB.from('edits').upsert(up.map(([k,d])=>({key:k,data:d,updated_at:ts})));if(error){if(isNetErr(error)){rest.push(...ch);continue}throw {code:'invalid_argument',message:error.message}}}
         if(del.length){const {error}=await SB.from('edits').delete().in('key',del);if(error){if(isNetErr(error)){rest.push(...ch);continue}throw {code:'invalid_argument',message:error.message}}}}
       catch(e){if(isNetErr(e)){rest.push(...ch);continue}throw e}
-      ch.forEach(([k,d])=>{if(Object.keys(d).length)EDITS[k]=d;else delete EDITS[k]});done+=ch.length;if(btn)btn.textContent=`Menyimpan ${nf(done)}/${nf(list.length)}…`}
+      ch.forEach(([k,d])=>{if(Object.keys(d).length)EDITS[k]=SRV[k]=d;else{delete EDITS[k];delete SRV[k]}});done+=ch.length;if(btn)btn.textContent=`Menyimpan ${nf(done)}/${nf(list.length)}…`}
     if(!rest.length){rebuildDR();return}list=rest}
   let i=0,queued=0;for(const [k,d] of list){i++;if(btn)btn.textContent=`Menyimpan ${i}/${list.length}…`;
     const empty=!Object.keys(d).length;
     let error=null,q=!navigator.onLine;if(!q){try{({error}=empty?await SB.from('edits').delete().eq('key',k):await SB.from('edits').upsert({key:k,data:d,updated_at:new Date().toISOString()}));if(error&&isNetErr(error))q=true}catch(e){if(isNetErr(e))q=true;else throw e}}
     if(q){await offQueue(k,d);error=null;queued++}
     if(error)throw {code:'invalid_argument',message:error.message};
+    if(!q){if(empty)delete SRV[k];else SRV[k]=d}
     if(empty)delete EDITS[k];else EDITS[k]=d}
   rebuildDR();if(queued)offToast(`Offline: ${nf(queued)} perubahan disimpan di HP dan diunggah otomatis saat online.`);
 }
