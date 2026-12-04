@@ -2124,7 +2124,17 @@ function snMaster(){if(typeof EQ==='undefined'||!EQ||!MDR)return null;if(SNMsrc=
   const L=EQ.filter(u=>u.sn&&u.sn!=='-'&&!/^N\/?A\d*$/i.test(u.sn)).map(u=>{const k=snKey0(u.sn),f=(u.u+' '+u.d).toLowerCase();
     return {u,k,c:u.c,l:String(u.l||'').toUpperCase(),w:snWell(u.l),no:no.get(k)||no.get(snKey0(EQB&&EQB[u.i]&&EQB[u.i].sn))||no.get(snKey0(u.sn0))||0,br:snBr(u.m+' '+u.mo),mod:snMod(u.mo),cen:/centrifugal/i.test(u.t+' '+u.d),rec:/recipro/i.test(u.t),
       chg:/charging|sump/.test(f),nut:/nutshell/.test(f),gen:/genset|generator/.test(f),pm:/prime mover/.test(f),wi:/injection/.test(f)}});
-  const by=new Map();L.forEach(m=>{if(!by.has(m.k))by.set(m.k,m)});SNM={L,by};return SNM}
+  const by=new Map();L.forEach(m=>{if(!by.has(m.k))by.set(m.k,m)});
+  /* SN lama sebelum diedit di section Equipment tetap dikenali sebagai unit yang sama */
+  L.forEach(m=>[EQB&&EQB[m.u.i]&&EQB[m.u.i].sn,m.u.sn0].forEach(v=>{const k=snKey0(v);if(k&&k.length>=4&&!by.has(k))by.set(k,m)}));
+  /* tanpa angka nol (7DB1288 = 7DB01288), hanya kalau tidak ambigu */
+  const z=new Map();[...by].forEach(([k,m])=>{const q=k.replace(/0/g,'');if(q.length<5)return;z.set(q,z.has(q)&&z.get(q)!==m?null:m)});
+  SNM={L,by,z};return SNM}
+function snLook(S,k,loc,cls){if(!k)return null;let m=S.by.get(k);if(m)return m;
+  const q=k.replace(/0/g,'');if(q.length>=5){m=S.z.get(q);if(m&&(!cls||!m.c||m.c===cls))return m}
+  const ok=x=>(!cls||!x.c||x.c===cls)&&x.l===loc;
+  let c=S.L.filter(x=>ok(x)&&x.k.length>=6&&k.length>x.k.length&&k.endsWith(x.k));if(c.length===1)return c[0]; /* ETA-N/TX0032018, MKP-300-1817-01 */
+  c=S.L.filter(x=>ok(x)&&snLev1(x.k,k));return c.length===1?c[0]:null}
 function snOk(o,m,cls,strict){if(m.c&&cls&&m.c!==cls)return false;if(!strict)return true;
   const tt=String([o.jt,o.t,o.mt].join(' ')).toLowerCase();const br=snBr(tt);if(br.length&&m.br.length&&!m.br.some(b=>br.includes(b)))return false;
   const n=tt.match(SNNO);if(n&&m.no&&+n[1]!==m.no)return false;
@@ -2135,24 +2145,24 @@ function snOk(o,m,cls,strict){if(m.c&&cls&&m.c!==cls)return false;if(!strict)ret
 function snFix(o,fromText){const S=snMaster();const w0=o.sn;delete o._snw;const cls=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':o.k2?'p':'';
   if(/\b(all|semua)\s*unit\b/i.test([o.jt,o.t].join(' '))){o.sn='';return}
   if(!S||!cls)return;
-  if(o.sn){const k=snKey0(o.sn);let m=S.by.get(k);
-    if(!m&&fromText){const c=S.L.filter(x=>(!x.c||x.c===cls)&&snLev1(x.k,k));if(c.length===1)m=c[0]}
+  if(o.sn){const k=snKey0(o.sn);let m=fromText?snLook(S,k,xnl(o.l),cls):S.by.get(k);
     if(m&&fromText==='t'&&m.l===xnl(o.l)&&!snOk(o,m,cls,true)){const f=snFind(o,S,cls);o.sn=f||m.u.sn;if(f&&f!==m.u.sn)o._snw=w0;return} /* SN di judul bertentangan dengan nomor/model unit di lokasi itu: pakai unit yang cocok */
     if(m&&snOk(o,m,cls,fromText!=='t')){o.sn=m.u.sn;return}
-    if(!m&&fromText==='t'){const f=snFind(o,S,cls);if(f&&(snLev(snKey0(f),k)<=2||SNNO.test(String([o.jt,o.t,o.mt].join(' ')).toLowerCase()))){o.sn=f;o._snw=w0}return} /* salah ketik, atau nomor unit jelas tapi SN yang ditulis tidak ada di data equipment */ /* salah ketik (mis. 6F03222 → 6F300222) */ /* SN tertulis tapi belum ada di master: tampilkan apa adanya */
+    if(!m&&fromText==='t'){const f=snFind(o,S,cls);if(f&&(snLev(snKey0(f),k)<=2||SNNO.test(String([o.jt,o.t,o.mt].join(' ')).toLowerCase()))){o.sn=f;o._snw=w0;return}const c=S.L.filter(x=>(!x.c||x.c===cls)&&snLev1(x.k,k));if(c.length===1){o.sn=c[0].u.sn;o._snw=w0}return} /* salah ketik, atau nomor unit jelas tapi SN yang ditulis tidak ada di data equipment */ /* salah ketik (mis. 6F03222 → 6F300222) */ /* SN tertulis tapi belum ada di master: tampilkan apa adanya */
     o.sn=''}
   const f=snFind(o,S,cls);if(f)o.sn=f}
 /* penulisan SN di judul/detail dibetulkan sesuai data equipment (tampilan saja, data asli di database tidak diubah) */
 const SNTX=/(\bS\.?\s?N\.?\s*[:.]?\s*)([A-Z0-9][A-Z0-9\-\/.]{1,18}[A-Z0-9])/gi;
 function snTextFix(o){const S=snMaster();if(!S)return;const loc=xnl(o.l),ko=snKey0(o.sn),wk=snKey0(o._snw);
   const fix=v=>{const k=snKey0(v);if(!/\d/.test(k)||k.length<3)return v;const al=snAlMap().get(k);if(al)return al;
-    if(wk&&k===wk&&o.sn)return o.sn;const m=S.by.get(k);if(m)return m.u.sn;
+    if(wk&&k===wk&&o.sn)return o.sn;const m=snLook(S,k,loc,'');if(m)return m.u.sn;
     if(ko&&snLev(k,ko)<=2)return o.sn;
-    const c=S.L.filter(x=>x.l===loc&&snLev1(x.k,k));return c.length===1?c[0].u.sn:v};
+    return v};
   for(const f of ['jt','t','det','mt'])if(o[f]&&/S\.?\s?N/i.test(o[f]))o[f]=String(o[f]).replace(SNTX,(a,p,v)=>{const t=v.replace(/[.\-\/]+$/,''),r=fix(t);return r===t?a:p+r+v.slice(t.length)})}
 function snFind(o,S,cls){const loc=xnl(o.l),well=snWell(o.w)||(/sumur|well/i.test(o.l||'')?snWell([o.jt,o.t].join(' ')):'');
   const C=S.L.filter(m=>m.c===cls&&(well?(m.w===well):(m.l===loc&&!/^WS |^YARD/.test(loc))));
-  const ok=C.filter(m=>snOk(o,m,cls,true));
+  let ok=C.filter(m=>snOk(o,m,cls,true));
+  {const n=String([o.jt,o.t,o.mt].join(' ')).toLowerCase().match(SNNO);if(n&&ok.length>1){const ex=ok.filter(m=>m.no===+n[1]);if(ex.length===1)ok=ex}} /* nomor unit persis lebih diutamakan */
   const tt=String([o.jt,o.t,o.mt].join(' ')).toLowerCase();
   const sure=ok.length===1&&(well||C.length===1||SNNO.test(tt)||snBr(tt).length);
   return sure&&!/^N\/?A/i.test(ok[0].u.sn)?ok[0].u.sn:''}
