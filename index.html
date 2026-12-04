@@ -2092,7 +2092,7 @@ function derive(o){
   if(o.k2)o.no=unitNo(o).trim();
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
 }
-function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;o.stat0=o.stat;if(o.d)o.m=mIdx(o.d);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
+function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;if(isHd(o.jt)&&o.t&&!isHd(o.t))o.jt=o.t;o.stat0=o.stat;if(o.d)o.m=mIdx(o.d);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
 const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic','ag'];
 /* TOH/GOH/IOH selalu anggaran ABI */
 const OH_RE=/\b(toh|goh|ioh)\b|top[\s-]*over ?haul|general[\s-]*over ?haul|in[\s-]*frame[\s-]*over ?haul/i;
@@ -2466,7 +2466,10 @@ const xstrip=(s,ch)=>{let a=0,b=s.length;while(a<b&&ch.includes(s[a]))a++;while(
 function titleMain(t){const L=String(t||'').split('\n').map(l=>xstrip(l.trim(),' *-:>\t')).filter(Boolean);const pick=L.filter(l=>!/^(lokasi sumur.*|sp .*|wd .*|workshop .*|fwko .*|wps .*)$/.test(l.toLowerCase())||L.length===1);return ((pick.length?pick:L)[0]||'').slice(0,160)}
 function xunit(R,t){const well=xcl(R.w);if(well&&/[A-Za-z]+-?\s*\d/.test(well))return well.toUpperCase().replace(/ /g,'');const no=t.match(/\bno\.?\s*(\d+)/i);const base=xcl(R.mt).slice(0,40)||xcl(R.e);return `${xcl(R.l)} · ${base}`+(no?` No ${pad(+no[1])}`:'')}
 function xhead(R){const L=xtl(R.t);if(L.length>=2&&L[0].trimEnd().endsWith(':'))return xstrip(L[0].replace(/^[*\-• ]+/,'').trimEnd(),' :').trim().toUpperCase();const w=xcl(R.w),l=xcl(R.l);if(l.toLowerCase()==='sumur oil'&&w)return 'LOKASI SUMUR '+w.toUpperCase();return l.toUpperCase()}
-function xjob(t){let L=xtl(t);if(L.length>=2&&L[0].endsWith(':'))L=L.slice(1);return xstrip(xstrip((L[0]||'').replace(/^[*\-•> ]+/,'').trim(),' :'),' ').trim()}
+/* baris pertama yang hanya nama lokasi/area (mis. "SP 3 GNK", "BEAM PU TLJ", "LOKASI SUMUR GNK-082") bukan judul pekerjaan */
+const HDRX=/^[.\d\s;)]*(lokasi\b|sp[ugi]?\s|spu\b|wps\b|wtp\b|workshop\b|metering\b|km\s?\d|beam pu\b|pptj\b|ppp\b|brg\b|kantor\b|fwko\b|[a-z]{3}-\d{2,3}\s*[;:]?$)/i;
+const isHd=s=>{s=String(s||'').trim();return /^job\s*:/i.test(s)||(s.length<=32&&HDRX.test(s)&&!/:\s*\S{3}/.test(s))};
+function xjob(t){let L=xtl(t);if(L.length>=2&&(L[0].endsWith(':')||isHd(L[0])))L=L.slice(1);return xstrip(xstrip((L[0]||'').replace(/^[*\-•> ]+/,'').trim(),' :'),' ').trim()}
 /* merek & model pompa (sama seperti olahan data awal) */
 const XBR=[['Emsco',/emsco|\bD\s?[-.]?\s?2[25]5\b/i],['Gardner Denver',/gardne?r|gardener|\bGD\b|\bFX[ZXDN]\b|FX[ZXD][- ]?\d|GD-?200T|\bQAF\b|FXGC/i],['Dawson Downie',/dawson|d\.?\s?d[ao]wnie|\bhdcp\b/i],['IDP',/\bIDP\b|4\s?x\s?11/i],['Torishima',/to?h?ri?shima|thorisima|torisima|\bMMK\b|ETA[- ]?N/i],['KSB',/\bKSB\b/i],['Ebara',/ebb?ara/i],['Jaffa',/jaffa/i],['Ideco',/ideco|\bMM\s?200\b/i],['National',/national|\bNOV\b|J375|J-?165|SP50100/i],['Mudking',/mud\s?king|\bMKP?R?[- ]?P?300|MK300/i],['Rotor',/\brotor\b|DRFY/i],['Elite',/\belite\b/i],['Shin-Shin',/shin[- ]?shin/i],['Teco',/\bteco\b/i],['Goulds',/gou?ld(s)?\s?pump|gould/i],['Allis Chalmers',/allis|a\.\s?chalmers?/i],['H Tyler',/tyler/i],['Andritz',/andritz/i],['Gaso',/\bgaso\b/i],['Werkspoor',/werkspo/i]];
 function xmodel(b,t){const T=t.toUpperCase();let g;
