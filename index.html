@@ -2173,7 +2173,7 @@ function tyRule(o){const j=String(o.jt||o.t||'').replace(/^\W*(lokasi|lokadi|lap
   if(/^cm(?=[\s\-\/.]|$)/i.test(j))return 'Corrective Maintenance';
   if(o.ty==='Predictive Maintenance')return /\bpm\b|pm-?\d|rutin|preventive/i.test(j+' '+String(o.det||'').slice(0,200))?'Preventive Maintenance':'Support Activity';
   return o.ty}
-function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;if(isHd(o.jt)&&o.t&&!isHd(o.t))o.jt=o.t;o.ty=tyRule(o);o.stat0=o.stat;if(o.d)o.m=mIdx(o.d);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
+function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;if(isHd(o.jt)&&o.t&&!isHd(o.t))o.jt=o.t;o.ty=tyRule(o);o.stat0=o.stat;if(o.d)o.m=mIdx(o.d);isPPTJ(o);stMDG(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
 const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic','ag'];
 /* TOH/GOH/IOH selalu anggaran ABI */
 const OH_RE=/\b(toh|goh|ioh)\b|top[\s-]*over ?haul|general[\s-]*over ?haul|in[\s-]*frame[\s-]*over ?haul/i;
@@ -2354,7 +2354,9 @@ function opOpts(op,list){const s=[...list];opAdd(op).forEach(a=>{if(!s.includes(
 const opBtn=(lab)=>lab;
 const opBar=(ops,inl)=>CANED()?`<button type="button" class="opmb${inl?' inl':''}" data-opm="${ops.join(',')}" title="Edit pilihan dropdown">✎ Edit pilihan</button>`:'';
 function locCanon(l){if(!l)return l;const t=String(l).replace(/\s+/g,' ').trim();const m=t.match(/^(?:LEMBAK|LBK|LKT)\s*[-.]?\s*0*(\d+)$/i);return m?'LBK '+m[1]:l}
-function opApplyDR(){if(!DR)return;DR.forEach(x=>{if(x.l)x.l=locCanon(x.l);if(x.w)x.w=locCanon(x.w)});if(snAlMap().size)DR.forEach(x=>{if(x.sn)x.sn=snDisp(x.sn)});DR.forEach(snTextFix);['e','ty','st','l','mk','ej','em'].forEach(f=>{const m=opMapFn('dr:'+f);if(m)DR.forEach(x=>{if(x[f]!=null)x[f]=m(x[f])})})}
+function opApplyDR(){if(!DR)return;DR.forEach(x=>{if(x.l)x.l=locCanon(x.l);if(x.w)x.w=locCanon(x.w)});if(snAlMap().size)DR.forEach(x=>{if(x.sn)x.sn=snDisp(x.sn)});DR.forEach(snTextFix);['e','ty','st','l','mk','ej','em'].forEach(f=>{const m=opMapFn('dr:'+f);if(m)DR.forEach(x=>{if(x[f]!=null)x[f]=m(x[f])})});DR.forEach(stMDG)}
+// WPS Modong selalu ber-structure MDG (data lama maupun laporan baru)
+function stMDG(x){if(/modong|\bMDG\b/i.test((x.l||'')+' '+(x.hd||'')))x.st='MDG'}
 function opApplyEQ(){if(!EQ)return;EQ=EQ.map(u=>{const v=locCanon(u.l);return v===u.l?u:Object.assign({},u,{l:v})});if(snAlMap().size)EQ=EQ.map(u=>{const v=snDisp(u.sn);return v===u.sn?u:Object.assign({},u,{sn:v,sn0:u.sn})});['s','l','d','m'].forEach(f=>{const m=opMapFn('eq:'+f);if(m)EQ=EQ.map(u=>{const v=m(u[f]);return v===u[f]?u:Object.assign({},u,{[f]:v})})})}
 function opSrc(op){const [d,f]=op.split(':');
   if(d==='dr')return (DR||[]).map(x=>x[f]);if(d==='eq')return (EQ||[]).map(u=>u[f]);
