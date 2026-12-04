@@ -2096,7 +2096,7 @@ function derive(o){
 }
 /* SN yang ditulis di judul/detail laporan lebih dipercaya daripada tebakan dari master equipment.
    Kalau ada beberapa SN (mis. pompa dan engine), pilih yang kata sebelumnya cocok dengan jenis unit laporan. */
-const SNRX=/\bS\.?\s?N\.?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\/.]{2,18}[A-Z0-9])/gi;
+const SNRX=/\bS\.?\s?N\.?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\/.]{1,18}[A-Z0-9])/gi;
 const SNCLS=[['b',/bpu|bukaka|lufkin|thomassen|beam/g],['e',/engine|geg|deg|genset|g\.?\s?3\d{3}|arrow|cummins|perkins|deutz|\bcat\b|prime mover/g],['p',/pompa|pump|wip|idp|emsco|ideco|dawson|downie|fxz|jaffa|ebara|ksb|torishima|recipro|mkp/g]];
 function snText(o){const want=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':o.k2?'p':'';
   for(const [src,from] of [[[o.jt,o.t,o.mt].filter(Boolean).join(' \n '),'t'],[String(o.det||''),'d']]){const L=[];
@@ -2104,7 +2104,7 @@ function snText(o){const want=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':
       const ctx=src.slice(Math.max(0,m.index-60),m.index).toLowerCase();let c='',at=-1;
       for(const [k,rx] of SNCLS){rx.lastIndex=0;let mm;while((mm=rx.exec(ctx))){if(mm.index>at){at=mm.index;c=k}}}
       if(!L.some(x=>x[0]===v))L.push([v,c])}
-    if(!L.length)continue;const hit=L.find(x=>x[1]===want)||(L.length===1||!want?L[0]:null);if(hit)return {v:hit[0],from}}
+    if(!L.length)continue;const hit=L.find(x=>x[1]===want)||(!want?L[0]:L.length===1&&!L[0][1]?L[0]:null);if(hit)return {v:hit[0],from}}
   return null}
 /* SN dicocokkan ke master equipment (sama dengan section Equipment), supaya SN di Daily Report tidak salah unit.
    - "all unit"/"semua unit": tidak ada satu SN.
@@ -2131,16 +2131,24 @@ function snOk(o,m,cls,strict){if(m.c&&cls&&m.c!==cls)return false;if(!strict)ret
     if(/charging/.test(tt)!==m.chg&&/charging/.test(tt))return false;if(/nut\s?sh?el/.test(tt)&&!m.nut)return false;if(/\bwip\b|injeksi|injection/.test(tt)&&!m.wi&&!/transfer/.test(tt)&&m.u.d==='Transfer Pump'&&!/water injection/i.test(m.u.u))return false}
   if(cls==='e'){const md=snMod(tt);if(md&&m.mod&&md!==m.mod)return false;if(/genset|generator|\bgeg\b|\bdeg\b/.test(tt)&&!m.gen&&m.pm)return false;if(/prime\s?mo/.test(tt)&&m.gen&&!m.pm)return false}
   return true}
-function snFix(o,fromText){const S=snMaster();const cls=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':o.k2?'p':'';
+function snFix(o,fromText){const S=snMaster();const w0=o.sn;delete o._snw;const cls=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':o.k2?'p':'';
   if(/\b(all|semua)\s*unit\b/i.test([o.jt,o.t].join(' '))){o.sn='';return}
   if(!S||!cls)return;
   if(o.sn){const k=snKey0(o.sn);let m=S.by.get(k);
     if(!m&&fromText){const c=S.L.filter(x=>(!x.c||x.c===cls)&&snLev1(x.k,k));if(c.length===1)m=c[0]}
-    if(m&&fromText==='t'&&m.l===xnl(o.l)&&!snOk(o,m,cls,true)){const f=snFind(o,S,cls);o.sn=f||m.u.sn;return} /* SN di judul bertentangan dengan nomor/model unit di lokasi itu: pakai unit yang cocok */
+    if(m&&fromText==='t'&&m.l===xnl(o.l)&&!snOk(o,m,cls,true)){const f=snFind(o,S,cls);o.sn=f||m.u.sn;if(f&&f!==m.u.sn)o._snw=w0;return} /* SN di judul bertentangan dengan nomor/model unit di lokasi itu: pakai unit yang cocok */
     if(m&&snOk(o,m,cls,fromText!=='t')){o.sn=m.u.sn;return}
-    if(!m&&fromText==='t'){const f=snFind(o,S,cls);if(f&&snLev(snKey0(f),k)<=2)o.sn=f;return} /* salah ketik (mis. 6F03222 → 6F300222) */ /* SN tertulis tapi belum ada di master: tampilkan apa adanya */
+    if(!m&&fromText==='t'){const f=snFind(o,S,cls);if(f&&snLev(snKey0(f),k)<=2){o.sn=f;o._snw=w0}return} /* salah ketik (mis. 6F03222 → 6F300222) */ /* SN tertulis tapi belum ada di master: tampilkan apa adanya */
     o.sn=''}
   const f=snFind(o,S,cls);if(f)o.sn=f}
+/* penulisan SN di judul/detail dibetulkan sesuai data equipment (tampilan saja, data asli di database tidak diubah) */
+const SNTX=/(\bS\.?\s?N\.?\s*[:.]?\s*)([A-Z0-9][A-Z0-9\-\/.]{1,18}[A-Z0-9])/gi;
+function snTextFix(o){const S=snMaster();if(!S)return;const loc=xnl(o.l),ko=snKey0(o.sn),wk=snKey0(o._snw);
+  const fix=v=>{const k=snKey0(v);if(!/\d/.test(k)||k.length<3)return v;const al=snAlMap().get(k);if(al)return al;
+    if(wk&&k===wk&&o.sn)return o.sn;const m=S.by.get(k);if(m)return m.u.sn;
+    if(ko&&snLev(k,ko)<=2)return o.sn;
+    const c=S.L.filter(x=>x.l===loc&&snLev1(x.k,k));return c.length===1?c[0].u.sn:v};
+  for(const f of ['jt','t','det','mt'])if(o[f]&&/S\.?\s?N/i.test(o[f]))o[f]=String(o[f]).replace(SNTX,(a,p,v)=>{const t=v.replace(/[.\-\/]+$/,''),r=fix(t);return r===t?a:p+r+v.slice(t.length)})}
 function snFind(o,S,cls){const loc=xnl(o.l),well=snWell(o.w)||(/sumur|well/i.test(o.l||'')?snWell([o.jt,o.t].join(' ')):'');
   const C=S.L.filter(m=>m.c===cls&&(well?(m.w===well):(m.l===loc&&!/^WS |^YARD/.test(loc))));
   const ok=C.filter(m=>snOk(o,m,cls,true));
@@ -2335,7 +2343,7 @@ function opOpts(op,list){const s=[...list];opAdd(op).forEach(a=>{if(!s.includes(
 const opBtn=(lab)=>lab;
 const opBar=(ops,inl)=>CANED()?`<button type="button" class="opmb${inl?' inl':''}" data-opm="${ops.join(',')}" title="Edit pilihan dropdown">✎ Edit pilihan</button>`:'';
 function locCanon(l){if(!l)return l;const t=String(l).replace(/\s+/g,' ').trim();const m=t.match(/^(?:LEMBAK|LBK|LKT)\s*[-.]?\s*0*(\d+)$/i);return m?'LBK '+m[1]:l}
-function opApplyDR(){if(!DR)return;DR.forEach(x=>{if(x.l)x.l=locCanon(x.l);if(x.w)x.w=locCanon(x.w)});if(snAlMap().size)DR.forEach(x=>{if(x.sn)x.sn=snDisp(x.sn)});['e','ty','st','l','mk','ej','em'].forEach(f=>{const m=opMapFn('dr:'+f);if(m)DR.forEach(x=>{if(x[f]!=null)x[f]=m(x[f])})})}
+function opApplyDR(){if(!DR)return;DR.forEach(x=>{if(x.l)x.l=locCanon(x.l);if(x.w)x.w=locCanon(x.w)});if(snAlMap().size)DR.forEach(x=>{if(x.sn)x.sn=snDisp(x.sn)});DR.forEach(snTextFix);['e','ty','st','l','mk','ej','em'].forEach(f=>{const m=opMapFn('dr:'+f);if(m)DR.forEach(x=>{if(x[f]!=null)x[f]=m(x[f])})})}
 function opApplyEQ(){if(!EQ)return;EQ=EQ.map(u=>{const v=locCanon(u.l);return v===u.l?u:Object.assign({},u,{l:v})});if(snAlMap().size)EQ=EQ.map(u=>{const v=snDisp(u.sn);return v===u.sn?u:Object.assign({},u,{sn:v,sn0:u.sn})});['s','l','d','m'].forEach(f=>{const m=opMapFn('eq:'+f);if(m)EQ=EQ.map(u=>{const v=m(u[f]);return v===u[f]?u:Object.assign({},u,{[f]:v})})})}
 function opSrc(op){const [d,f]=op.split(':');
   if(d==='dr')return (DR||[]).map(x=>x[f]);if(d==='eq')return (EQ||[]).map(u=>u[f]);
