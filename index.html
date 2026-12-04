@@ -2091,7 +2091,20 @@ function derive(o){
   else if(o.k2==='cen'||o.k2==='plg'||o.k2==='rec'){o.ej=o.pf||'Tidak teridentifikasi';o.mk=o.pk||'Tidak teridentifikasi';o.em=o.pt||'Tidak teridentifikasi';o.un=(o.pk?o.pk+(o.pt?' '+o.pt:''):'Tidak teridentifikasi')}
   if(o.k2)o.no=unitNo(o).trim();
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
+  const st=snText(o);if(st)o.sn=st;
 }
+/* SN yang ditulis di judul/detail laporan lebih dipercaya daripada tebakan dari master equipment.
+   Kalau ada beberapa SN (mis. pompa dan engine), pilih yang kata sebelumnya cocok dengan jenis unit laporan. */
+const SNRX=/\bS\.?\s?N\.?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\/.]{2,18}[A-Z0-9])/gi;
+const SNCLS=[['b',/bpu|bukaka|lufkin|thomassen|beam/g],['e',/engine|geg|deg|genset|g\.?\s?3\d{3}|arrow|cummins|perkins|deutz|\bcat\b|prime mover/g],['p',/pompa|pump|wip|idp|emsco|ideco|dawson|downie|fxz|jaffa|ebara|ksb|torishima|recipro|mkp/g]];
+function snText(o){const want=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':o.k2?'p':'';
+  for(const src of [[o.jt,o.t].filter(Boolean).join(' \n '),String(o.det||'')]){const L=[];
+    for(const m of src.matchAll(SNRX)){const v=m[1].replace(/[.\-\/]+$/,'').toUpperCase();if(!/\d/.test(v)||v.length<3)continue;
+      const ctx=src.slice(Math.max(0,m.index-60),m.index).toLowerCase();let c='',at=-1;
+      for(const [k,rx] of SNCLS){rx.lastIndex=0;let mm;while((mm=rx.exec(ctx))){if(mm.index>at){at=mm.index;c=k}}}
+      if(!L.some(x=>x[0]===v))L.push([v,c])}
+    if(!L.length)continue;const hit=L.find(x=>x[1]===want)||(L.length===1||!want?L[0]:null);if(hit)return hit[0]}
+  return ''}
 /* tipe maintenance dari judul: PM = Preventive, CM = Corrective, Predictive hanya ConMon (Tiara Vibrasindo). Edit manual tetap menang. */
 function tyRule(o){const j=String(o.jt||o.t||'').replace(/^\W*(lokasi|lokadi|laporan)\b[^:]{0,40}:\s*/i,'').trim();
   if(/con\s*-?\s*mon|condition monitoring|tiara|vibrasindo/i.test([o.jt,o.t,o.det,o.k].join(' ')))return 'Predictive Maintenance';
