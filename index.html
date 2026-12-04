@@ -2092,6 +2092,7 @@ function derive(o){
   if(o.k2)o.no=unitNo(o).trim();
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
   const st=snText(o);if(st)o.sn=st;
+  snFix(o,!!st);
 }
 /* SN yang ditulis di judul/detail laporan lebih dipercaya daripada tebakan dari master equipment.
    Kalau ada beberapa SN (mis. pompa dan engine), pilih yang kata sebelumnya cocok dengan jenis unit laporan. */
@@ -2105,6 +2106,44 @@ function snText(o){const want=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':
       if(!L.some(x=>x[0]===v))L.push([v,c])}
     if(!L.length)continue;const hit=L.find(x=>x[1]===want)||(L.length===1||!want?L[0]:null);if(hit)return hit[0]}
   return ''}
+/* SN dicocokkan ke master equipment (sama dengan section Equipment), supaya SN di Daily Report tidak salah unit.
+   - "all unit"/"semua unit": tidak ada satu SN.
+   - SN tertulis di laporan dipakai kalau ada di master dengan jenis unit yang sama, atau beda satu karakter (salah ketik) dari SN master.
+   - SN tebakan (tanpa tertulis) hanya dipakai kalau lokasi, nomor unit, merk, tipe pompa dan fungsi tidak bertentangan.
+   - Kalau masih kosong, cari satu unit master yang cocok di lokasi/sumur itu. Kalau ragu, dibiarkan kosong. */
+const SNBR=[['cat',/\bcat\b|caterpillar|\b[gd]\s?[.-]?\s?3\d{2,3}\b|\bg3\d\d\b/],['arrow',/arrow|vrg|\bc\s?-?\s?(?:106|255|225)\b|\ba54\b/],['perkins',/perkins/],['cummins',/cummins/],['yanmar',/yanmar/],['isuzu',/isuzu/],['gd',/gardner|\bgd\b|\bfx[a-z0-9]*\b|\bqaf\b/],['emsco',/emsco|\bd\s?-?\s?22[05]\b/],['ideco',/ideco|\bmm\s?-?\s?200\b/],['dd',/dawson|d\.?\s?d?own?ie|dawnie|downie|\bhdcp\b/],['jaffa',/jaffa/],['mudking',/mud\s?king|\bmkp?\s?-?\s?300|\bmkc\b/],['ksb',/\bksb\b/],['idp',/\bidp\b/],['torishima',/torishima|thorisima|torisima/],['ebara',/ebara/],['sulzer',/sulzer/],['goulds',/goulds/],['rotor',/\brotor\b|drfy/],['bukaka',/bukaka/],['thomassen',/thomassen|thamossen|thomasen/],['lufkin',/lufkin/],['werkspoor',/werk\s?spoor/],['gaso',/gaso/],['national',/national/],['allis',/allis/],['tyler',/tyler/],['elite',/elite/],['shinshin',/shin\s?-?\s?shin/],['teco',/teco/],['imeco',/imeco/]];
+const snBr=t=>{t=String(t||'').toLowerCase();return SNBR.filter(b=>b[1].test(t)).map(b=>b[0])};
+const snWell=t=>{const m=String(t||'').toUpperCase().match(/\b(TLJ|TTB|TMT|OGN|OGAN|GNK|KAG|KUANG|LBK|TJD|TLD)\s*-?\s*(D?)\s*-?\s*0*(\d{1,3})\b/);if(!m)return '';const a=m[2]||m[1]==='TLD'?'TJD':({OGAN:'OGN',KUANG:'KAG'}[m[1]]||m[1]);return a+' '+(+m[3])};
+const snLev1=(a,b)=>{if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1||a===b)return false;if(a.length===b.length){let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;return true}if(a.length<b.length)[a,b]=[b,a];for(let i=0;i<a.length;i++)if(a.slice(0,i)+a.slice(i+1)===b)return true;return false};
+let SNM=null,SNMsrc=null;
+function snMaster(){if(typeof EQ==='undefined'||!EQ||!MDR)return null;if(SNMsrc===EQ)return SNM;SNMsrc=EQ;
+  const no=new Map();(MDR.sn||[]).forEach(m=>no.set(snKey0(m[3]),+m[2]||0));
+  const L=EQ.filter(u=>u.sn&&u.sn!=='-'&&!/^N\/?A\d*$/i.test(u.sn)).map(u=>{const k=snKey0(u.sn),f=(u.u+' '+u.d).toLowerCase();
+    return {u,k,c:u.c,l:String(u.l||'').toUpperCase(),w:snWell(u.l),no:no.get(k)||no.get(snKey0(EQB&&EQB[u.i]&&EQB[u.i].sn))||no.get(snKey0(u.sn0))||0,br:snBr(u.m+' '+u.mo),cen:/centrifugal/i.test(u.t+' '+u.d),rec:/recipro/i.test(u.t),
+      chg:/charging|sump/.test(f),nut:/nutshell/.test(f),gen:/genset|generator/.test(f),pm:/prime mover/.test(f),wi:/injection/.test(f)}});
+  const by=new Map();L.forEach(m=>{if(!by.has(m.k))by.set(m.k,m)});SNM={L,by};return SNM}
+function snOk(o,m,cls,strict){if(m.c&&cls&&m.c!==cls)return false;if(!strict)return true;
+  const tt=String([o.jt,o.t,o.mt].join(' ')).toLowerCase();const br=snBr(tt);if(br.length&&m.br.length&&!m.br.some(b=>br.includes(b)))return false;
+  const n=tt.match(/\b(?:no\.?|#|nomor)\s*0?(\d{1,2})\b/);if(n&&m.no&&+n[1]!==m.no)return false;
+  if(cls==='p'){if(/centrifugal|sentrifugal/.test(tt)&&m.rec)return false;if(/recipro|plunger|piston/.test(tt)&&m.cen)return false;
+    if(/charging/.test(tt)!==m.chg&&/charging/.test(tt))return false;if(/nut\s?sh?el/.test(tt)&&!m.nut)return false;if(/\bwip\b|injeksi|injection/.test(tt)&&!m.wi&&!/transfer/.test(tt)&&m.u.d==='Transfer Pump'&&!/water injection/i.test(m.u.u))return false}
+  if(cls==='e'){if(/genset|generator|\bgeg\b|\bdeg\b/.test(tt)&&!m.gen&&m.pm)return false;if(/prime\s?mo/.test(tt)&&m.gen&&!m.pm)return false}
+  return true}
+function snFix(o,fromText){const S=snMaster();const cls=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':o.k2?'p':'';
+  if(/\b(all|semua)\s*unit\b/i.test([o.jt,o.t].join(' '))){o.sn='';return}
+  if(!S||!cls)return;
+  if(o.sn){const k=snKey0(o.sn);let m=S.by.get(k);
+    if(!m&&fromText){const c=S.L.filter(x=>(!x.c||x.c===cls)&&snLev1(x.k,k));if(c.length===1)m=c[0]}
+    if(m&&snOk(o,m,cls,!fromText)){o.sn=m.u.sn;return}
+    if(!m&&fromText)return; /* SN tertulis tapi belum ada di master: tampilkan apa adanya */
+    o.sn=''}
+  const f=snFind(o,S,cls);if(f)o.sn=f}
+function snFind(o,S,cls){const loc=xnl(o.l),well=snWell(o.w)||(/sumur|well/i.test(o.l||'')?snWell([o.jt,o.t].join(' ')):'');
+  const C=S.L.filter(m=>m.c===cls&&(well?(m.w===well):(m.l===loc&&!/^WS |^YARD/.test(loc))));
+  const ok=C.filter(m=>snOk(o,m,cls,true));
+  const tt=String([o.jt,o.t,o.mt].join(' ')).toLowerCase();
+  const sure=ok.length===1&&(well||C.length===1||/\b(?:no\.?|#|nomor)\s*0?\d{1,2}\b/.test(tt)||snBr(tt).length);
+  return sure&&!/^N\/?A/i.test(ok[0].u.sn)?ok[0].u.sn:''}
 /* tipe maintenance dari judul: PM = Preventive, CM = Corrective, Predictive hanya ConMon (Tiara Vibrasindo). Edit manual tetap menang. */
 function tyRule(o){const j=String(o.jt||o.t||'').replace(/^\W*(lokasi|lokadi|laporan)\b[^:]{0,40}:\s*/i,'').trim();
   if(/con\s*-?\s*mon|condition monitoring|tiara|vibrasindo/i.test([o.jt,o.t,o.det,o.k].join(' ')))return 'Predictive Maintenance';
@@ -2267,6 +2306,7 @@ if(!(typeof SB!=='undefined'&&SB))(async()=>{let db=null;try{db=window.claude&&t
 let drLoading=false;
 function loadDR(){
   if(DR||drErr||drLoading)return;drLoading=true;/* jangan unduh ulang selagi masih memuat */
+  loadEQ();/* SN di Daily Report dicocokkan ke master equipment */
   (SB?sbData():fetch('daily-rotary.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(j=>{
     const ix={};j.cols.forEach((c,i)=>ix[c]=i);
     drLoading=false;IX=ix;const seen={};
@@ -2415,7 +2455,7 @@ function drData(B){
   <p class="hint">${nf(L.length)} entri. Klik baris untuk melihat detail pekerjaan, centang kotak di kiri untuk memilih beberapa entri (centang di judul kolom untuk memilih semua di halaman ini). Status "otomatis" berarti entri ini tercatat In Progress, lalu pekerjaan yang sama (unit dan judul sama) tercatat Completed di laporan berikutnya.</p>
   ${SEL.size?`<div class="bulkbar"><b>${nf(SEL.size)} entri dipilih</b>${L.some(x=>!SEL.has(x.key))?`<button class="btn lite" type="button" data-selfilter="1">Pilih semua ${nf(L.length)} hasil filter</button>`:''}<button class="btn" type="button" data-bulk="1">Edit massal</button><button class="btn lite" type="button" data-selnone="1">Batal pilih</button></div>${eqF.bulk?bulkForm(SEL.size):''}`:''}
   <div class="scroll"><table class="stack drt"><thead><tr><th style="width:34px"><input type="checkbox" class="ck" data-selall="1" aria-label="Pilih semua di halaman ini"${P.length&&P.every(x=>SEL.has(x.key))?' checked':''}></th><th>Tanggal</th><th>Equipment</th><th>Lokasi</th><th>Tipe</th><th>Anggaran</th><th>Pekerjaan</th><th>Masalah</th><th>Status</th><th>PIC</th><th></th></tr></thead><tbody>
-  ${P.map((x,i)=>{const id=drPage*per+i;return `<tr class="dr-row${SEL.has(x.key)?' selr':''}" data-dro="${id}"><td><input type="checkbox" class="ck" data-sel="${esc(x.key)}" aria-label="Pilih entri"${SEL.has(x.key)?' checked':''}></td><td>${fmtD(x.d)}</td><td>${esc(x.e)}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${x.ag?`<span class="agp">${esc(x.ag)}</span>`:'<span class="hint">—</span>'}</td><td>${esc(tidyTitle(x.jt||x.t))}</td><td>${x.c==='Lainnya'?'<span class="hint">—</span>':esc(x.c)}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint" title="Status asli In Progress">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button>${x.edited?'<br><span class="pill no">diedit</span>':''}</td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${drOpen===id?`<tr class="drd"><td colspan="10">${jobBox(x,'d'+id)}</td></tr>`:''}`}).join('')||'<tr><td colspan="10" class="empty">Tidak ada entri yang cocok.</td></tr>'}
+  ${P.map((x,i)=>{const id=drPage*per+i;return `<tr class="dr-row${SEL.has(x.key)?' selr':''}" data-dro="${id}"><td><input type="checkbox" class="ck" data-sel="${esc(x.key)}" aria-label="Pilih entri"${SEL.has(x.key)?' checked':''}></td><td>${fmtD(x.d)}</td><td>${esc(x.e)}${x.sn?'<br><span class="hint">'+snLink(x.sn)+'</span>':''}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${x.ag?`<span class="agp">${esc(x.ag)}</span>`:'<span class="hint">—</span>'}</td><td>${esc(tidyTitle(x.jt||x.t))}</td><td>${x.c==='Lainnya'?'<span class="hint">—</span>':esc(x.c)}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint" title="Status asli In Progress">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button>${x.edited?'<br><span class="pill no">diedit</span>':''}</td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${drOpen===id?`<tr class="drd"><td colspan="10">${jobBox(x,'d'+id)}</td></tr>`:''}`}).join('')||'<tr><td colspan="10" class="empty">Tidak ada entri yang cocok.</td></tr>'}
   </tbody></table></div>
   <div class="pager"><button class="btn lite" data-drp="-1"${drPage?'':' disabled'}>‹ Sebelumnya</button><span>Halaman ${drPage+1} dari ${pages}</span><button class="btn lite" data-drp="1"${drPage<pages-1?'':' disabled'}>Berikutnya ›</button></div></div>`;
 }
@@ -2769,7 +2809,7 @@ function eqView(k){
   <p class="hint">${nf(L.length)} entri. Klik baris untuk melihat detail, centang kotak di kiri untuk memilih beberapa entri.</p>
   ${SEL.size?`<div class="bulkbar"><b>${nf(SEL.size)} entri dipilih</b>${L.some(x=>!SEL.has(x.key))?`<button class="btn lite" type="button" data-selfilter="1">Pilih semua ${nf(L.length)} hasil filter</button>`:''}<button class="btn" type="button" data-bulk="1">Edit massal</button><button class="btn lite" type="button" data-selnone="1">Batal pilih</button></div>${eqF.bulk?bulkForm(SEL.size):''}`:''}
   <div class="scroll"><table class="stack drt"><thead><tr><th style="width:34px"><input type="checkbox" class="ck" data-selall="1" aria-label="Pilih semua di halaman ini"${P.length&&P.every(x=>SEL.has(x.key))?' checked':''}></th><th>Tanggal</th><th>Struktur</th><th>Lokasi</th>${isEng?'<th>Unit</th><th>Merk</th>':'<th>Unit / merk</th>'}<th>Pekerjaan</th><th>Tipe</th><th>Status</th><th>PIC</th><th></th></tr></thead><tbody>
-  ${P.map((x,i)=>{const id=eqF.page*pp+i;return `<tr class="dr-row${SEL.has(x.key)?' selr':''}" data-eo="${id}"><td><input type="checkbox" class="ck" data-sel="${esc(x.key)}" aria-label="Pilih entri"${SEL.has(x.key)?' checked':''}></td><td>${fmtD(x.d)}</td><td>${esc(x.st)}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td>${isEng?`<td>${esc(x.un)}<br><span class="hint">${esc(x.ej)}${x.no?' '+esc(x.no):''}${x.sn?'<br>'+(eqBySN(x.sn)>=0?`<a href="#equip" data-eqsn="${esc(x.sn)}" title="Lihat data equipment">SN ${esc(x.sn)}</a>`:'SN '+esc(x.sn)):''}</span></td><td>${esc(x.mk)}</td>`:`<td>${esc(x.mt)}</td>`}<td>${esc(tidyTitle(x.jt||x.t))}${x.edited?' <span class="pill no">diedit</span>':''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button></td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${eqF.open===id?`<tr class="drd"><td colspan="11">${jobBox(x,'e'+id)}</td></tr>`:''}`}).join('')||'<tr><td colspan="11" class="empty">Tidak ada entri yang cocok.</td></tr>'}
+  ${P.map((x,i)=>{const id=eqF.page*pp+i;return `<tr class="dr-row${SEL.has(x.key)?' selr':''}" data-eo="${id}"><td><input type="checkbox" class="ck" data-sel="${esc(x.key)}" aria-label="Pilih entri"${SEL.has(x.key)?' checked':''}></td><td>${fmtD(x.d)}</td><td>${esc(x.st)}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td>${isEng?`<td>${esc(x.un)}<br><span class="hint">${esc(x.ej)}${x.no?' '+esc(x.no):''}${x.sn?'<br>'+snLink(x.sn):''}</span></td><td>${esc(x.mk)}</td>`:`<td>${esc(x.mt)}${x.sn?'<br><span class="hint">'+snLink(x.sn)+'</span>':''}</td>`}<td>${esc(tidyTitle(x.jt||x.t))}${x.edited?' <span class="pill no">diedit</span>':''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button></td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${eqF.open===id?`<tr class="drd"><td colspan="11">${jobBox(x,'e'+id)}</td></tr>`:''}`}).join('')||'<tr><td colspan="11" class="empty">Tidak ada entri yang cocok.</td></tr>'}
   </tbody></table></div>
   <div class="pager"><button class="btn lite" data-ep="-1"${eqF.page?'':' disabled'}>‹ Sebelumnya</button><span>Halaman ${eqF.page+1} dari ${pages}</span><button class="btn lite" data-ep="1"${eqF.page<pages-1?'':' disabled'}>Berikutnya ›</button></div></div>`:''}`;
 }
@@ -3068,6 +3108,7 @@ const snKey=s=>snKey0(snDisp(s));
 let EQIX=null;
 function eqBySN(sn){if(!EQ)return -1;if(!EQIX){EQIX=new Map();EQ.forEach((u,i)=>{const k=snKey(u.sn);if(k&&u.sn!=='-'&&!EQIX.has(k))EQIX.set(k,i)})}const k=snKey(sn);return k&&EQIX.has(k)?EQIX.get(k):-1}
 let HB=null,HBsrc=null;
+function snLink(sn){return eqBySN(sn)>=0?`<a href="#equip" data-eqsn="${esc(sn)}" title="Lihat data equipment">SN ${esc(sn)}</a>`:'SN '+esc(sn)}
 function histBy(){if(HB&&HBsrc===DR)return HB;HB=new Map();HBsrc=DR;if(DR)DR.forEach(x=>{const ks=new Set([x.sn].map(snKey).filter(Boolean));ks.forEach(k=>{if(!HB.has(k))HB.set(k,[]);HB.get(k).push(x)})});return HB}
 const histOf=u=>{const k=snKey(u.sn);return k&&u.sn!=='-'?(histBy().get(k)||[]).slice().sort((a,b)=>a.d<b.d?1:-1):[]};
 const EQC={b:'BPU',e:'Engine',p:'Pompa'};
@@ -3077,7 +3118,7 @@ function loadEQ(){
   const sb=typeof SB!=='undefined'&&SB;
   (sb?sb.from('meta').select('v').eq('k','equipment').single().then(({data,error})=>{if(error)throw new Error(error.message);offPut('eq',data.v);return data.v}).catch(async e=>{const c=await offGet('eq');if(c)return c;throw e}):fetch('equipment.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(j=>{
     eqLoading=false;const ix={};j.cols.forEach((c,i)=>ix[c]=i);
-    EQB=j.rows.map((r,i)=>{const o={i};for(const c in ix)o[c]=r[ix[c]];o.sn=String(o.sn);return o});MDR=j.mdr||null;EQB0=EQB;eqSync();
+    EQB=j.rows.map((r,i)=>{const o={i};for(const c in ix)o[c]=r[ix[c]];o.sn=String(o.sn);return o});MDR=j.mdr||null;EQB0=EQB;eqSync();if(IX&&RAW&&RAW.length)rebuildDR(false);
     if(cur==='equip'||RC[cur]||cur==='dasbor'||cur==='spm')show(cur,true);
   }).catch(e=>{eqLoading=false;EQerr='Data equipment gagal dimuat ('+e.message+').';if(cur==='equip')show('equip',true)});
 }
