@@ -2092,7 +2092,14 @@ function derive(o){
   if(o.k2)o.no=unitNo(o).trim();
   o.sn=o.k2==='bpu'?o.snB:(o.k2==='cat'||o.k2==='mnr')?(o._m&&/SN /.test(o._m[3]||'')?o._m[3].replace(/^.*SN /,''):o.snE):o.k2?o.snP:'';
 }
-function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;if(isHd(o.jt)&&o.t&&!isHd(o.t))o.jt=o.t;o.stat0=o.stat;if(o.d)o.m=mIdx(o.d);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
+/* tipe maintenance dari judul: PM = Preventive, CM = Corrective, Predictive hanya ConMon (Tiara Vibrasindo). Edit manual tetap menang. */
+function tyRule(o){const j=String(o.jt||o.t||'').replace(/^\W*(lokasi|lokadi|laporan)\b[^:]{0,40}:\s*/i,'').trim();
+  if(/con\s*-?\s*mon|condition monitoring|tiara|vibrasindo/i.test([o.jt,o.t,o.det,o.k].join(' ')))return 'Predictive Maintenance';
+  if(/^pm(?=[\s\-\/.\d]|$)/i.test(j))return 'Preventive Maintenance';
+  if(/^cm(?=[\s\-\/.]|$)/i.test(j))return 'Corrective Maintenance';
+  if(o.ty==='Predictive Maintenance')return /\bpm\b|pm-?\d|rutin|preventive/i.test(j+' '+String(o.det||'').slice(0,200))?'Preventive Maintenance':'Support Activity';
+  return o.ty}
+function mkRow(R){const o={};for(const c in IX)o[c]=R.r[IX[c]];o.key=R.key;if(isHd(o.jt)&&o.t&&!isHd(o.t))o.jt=o.t;o.ty=tyRule(o);o.stat0=o.stat;if(o.d)o.m=mIdx(o.d);isPPTJ(o);o.k2=eqCls(o);derive(o);cleanRow(o);o.c=probOf(o);agOH(o);return o}
 const ED_F=['k2','d','e','w','st','l','un','no','sn','mk','ej','em','ty','stat','c','jt','det','pic','ag'];
 /* TOH/GOH/IOH selalu anggaran ABI */
 const OH_RE=/\b(toh|goh|ioh)\b|top[\s-]*over ?haul|general[\s-]*over ?haul|in[\s-]*frame[\s-]*over ?haul/i;
