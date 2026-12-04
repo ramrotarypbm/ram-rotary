@@ -36,14 +36,16 @@ export function parseWO(t: string) {
   else r.requester = line(t, /dari\s+(?:tim\s+)?([^\n(]+?)\s+tanggal/i);
   r.wo_date = line(t, /tanggal\s*:?\s*(\d{4}-\d{2}-\d{2})/i);
   r.job = line(t, /["“”]([^"“”\n]{4,})["“”]/);
-  r.location = line(t, /Lokasi\s*:\s*([^\n]+)/i) || r.location || "";
-  r.equipment = line(t, /Jenis\s+Equipment\s*:\s*([^\n]+)/i) || r.equipment || "";
+  // Judul task Planner lebih rapi; isi email bisa terpotong baris acak oleh Outlook.
+  const flat = t.replace(/\s+/g, " ");
+  r.location = r.location || line(flat, /Lokasi\s*:\s*(.+?)(?=\s+(?:Jenis\s+Equipment|Mohon|Equipment)\b|$)/i);
+  r.equipment = r.equipment || line(flat, /Jenis\s+Equipment\s*:\s*(.+?)(?=\s+(?:Mohon|Lokasi)\b|$)/i);
   if (!r.job && u) r.job = r.equipment + " - " + r.location;
   return r;
 }
 
 function one(o: Record<string, any>) {
-  const text = plain(str(o.description ?? o.notes ?? o.body ?? o.text ?? o.bodyPreview));
+  const text = plain(str(o.description ?? o.notes ?? o.body ?? o.text ?? o.bodyPreview)).replace(/\s*If you want to unsubscribe[\s\S]*$/i, "").trim();
   const w = parseWO([str(o.title ?? o.subject ?? o.name), text].join("\n"));
   // No WO dipakai sebagai id supaya WO yang sama dari sumber berbeda tidak dobel.
   const id = (w.wo_no ? "WO-" + w.wo_no : "") || str(o.id ?? o.taskId ?? o.task_id) || str(o.messageId ?? o.internetMessageId);

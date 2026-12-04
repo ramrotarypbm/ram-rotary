@@ -15,6 +15,9 @@
 .wo-m span{min-width:0;overflow-wrap:anywhere}.wo-m b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#8a93a3}
 .wo-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wo-a .btn{width:auto;text-decoration:none}
 .wo-n{white-space:pre-wrap;font-size:13px;line-height:1.5;font-family:inherit;background:#f5f7fb;border-radius:10px;padding:10px 12px;margin:10px 0 0;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+.wo-t{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.wo-t th{text-align:left;font-weight:600;color:#8a93a3;padding:4px 10px 4px 0;width:38%;vertical-align:top}.wo-t td{padding:4px 0;overflow-wrap:anywhere}
+.wo-x{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fce8ea;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.wo-ef textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
 @media(max-width:700px){.wo-fs{grid-template-columns:1fr 1fr}.wo-q{grid-column:1/-1}.wo-l{grid-template-columns:1fr}}
 </style>
 <meta charset="utf-8">
@@ -3479,13 +3482,16 @@ pg.addEventListener('submit',e=>{
 });
 
 /* ---------- Work Order (WO dari Planner lewat email -> Supabase work_orders) ---------- */
-const WO={list:null,err:'',busy:false,at:0,q:'',l:'Semua',e:'Semua',s:'Semua',open:''};
+const WO={list:null,err:'',msg:'',busy:false,at:0,q:'',l:'Semua',e:'Semua',s:'Semua',open:'',ed:'',del:'',saving:false};
 async function woLoad(){if(!SB||WO.busy)return;WO.busy=true;
-  try{const {data,error}=await SB.from('work_orders').select('id,title,plan,priority,percent,due_at,created_at,completed_at,notes,link,wo_no,requester,requester_email,wo_date,location,equipment,received_at').order('received_at',{ascending:false}).limit(2000);
+  try{const {data,error}=await SB.from('work_orders').select('id,title,plan,bucket,priority,percent,start_at,due_at,created_at,completed_at,assignees,notes,link,wo_no,requester,requester_email,wo_date,location,equipment,received_at,raw').order('received_at',{ascending:false}).limit(2000);
     if(error)throw error;WO.list=data||[];WO.err=''}
   catch(e){WO.err='Gagal memuat Work Order: '+(e.message||e);WO.list=WO.list||[]}
   WO.busy=false;WO.at=Date.now();if(cur==='wo'||cur==='dasbor')show(cur,true)}
 const woDone=w=>!!w.completed_at||w.percent===100;
+async function woWrite(q,okMsg,after){WO.saving=true;WO.err='';WO.msg='';show(cur,true);
+  try{const {error}=await q;if(error)throw error;after();WO.msg=okMsg}catch(e){WO.err='Gagal: '+(e.message||e)}
+  WO.saving=false;show(cur,true)}
 const woDate=w=>w.wo_date||(w.created_at||w.received_at||'').slice(0,10);
 const woFmt=d=>{if(!d)return '-';const x=new Date(d.length===10?d+'T00:00':d);return isNaN(+x)?d:x.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
 function woNew(){if(!WO.list)return [];const t=Date.now()-3*864e5;return WO.list.filter(w=>!woDone(w)&&+new Date(w.received_at||w.created_at||0)>=t)}
@@ -3498,15 +3504,36 @@ function woView(){
     &&(!q||[w.wo_no,w.title,w.location,w.equipment,w.requester,w.plan,w.notes].join(' ').toLowerCase().includes(q)));
   const mo=key(now).slice(0,7),nOpen=A.filter(w=>!woDone(w)).length,nMo=A.filter(w=>woDate(w).startsWith(mo)).length;
   const sel=(id,v,opts,lbl)=>`<label class="wo-f">${lbl}<select id="${id}">${['Semua',...opts].map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
-  const card=w=>{const op=WO.open===w.id,dn=woDone(w);
-    return `<div class="wo-c${dn?' done':''}"><div class="wo-h"><span class="wo-no">${w.wo_no?'WO '+esc(w.wo_no):'WO'}</span><span class="pill" style="background:${dn?'#e3f4ea;color:#1d7a46':'#fdf1dc;color:#a8650a'}">${dn?'Selesai':'Terbuka'}</span>${w.priority?`<span class="pill" style="background:#fce8ea;color:#c0392b">${esc(w.priority)}</span>`:''}<span class="wo-d">${esc(woFmt(woDate(w)))}</span></div>
+  const ed=CANED(),dis=WO.saving?' disabled':'';
+  const dv=d=>d?String(d).slice(0,10):'';
+  const det=w=>{const r=w.raw||{},row=(k,v)=>v?`<tr><th>${k}</th><td>${esc(v)}</td></tr>`:'';
+    return `<table class="wo-t">${row('No WO',w.wo_no)}${row('Status',woDone(w)?'Selesai':'Terbuka')}${row('Pekerjaan',w.title)}${row('Lokasi',w.location)}${row('Equipment',w.equipment)}${row('Tim / bucket',w.plan||w.bucket)}${row('Peminta',[w.requester,w.requester_email&&'('+w.requester_email+')'].filter(Boolean).join(' '))}${row('Tanggal WO',w.wo_date&&woFmt(w.wo_date))}${row('Mulai',w.start_at&&woFmt(w.start_at))}${row('Batas',w.due_at&&woFmt(w.due_at))}${row('Selesai',w.completed_at&&woFmt(w.completed_at))}${row('Prioritas',w.priority)}${row('Ditugaskan ke',w.assignees)}${row('Judul di Planner',r.title)}${row('Masuk ke website',r.source==='planner-import'?'Diambil dari Planner (data lama)':w.received_at&&woFmt(w.received_at))}</table>${w.notes?`<pre class="wo-n">${esc(w.notes)}</pre>`:'<p class="hint" style="margin:8px 0 0">Belum ada deskripsi WO.</p>'}`};
+  const form=w=>{const v=k=>esc(w[k]==null?'':w[k]);
+    return `<form class="addf wo-ef" data-wosave="${esc(w.id)}" style="margin:10px 0 0">
+      <label style="grid-column:1/-1">Pekerjaan<input name="title" value="${v('title')}" maxlength="500"></label>
+      <label>No WO<input name="wo_no" value="${v('wo_no')}" maxlength="30"></label>
+      <label>Lokasi<input name="location" value="${v('location')}" maxlength="200"></label>
+      <label>Equipment<input name="equipment" value="${v('equipment')}" maxlength="200"></label>
+      <label>Peminta<input name="requester" value="${v('requester')}" maxlength="200"></label>
+      <label>Status<select name="st"><option${woDone(w)?'':' selected'}>Terbuka</option><option${woDone(w)?' selected':''}>Selesai</option></select></label>
+      <label>Prioritas<input name="priority" value="${v('priority')}" maxlength="40"></label>
+      <label>Tanggal WO<input name="wo_date" type="date" value="${dv(w.wo_date)}"></label>
+      <label>Mulai<input name="start_at" type="date" value="${dv(w.start_at)}"></label>
+      <label>Batas<input name="due_at" type="date" value="${dv(w.due_at)}"></label>
+      <label>Tanggal selesai<input name="completed_at" type="date" value="${dv(w.completed_at)}"></label>
+      <label style="grid-column:1/-1">Link Planner<input name="link" type="url" value="${v('link')}" placeholder="https://tasks.office.com/..."></label>
+      <label style="grid-column:1/-1">Deskripsi<textarea name="notes" rows="5">${v('notes')}</textarea></label>
+      <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" style="width:auto"${dis}>${WO.saving?'Menyimpan…':'💾 Simpan'}</button><button class="btn lite" type="button" data-wocancel="1" style="width:auto">Batal</button></div></form>`};
+  const card=w=>{const op=WO.open===w.id,dn=woDone(w),id=esc(w.id);
+    return `<div class="wo-c${dn?' done':''}"><div class="wo-h"><span class="wo-no">${w.wo_no?'WO '+esc(w.wo_no):'WO'}</span><span class="pill" style="background:${dn?'#e3f4ea;color:#1d7a46':'#fdf1dc;color:#a8650a'}">${dn?'Selesai':'Terbuka'}</span>${w.priority&&w.priority!=='Medium'?`<span class="pill" style="background:#fce8ea;color:#c0392b">${esc(w.priority)}</span>`:''}<span class="wo-d">${esc(woFmt(woDate(w)))}</span></div>
       <h3>${esc(w.title||'(tanpa judul)')}</h3>
-      <div class="wo-m">${w.location?`<span><b>Lokasi</b>${esc(w.location)}</span>`:''}${w.equipment?`<span><b>Equipment</b>${esc(w.equipment)}</span>`:''}${w.requester?`<span><b>Dari</b>${esc(w.requester)}</span>`:''}${w.plan?`<span><b>Tim</b>${esc(w.plan)}</span>`:''}${w.due_at?`<span><b>Batas</b>${esc(woFmt(w.due_at))}</span>`:''}</div>
-      <div class="wo-a">${/^https:\/\//i.test(w.link||'')?`<a class="btn" href="${esc(w.link)}" target="_blank" rel="noopener">Buka di Planner ↗</a>`:''}${w.notes?`<button class="btn lite" type="button" data-woopen="${esc(w.id)}">${op?'Tutup detail':'Lihat detail'}</button>`:''}</div>
-      ${op&&w.notes?`<pre class="wo-n">${esc(w.notes)}</pre>`:''}</div>`};
+      <div class="wo-m">${w.location?`<span><b>Lokasi</b>${esc(w.location)}</span>`:''}${w.equipment?`<span><b>Equipment</b>${esc(w.equipment)}</span>`:''}${w.requester?`<span><b>Dari</b>${esc(w.requester)}</span>`:''}${w.due_at?`<span><b>Batas</b>${esc(woFmt(w.due_at))}</span>`:''}</div>
+      <div class="wo-a">${/^https:\/\//i.test(w.link||'')?`<a class="btn" href="${esc(w.link)}" target="_blank" rel="noopener">Buka di Planner ↗</a>`:''}<button class="btn lite" type="button" data-woopen="${id}">${op?'Tutup detail':'Detail'}</button>${ed?`<button class="btn lite" type="button" data-woed="${id}">✎ Edit</button><button class="btn lite" type="button" data-wodel="${id}" style="color:#c0392b">Hapus</button>`:''}</div>
+      ${WO.del===w.id?`<div class="wo-x"><b>Hapus ${w.wo_no?'WO '+esc(w.wo_no):'WO ini'}?</b> Data tidak bisa dikembalikan. <button class="btn" type="button" data-wodelok="${id}" style="width:auto;background:#c0392b"${dis}>Ya, hapus</button><button class="btn lite" type="button" data-wocancel="1" style="width:auto">Batal</button></div>`:''}
+      ${WO.ed===w.id?form(w):op?det(w):''}</div>`};
   return `<div class="stats"><div class="card stat"><span>Total WO</span><b>${nf(A.length)}</b><small>masuk dari Planner</small></div><div class="card stat"><span>Masih terbuka</span><b>${nf(nOpen)}</b><small>belum selesai</small></div><div class="card stat"><span>Bulan ini</span><b>${nf(nMo)}</b><small>WO baru</small></div></div>
   <div class="card"><div class="calhead"><h2>Work Order</h2><button class="btn lite" type="button" data-woref="1"${WO.busy?' disabled':''}>${WO.busy?'Memuat…':'↻ Muat ulang'}</button></div>
-  ${WO.err?`<p class="err">${esc(WO.err)}</p>`:''}
+  ${WO.err?`<p class="err">${esc(WO.err)}</p>`:''}${WO.msg?`<p class="hint" style="background:#e3f4ea;padding:8px 12px;border-radius:10px">${esc(WO.msg)}</p>`:''}
   ${!A.length?`<p class="empty">Belum ada Work Order yang masuk.</p><p class="hint">WO dikirim otomatis dari email "[WO-RAM]" di Gmail lewat Google Apps Script. Kalau sudah ada email WO tapi belum muncul di sini, pastikan fungsi <b>pasangTrigger</b> sudah dijalankan sekali di Apps Script.</p>`:`
   <div class="wo-fs"><label class="wo-f wo-q">Cari<input id="woq" type="search" value="${esc(WO.q)}" placeholder="No WO, pekerjaan, lokasi, equipment…" autocomplete="off"></label>${sel('wol',WO.l,uniq('location'),'Lokasi')}${sel('woe',WO.e,uniq('equipment'),'Equipment')}</div>
   <div class="chips" style="margin:10px 0">${['Semua','Terbuka','Selesai'].map(s=>`<button type="button" data-wos="${s}" class="${s===WO.s?'on':''}">${s}</button>`).join('')}</div>
@@ -3516,10 +3543,20 @@ function woView(){
 {
   const P=document.getElementById('pg');let tq;
   P.addEventListener('input',e=>{if(e.target.id!=='woq')return;clearTimeout(tq);const v=e.target.value;tq=setTimeout(()=>{WO.q=v;show(cur,true);const q=document.getElementById('woq');if(q){q.focus();q.setSelectionRange(v.length,v.length)}},250)});
+  P.addEventListener('submit',e=>{const f=e.target.closest('[data-wosave]');if(!f)return;e.preventDefault();const id=f.dataset.wosave,g=n=>f.elements[n].value.trim(),dt=n=>g(n)||null;
+    const done=g('st')==='Selesai',w=WO.list.find(x=>x.id===id)||{};
+    const d={title:g('title'),wo_no:g('wo_no')||null,location:g('location')||null,equipment:g('equipment')||null,requester:g('requester')||null,priority:g('priority'),wo_date:dt('wo_date'),start_at:dt('start_at'),due_at:dt('due_at'),link:g('link'),notes:g('notes'),updated_at:new Date().toISOString()};
+    d.completed_at=done?(dt('completed_at')||(woDone(w)&&w.completed_at)||null):null;d.percent=done?100:0;
+    if(d.link&&!/^https:\/\//i.test(d.link)){WO.err='Link harus diawali https://';show(cur,true);return}
+    woWrite(SB.from('work_orders').update(d).eq('id',id),'Perubahan WO tersimpan.',()=>{Object.assign(w,d);WO.ed='';WO.open=id})});
   P.addEventListener('change',e=>{if(e.target.id==='wol'){WO.l=e.target.value;show(cur,true)}else if(e.target.id==='woe'){WO.e=e.target.value;show(cur,true)}});
   P.addEventListener('click',e=>{let b;
     if((b=e.target.closest('[data-wos]'))){WO.s=b.dataset.wos;show(cur,true);return}
-    if((b=e.target.closest('[data-woopen]'))){WO.open=WO.open===b.dataset.woopen?'':b.dataset.woopen;show(cur,true);return}
+    if((b=e.target.closest('[data-woopen]'))){WO.open=WO.open===b.dataset.woopen?'':b.dataset.woopen;WO.ed='';WO.del='';WO.msg='';show(cur,true);return}
+    if((b=e.target.closest('[data-woed]'))){WO.ed=WO.ed===b.dataset.woed?'':b.dataset.woed;WO.del='';WO.msg='';show(cur,true);return}
+    if((b=e.target.closest('[data-wodel]'))){WO.del=b.dataset.wodel;WO.ed='';WO.msg='';show(cur,true);return}
+    if(e.target.closest('[data-wocancel]')){WO.ed='';WO.del='';show(cur,true);return}
+    if((b=e.target.closest('[data-wodelok]'))){const id=b.dataset.wodelok;woWrite(SB.from('work_orders').delete().eq('id',id),'WO dihapus.',()=>{WO.list=WO.list.filter(w=>w.id!==id);WO.del='';if(WO.open===id)WO.open=''});return}
     if(e.target.closest('[data-woref]')){woLoad();show(cur,true)}});
 }
 /* ---------- kelola user (khusus admin, lewat fungsi server Supabase) ---------- */
