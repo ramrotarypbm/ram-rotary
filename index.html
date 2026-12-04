@@ -1383,7 +1383,9 @@ const eqCard=(c,t,v,sub)=>`<div class="card"><span>${t}</span><div class="ic ${c
 const NGO={PM:'spm',CM:'kcm',PdM:'kpdm'};
 let remDays=3;try{const v=localStorage.getItem('ram-rem');if(v!=null&&!isNaN(+v))remDays=+v}catch(_){}
 let nSeen=new Set();try{nSeen=new Set(JSON.parse(localStorage.getItem('ram-seen')||'[]'))}catch(_){}
-const nToasted=new Set();
+// pengingat pop-up cukup sekali per buka aplikasi: yang sudah muncul diingat selama sesi (tidak muncul lagi saat refresh)
+const nToasted=new Set((()=>{try{return JSON.parse(sessionStorage.getItem('ram-toasted')||'[]')}catch(_){return[]}})());
+const nToastSave=()=>{try{sessionStorage.setItem('ram-toasted',JSON.stringify([...nToasted]))}catch(_){}};
 function notes(){
   const out=[],t0=key(now);
   if(typeof jadwal==='function'){
@@ -1415,7 +1417,7 @@ function paintBell(){
   ${perm==='default'?'<button class="nperm" data-nperm="1">🔔 Aktifkan notifikasi pop-up di perangkat ini</button>':perm==='denied'?'<p class="nnote">Notifikasi pop-up diblokir browser. Pengingat tetap muncul di sini.</p>':''}
   ${N.length?secs.map(s=>`<div class="ns">${s}</div>${N.filter(x=>x.sec===s).slice(0,25).map(x=>`<button data-go="${x.go}" class="ni l-${x.lvl}${!x.info&&!nSeen.has(x.id)?' new':''}"><i></i><span>${x.h}</span></button>`).join('')}${N.filter(x=>x.sec===s).length>25?`<p class="nnote">+${N.filter(x=>x.sec===s).length-25} lainnya</p>`:''}`).join(''):'<p class="nnote">Tidak ada pengingat. Semua jadwal dan stok aman.</p>'}`;
   const fresh=un.filter(x=>!nToasted.has(x.id));
-  if(fresh.length&&!$('#app').classList.contains('hide')&&(typeof edReady==='undefined'||edReady)&&(typeof DR==='undefined'||DR||drErr||!fresh.some(x=>/PM/.test(x.h+' '+x.txt)))){fresh.forEach(x=>nToasted.add(x.id));nPop(fresh)}
+  if(fresh.length&&!$('#app').classList.contains('hide')&&(typeof edReady==='undefined'||edReady)&&(typeof DR==='undefined'||DR||drErr||!fresh.some(x=>/PM/.test(x.h+' '+x.txt)))){fresh.forEach(x=>nToasted.add(x.id));nToastSave();nPop(fresh)}
 }
 function nPop(list){
   const j=list.filter(x=>x.sec==='Jadwal perawatan'),s=list.filter(x=>x.sec==='Stok gudang');
