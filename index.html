@@ -9,6 +9,7 @@
 .wo-c{padding:10px 14px;background:var(--card);border-left:4px solid #e09b2d;border-bottom:1px solid var(--line);min-width:0}
 .wo-c:last-child{border-bottom:0}.wo-c.done{border-left-color:#2e8b57}.wo-c:hover{background:#f8fafd}
 .wo-r{display:flex;gap:14px;align-items:center}.wo-i{flex:1;min-width:0}
+.wo-pl{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 8px;border-radius:999px;background:#e8eefb;color:#1f4fd1;font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap}.wo-pl:hover{background:#d6e1f8}
 .wo-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wo-h .pill{font-size:11px;padding:2px 8px}
 .wo-no{font-weight:800;color:#0B2A5B;font-size:13px}.wo-d{font-size:12px;color:#8a93a3}
 .wo-c h3{margin:3px 0 2px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
@@ -3527,9 +3528,9 @@ function woView(){
       <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" style="width:auto"${dis}>${WO.saving?'Menyimpan…':'💾 Simpan'}</button><button class="btn lite" type="button" data-wocancel="1" style="width:auto">Batal</button></div></form>`};
   const card=w=>{const op=WO.open===w.id,dn=woDone(w),id=esc(w.id);
     return `<div class="wo-c${dn?' done':''}"><div class="wo-r"><div class="wo-i"><div class="wo-h"><span class="wo-no">${w.wo_no?'WO '+esc(w.wo_no):'WO'}</span><span class="pill" style="background:${dn?'#e3f4ea;color:#1d7a46':'#fdf1dc;color:#a8650a'}">${dn?'Selesai':'Terbuka'}</span>${w.priority&&w.priority!=='Medium'?`<span class="pill" style="background:#fce8ea;color:#c0392b">${esc(w.priority)}</span>`:''}<span class="wo-d">${esc(woFmt(woDate(w)))}</span></div>
-      <h3>${esc(w.title||'(tanpa judul)')}</h3>
+      <h3>${esc(w.title||'(tanpa judul)')}${/^https:\/\//i.test(w.link||'')?` <a class="wo-pl" href="${esc(w.link)}" target="_blank" rel="noopener" title="Buka di Planner">Planner ↗</a>`:''}</h3>
       <div class="wo-m">${[w.location&&'📍 '+w.location,w.equipment&&'⚙ '+w.equipment,w.requester&&'dari '+w.requester,w.due_at&&'batas '+woFmt(w.due_at)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
-      <div class="wo-a">${/^https:\/\//i.test(w.link||'')?`<a class="btn lite" href="${esc(w.link)}" target="_blank" rel="noopener" title="Buka di Planner">Planner ↗</a>`:''}<button class="btn lite${op?' on':''}" type="button" data-woopen="${id}">${op?'Tutup':'Detail'}</button>${ed?`<button class="btn lite${WO.ed===w.id?' on':''}" type="button" data-woed="${id}">✎ Edit</button><button class="btn lite" type="button" data-wodel="${id}" style="color:#c0392b" title="Hapus WO">🗑 Hapus</button>`:''}</div></div>
+      <div class="wo-a"><button class="btn lite${op?' on':''}" type="button" data-woopen="${id}">${op?'Tutup':'Detail'}</button>${ed?`<button class="btn lite${WO.ed===w.id?' on':''}" type="button" data-woed="${id}">✎ Edit</button><button class="btn lite" type="button" data-wodel="${id}" style="color:#c0392b" title="Hapus WO">🗑 Hapus</button>`:''}</div></div>
       ${WO.del===w.id?`<div class="wo-x"><b>Hapus ${w.wo_no?'WO '+esc(w.wo_no):'WO ini'}?</b> Data tidak bisa dikembalikan. <button class="btn" type="button" data-wodelok="${id}" style="width:auto;background:#c0392b"${dis}>Ya, hapus</button><button class="btn lite" type="button" data-wocancel="1" style="width:auto">Batal</button></div>`:''}
       ${WO.ed===w.id?form(w):op?det(w):''}</div>`};
   return `<div class="stats"><div class="card stat"><span>Total WO</span><b>${nf(A.length)}</b><small>masuk dari Planner</small></div><div class="card stat"><span>Masih terbuka</span><b>${nf(nOpen)}</b><small>belum selesai</small></div><div class="card stat"><span>Bulan ini</span><b>${nf(nMo)}</b><small>WO baru</small></div></div>
