@@ -3189,14 +3189,37 @@ function jobText(x){
   order.filter(k=>k!=='main').forEach(k=>{if(!sec[k].length)return;o.push(`*${NM[k]||cap(k)}:*`);const num=k!=='next plan',its=T&&num?sec[k].flatMap(v=>splitCommas(v)):sec[k];its.forEach((l,i)=>o.push((num?(i+1)+'. ':'• ')+fmt(l)))});
   return o.join('\n');
 }
+/* format laporan WhatsApp baru (seperti laporan 4 Desember 2026): 📍 lokasi, 🔧 pekerjaan, SN/problem miring, 📊 progress, status berwarna */
+const stEmo=t=>{t=t.toLowerCase();return /continue|progress|pending|menunggu|lanjut/.test(t)?'🟡':/stand\s?by/.test(t)?'🔵':/rusak|breakdown|\boff\b|shut\s?down|tidak (operasi|jalan)|\btrip\b|\bmati\b|cancel|batal/.test(t)?'🔴':'🟢'};
+function snHead(x){const sns=snAll(x).filter(v=>v&&v!=='-');const out=[];
+  if(x.k2==='bpu'){if(x.snB)out.push('BPU SN. '+x.snB);if(x.snE&&snKey0(x.snE)!==snKey0(x.snB))out.push('Engine SN. '+x.snE);if(out.length)return out}
+  if((x.k2==='cat'||x.k2==='mnr')&&x.snP&&sns.length<2){const e=sns[0]||x.snE;if(e)out.push('Engine SN. '+e);out.push('Pump SN. '+x.snP);return out}
+  if(sns.length>1){const ns=String(x.no||'').match(/\d{1,2}/g)||[];return sns.map((v,i)=>(ns[i]?'No. '+ns[i]+' ':'')+'SN. '+v)}
+  return sns.length?['SN. '+sns[0]]:[]}
+function jobN(x){
+  const L=jobText(x).split('\n'),o=[],sns=snAll(x).map(snKey0).filter(Boolean);let ins=-1,first=true,par=false,sec='';
+  for(const l of L){let m;
+    if((m=l.match(/^- \*(.+)\*$/))){if(o.length&&o[o.length-1]!=='')o.push('');o.push('🔧 *'+m[1]+'*');if(first){snHead(x).forEach(v=>o.push('_'+v+'_'));first=false}ins=o.length;par=false;continue}
+    if(l==='Detail:'){o.push('','*Detail:*');par=false;continue}
+    if((m=l.match(/^• \*Progress Job:\s*(.+)\*$/i))){o.push('','📊 *Progress Job: '+m[1]+'*');par=false;continue}
+    if((m=l.match(/^• \*(Status\b[^*]*)\*$/i))){if(/^│/.test(o[o.length-1]||''))o.push('');o.push(stEmo(m[1])+' *'+m[1]+'*');par=false;continue}
+    if((m=l.match(/^• Problem\s*:?\s*(.+)$/i))&&ins>=0){o.splice(ins,0,'_Problem: '+m[1]+'_');ins++;continue}
+    if((m=l.match(/^• (?:No\.?\s*\d{1,2}\s*)?S\.?\s?N\.?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\/. ]*)$/i))&&sns.includes(snKey0(m[1])))continue;
+    if((m=l.match(/^• Parameter(?: operasi)?\s*:?\s*(.*)$/i))){o.push('','*Parameter Operasi:*');if(m[1])m[1].split(/,\s+/).forEach(v=>o.push('│ '+v.replace(/^(.+?)\s*[:=]?\s+(?=[±<>~]?\d)/,'$1 : ')));par=true;continue}
+    if(par&&(m=l.match(/^(?:\s+-|•)\s*(.+?)\s*:\s*([±<>~]?\d.*)$/))){o.push('│ '+m[1]+' : '+m[2]);continue}
+    par=false;
+    if(/^\*[^*]+:\*$/.test(l)){o.push('',l);sec=l.toLowerCase();continue}
+    if(/note|next plan/.test(sec)&&/^\d+\.\s/.test(l)){o.push(l.replace(/^\d+\.\s/,'• '));continue}
+    o.push(l)}
+  return o.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 function reportText(list,date){
   const g=[];const ix={};
   list.forEach(x=>{const h=tidyOn?fixCommon(x.hd||x.l||'LAINNYA').replace(/^[^A-Za-z0-9]+/,'').toUpperCase():(x.hd||x.l||'LAINNYA');if(!(h in ix)){ix[h]=g.length;g.push([h,[]])}g[ix[h]][1].push(x)});
   const day=new Date(date+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  return `*LAPORAN PEKERJAAN*\n*${day}*\n\n`+g.map(([h,xs],i)=>`${i+1}. *${h} :*\n`+xs.map(jobText).join('\n\n')).join('\n\n');
+  return `⚙ *LAPORAN PEKERJAAN*\n_*RAM MECHANICAL ROTARY*_\n_${day}_\n━━━━━━━━━━━━━━━\n\n`+g.map(([h,xs],i)=>`📍 *${pad(i+1)} | ${h}*\n\n`+xs.map(jobN).join('\n\n')).join('\n\n───────────────\n');
 }
-const waHTML=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
-const jobBox=(x,id)=>`<div class="wa">${waHTML(jobText(x))}</div><p class="hint" style="margin-top:8px">Unit: ${esc(x.un||x.mt)||'—'}${x.sn?' · SN '+esc(snAll(x).join(', ')):''} · Lokasi: ${esc(x.l)||'—'}${x.w?' ('+esc(x.w)+')':''} · Mulai: ${fmtD(x.s)} · Selesai: ${fmtD(x.f)} · Status di laporan: ${esc(x.stat0)}${x.auto?` → Completed di laporan ${fmtD(x.auto)}`:''} · Kontraktor: ${esc(x.k)||'—'}${x.ag?' · Anggaran: '+esc(x.ag):''}</p><button class="btn lite" data-copyjob="${id}" style="min-height:40px">Salin teks pekerjaan ini</button>`;
+const waHTML=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|[\s>])_([^_\n]+)_(?=$|[\s<])/gm,'$1<i>$2</i>');
+const jobBox=(x,id)=>`<div class="wa">${waHTML(jobN(x))}</div><p class="hint" style="margin-top:8px">Unit: ${esc(x.un||x.mt)||'—'}${x.sn?' · SN '+esc(snAll(x).join(', ')):''} · Lokasi: ${esc(x.l)||'—'}${x.w?' ('+esc(x.w)+')':''} · Mulai: ${fmtD(x.s)} · Selesai: ${fmtD(x.f)} · Status di laporan: ${esc(x.stat0)}${x.auto?` → Completed di laporan ${fmtD(x.auto)}`:''} · Kontraktor: ${esc(x.k)||'—'}${x.ag?' · Anggaran: '+esc(x.ag):''}</p><button class="btn lite" data-copyjob="${id}" style="min-height:40px">Salin teks pekerjaan ini</button>`;
 let rdDate='',drLast=[],eqLast=[];
 let lhEdit=false;
 const lhKey=()=>{const sg=[drF.e,drF.ty,drF.sx,drF.l].join('|');return 'lh:'+rdDate+(sg==='Semua|Semua|Semua|Semua'?'':':'+hkey(sg))};
@@ -3711,7 +3734,7 @@ pg.innerHTML=views[p]();
 }
 const pg=$('#pg');
 pg.addEventListener('click',e=>{
-  const cj=e.target.closest('[data-copyjob]');if(cj){e.stopPropagation();const id=cj.dataset.copyjob,x=(id[0]==='d'?drLast:eqLast)[+id.slice(1)];copyTxt(jobText(x),cj);return}
+  const cj=e.target.closest('[data-copyjob]');if(cj){e.stopPropagation();const id=cj.dataset.copyjob,x=(id[0]==='d'?drLast:eqLast)[+id.slice(1)];copyTxt(jobN(x),cj);return}
   const cr=e.target.closest('[data-copyrep]');if(cr){const dates=0;const L=DR.filter(x=>x.d===rdDate&&(drF.e==='Semua'||x.e===drF.e)&&(drF.ty==='Semua'||x.ty===drF.ty)&&(drF.sx==='Semua'||x.st===drF.sx)&&(drF.l==='Semua'||x.l===drF.l));copyTxt((EDITS[lhKey()]&&EDITS[lhKey()].txt)||reportText(L,rdDate),cr);return}
   const rn=e.target.closest('[data-rdn]');if(rn){const ds=[...new Set(DR.map(x=>x.d).filter(Boolean))].sort();const i=ds.indexOf(rdDate)+ +rn.dataset.rdn;if(ds[i])rdDate=ds[i];flash='';show(cur,true);return}
   const es=e.target.closest('[data-eset]');if(es){eqF[es.dataset.eset]=es.dataset.ev;if(es.dataset.eset==='sx')eqF.l='Semua';if(es.dataset.eset==='ej')eqF.em='Semua';eqF.page=0;eqF.open=-1;show(cur,true);$('#pg').scrollIntoView({block:'start'});return}
