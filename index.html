@@ -148,6 +148,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .addf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;align-items:end;margin-bottom:12px;padding:16px;border-radius:12px;background:var(--blue-s)}
 .addf .btn{width:100%}
 .addf .drib .btn{width:auto;flex:1 1 180px}
+@media(min-width:861px){.wapk{min-width:230px}}
+@media(max-width:860px){.stack td.wapk{grid-column:1/-1}}
 .ac{position:relative;display:block}.ac>input{width:100%}
 .acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.16);max-height:300px;overflow:auto;padding:4px}
 .acl[hidden]{display:none}
@@ -2687,6 +2689,131 @@ const DRI_K='ram-dri-draft',dToday=()=>{const n=new Date();return `${n.getFullYe
 let driD=(()=>{try{return JSON.parse(localStorage.getItem(DRI_K)||'null')}catch(_){return null}})(),driErr='',driBusy=false;
 const driNew=()=>({sub:dToday(),s:dToday(),f:'',e:'',mt:'',st:'',lc:'',l:'',w:'',ty:'',ag:'',t:'',det:'',stat:'In Progress',pg:'',pp:'',kd:'',nx:'',k:'SWAKELOLA',pic:(typeof user!=='undefined'&&user&&user.name&&user.name!=='Pengguna')?user.name:''});
 function driSaveDraft(){try{localStorage.setItem(DRI_K,JSON.stringify(driD))}catch(_){}}
+/* ---------- Tempel laporan WhatsApp: teks laporan harian dibaca jadi entri Daily Report ---------- */
+const WA_BLN=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+const waClean=s=>String(s||'').replace(/[\p{Extended_Pictographic}️‍⃣]/gu,'').replace(/[*_~]/g,'').replace(/\s+/g,' ').trim();
+function waDate(s){s=waClean(s).toLowerCase();let m=s.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);if(m){const b=WA_BLN.findIndex(v=>v.startsWith(m[2].slice(0,3)));if(b>=0)return `${m[3]}-${pad(b+1)}-${pad(+m[1])}`}
+  m=s.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\b/);if(m)return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;m=s.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);return m?m[0]:''}
+function waParse(txt){
+  const out={date:'',jobs:[]};let loc=null,job=null,sec='';
+  const newJob=t=>{job={hd:loc?loc.hd:'',title:t,sn:[],info:[],prob:'',well:'',det:[],param:[],pp:null,stat:'',stLine:'',backlog:[],note:[],next:[],kendala:[]};out.jobs.push(job);sec='pre'};
+  for(const raw of String(txt||'').replace(/\r/g,'').split('\n')){
+    const c=waClean(raw);if(!c||/^[━─—–=_\-\s|│]+$/.test(c))continue;
+    const ind=/^\s{2,}[-–•·]/.test(raw)||/^\s*[-–]\s/.test(raw)&&sec==='det'&&/^\s+/.test(raw);
+    let m;
+    if(/^\s*📍/.test(raw)||(m=c.match(/^(\d{1,2})\s*\|\s*(.+)$/))||(!/^\s*[-•]/.test(raw)&&/^\s*\d{1,2}\.\s*\*[^*]+\*\s*$/.test(raw))){
+      const h=c.replace(/^\d{1,2}\s*[|.]\s*/,'').replace(/\s*:$/,'').trim();loc={hd:h.toUpperCase()};job=null;sec='';continue}
+    if(/^\s*🔧/.test(raw)||(/^\s*-\s*\*[^*]+\*\s*$/.test(raw)&&loc)){newJob(c.replace(/^-\s*/,''));continue}
+    if(!job){if(!out.date){const d=waDate(c);if(d)out.date=d}continue}
+    if((m=c.match(/^progress(?:\s*job)?\s*:\s*([\d.,]+)\s*%?/i))){job.pp=Math.max(0,Math.min(100,parseFloat(m[1].replace(',','.'))));continue}
+    if((m=c.match(/^status\s*(job|unit|pekerjaan)?\s*:\s*(.+)$/i))){job.stat=m[2].trim();if(!/job|pekerjaan/i.test(m[1]||''))job.stLine=`Status Unit: ${m[2].trim()}`;else job.stLine='';sec='det';continue}
+    if((m=c.match(/^(detail|backlog|note|catatan|next plan|plan|rencana|kendala|parameter(?: operasi)?)\s*:\s*(.*)$/i))){
+      const k=m[1].toLowerCase();sec=k==='detail'?'det':k==='backlog'?'backlog':/note|catatan/.test(k)?'note':/plan|rencana/.test(k)?'next':k==='kendala'?'kendala':'param';if(m[2])job[sec].push(m[2]);continue}
+    if(sec==='pre'&&/^\s*_.*_\s*$/.test(raw)){
+      if((m=c.match(/^(?:([A-Za-z ]{0,20}?)\s*)?S\.?\s?N\.?\s*[:.]?\s*(.+)$/i)))job.sn.push(c);
+      else if((m=c.match(/^problem\s*:?\s*(.+)$/i)))job.prob=m[1];
+      else if((m=c.match(/^lokasi\s+(?:sumur\s+)?([A-Z]{2,4}\s?[A-Z]?-?\s?\d{1,3})$/i)))job.well=m[1].toUpperCase().replace(/\s+/g,'');
+      else job.info.push(c);continue}
+    const item=c.replace(/^([•·▪◦]|[-–]|\d{1,2}[.)])\s*/,'').replace(/^│\s*/,'').trim();if(!item)continue;
+    const L=job[sec==='pre'?'det':sec];
+    if(ind&&L.length&&sec!=='param'){L[L.length-1]=L[L.length-1].replace(/:\s*$/,'')+(/:\s/.test(L[L.length-1])&&!/:\s*$/.test(L[L.length-1])?', ':': ')+item.charAt(0).toLowerCase()+item.slice(1);continue}
+    if(sec==='param'){L.push(item.replace(/\s*:\s*/,' '));continue}
+    L.push(item)}
+  return out}
+const WA_ST=['PMB','TLJ','GNK','TTB','TMT','OGN','LBK','BRG','KAG','LIBA','MDG','PBM'];
+function waLoc(hd,well){
+  const D=DR||[],H=hd.toUpperCase(),most=a=>{const c={};a.forEach(v=>{if(v)c[v]=(c[v]||0)+1});return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||''};
+  let w=well;const wm=H.match(/^(?:LOKASI\s+)?(?:SUMUR\s+)?([A-Z]{3}\s?[A-Z]?-\s?\d{1,3})$/);if(!w&&wm)w=wm[1].replace(/\s+/g,'');
+  if(w){const st=w.match(/^[A-Z]+/)[0];return {hd:'LOKASI SUMUR '+w,l:'Sumur Oil',w,st:WA_ST.includes(st)?st:most(D.filter(x=>x.l==='Sumur Oil'&&String(x.w||'').toUpperCase().startsWith(st)).map(x=>x.st))||st,lc:'Sumur'}}
+  if(/^LOKASI SUMUR\b/.test(H)){const st=(H.match(/\b(TLJ|GNK|TTB|TMT|OGN|LBK|KAG)\b/)||[])[1]||'';return {hd:H,l:'Sumur Oil',w:'',st,lc:'Sumur'}}
+  let S=D.filter(x=>String(x.hd||'').toUpperCase()===H);
+  if(!S.length){const n=xnl(H);S=D.filter(x=>xnl(x.l)===n)}
+  if(!S.length){const n=xnl(H.replace(/^(\S+\s+\S+)\s+DAN\s+\S+\s+\S+\s+(\S+)$/,'$1 $2'));S=D.filter(x=>xnl(x.l)===n)}
+  if(S.length)return {hd:H,l:most(S.map(x=>x.l)),w:'',st:most(S.map(x=>x.st)),lc:most(S.map(x=>x.lc))};
+  const st=(H.match(new RegExp('\\b('+WA_ST.join('|')+')\\b'))||[])[1]||'';
+  return {hd:H,l:H.replace(/\b\w+/g,v=>WA_ST.includes(v)||/^(SP|SPU|WPS|WTP|PPP|PPTJ|BPU|FWKO|KM)$/.test(v)?v:v.charAt(0)+v.slice(1).toLowerCase()),w:'',st,lc:/^(SP|SPU)\b/.test(H)?'Oil Plant':/WORKSHOP/.test(H)?'Workshop':/BEAM|SUMUR/.test(H)?'Sumur':'Utilities Plant'}}
+function waEq(t){t=String(t);
+  if(/\bBPU\b|beam\s*pump/i.test(t))return 'Beam Pumping Unit';
+  if(/genset|\bGEG\b|\bDEG\b|generator/i.test(t))return /diesel|cummins|perkins|isuzu|yanmar|\bD3\d{3}/i.test(t)?'Diesel Engine Generator':'Gas Engine Generator';
+  if(/compressor|kompresor/i.test(t))return 'Air Compressor';
+  if(/\b(pompa|pump)\b/i.test(t)&&!/^\s*\S*\s*engine\b/i.test(t))return /recipro|plunger|piston|dawson|gardner|ideco|emsco|chalmers|tyler|gaso|MK-?300|jaffa|national|wheatley/i.test(t)?'Pompa Reciprocating':'Pompa Centrifugal';
+  if(/engine|prime mover|welding/i.test(t))return /diesel|deutz|cummins|perkins|\bD3\d{3}/i.test(t)?'Diesel Engine':'Engine Prime Mover';
+  return 'Lainnya'}
+function waTy(t){t=String(t);if(/^(support|mobilisasi|demobilisasi|loading|pengiriman|persiapan)\b/i.test(t))return 'Support Activity';
+  if(/^(lanjutan\s+)?(TOH|GOH|IOH|overhaul|instalasi baru|modifikasi|fabrikasi)\b/i.test(t))return 'Small Project';
+  if(/^(lanjutan\s+)?PdM\b|predictive|vibration|vibrasi/i.test(t))return 'Predictive Maintenance';
+  if(/^(lanjutan\s+)?(CM|perbaikan|troubleshoot\w*|repair|penggantian)\b|\bdan CM\b/i.test(t))return 'Corrective Maintenance';
+  if(/^(lanjutan\s+)?(PM|cek rutin|pengecekan|inspeksi|inspection|service|servis|greasing|penambahan)\b/i.test(t))return 'Preventive Maintenance';return 'Corrective Maintenance'}
+function waStat(j){const s=String(j.stat||'').toLowerCase();if(/cancel|batal/.test(s))return 'Cancel';if(/continue|progress|lanjut|belum|pending|menunggu|on going|ongoing/.test(s)||(j.pp!=null&&j.pp<100&&!/finish|selesai|close/.test(s)))return 'In Progress';return 'Completed'}
+/* satu pekerjaan hasil baca → baris mentah (format sama seperti baris Excel) */
+function waRow(j,date,base){
+  const L=j.loc,title=j.title,mt=title.replace(/^(lanjutan\s+)?((PM\s*\/\s*)?cek rutin|PM dan CM|PM|CM|PdM|TOH|GOH|IOH|troubleshooting|perbaikan|support\s+\S+(\s+\S+)?\s+(?=BPU|engine|pompa))\s+/i,'').replace(/\s+dan\s+(monitoring|cek)\b.*$/i,'').slice(0,60);
+  const det=[...(j.prob?['Problem: '+j.prob]:[]),...j.info,...j.det];
+  if(j.param.length)det.push('Parameter operasi: '+j.param.join(', '));
+  if(j.stLine)det.push(j.stLine);
+  if(j.backlog.length)det.push('Backlog:',...j.backlog);if(j.note.length)det.push('Note:',...j.note);
+  const stat=j.statE||waStat(j),pp=j.pp!=null?j.pp/100:stat==='Completed'?1:null;
+  return {sub:date,s:date,f:stat==='Completed'?date:'',e:j.e,mt,st:L.st,lc:L.lc,l:L.l,w:L.w,ty:j.ty,t:[title,...j.sn].join('\n'),det:det.join('\n'),stat,pp,nx:j.next.join('\n'),kd:j.kendala.join('\n'),k:base.k||'SWAKELOLA',pic:base.pic||'',ag:j.ag||''}}
+function waRecs(W){const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v):'';
+  const nz=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^0+/,'');
+  return W.jobs.filter(j=>j.on).map(j=>{const x=drxRec(waRow(j,W.date,W),dt);x.hd=j.loc.hd;x.jt=j.title;
+    /* SN yang ditulis di laporan dipakai apa adanya (kalau cocok dengan master, pakai penulisan master) */
+    j.sn.forEach(line=>{const m=line.match(/^(.*?)\bS\.?\s?N\.?\s*[:.]?\s*(.+)$/i);if(!m)return;const lab=m[1].toLowerCase(),v=m[2].trim();
+      const f=/bpu|beam/.test(lab)?'snB':/engine|genset|prime|motor|geg/.test(lab)?'snE':/pump|pompa/.test(lab)?'snP':x.e==='Beam Pumping Unit'?'snB':/engine|generator/i.test(x.e)?'snE':/pompa/i.test(x.e)?'snP':'snE';
+      if(nz(x[f])!==nz(v))x[f]=v});
+    return x})}
+let driWA=null,driTxt='';
+function waRead(txt){const P=waParse(txt);const W={date:P.date||dToday(),pic:(driD&&driD.pic)||'',k:'SWAKELOLA',jobs:P.jobs.map(j=>{const loc=waLoc(j.hd||'LAINNYA',j.well);const all=[j.title,...j.sn,...j.info].join(' ');return {...j,loc,e:waEq(all),ty:waTy(j.title),statE:'',on:true}})};
+  W.jobs.forEach(j=>j.statE=waStat(j));
+  const have=new Set(RAW.map(o=>o.key.replace(/-\d+$/,'')));W.jobs.forEach(j=>{j.dup=false});
+  try{waRecs(W).forEach((x,i)=>{if(have.has(rowBase(x))){W.jobs[i].dup=true;W.jobs[i].on=false}})}catch(_){}
+  return W}
+const WA_EQS=['Beam Pumping Unit','Engine Prime Mover','Gas Engine Generator','Diesel Engine Generator','Diesel Engine','Pompa Reciprocating','Pompa Centrifugal','Air Compressor','Lainnya'];
+const WA_TYS=['Corrective Maintenance','Preventive Maintenance','Predictive Maintenance','Small Project','Support Activity'];
+function drPaste(){
+  const W=driWA;const so=(a,v)=>a.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+  if(!W)return `<div class="card"><h2>Tempel laporan WhatsApp</h2>${flashP()}${driErr?`<p class="err">${esc(driErr)}</p>`:''}
+    <p class="hint">Salin seluruh isi laporan harian dari WhatsApp (mulai dari "LAPORAN PEKERJAAN" sampai pekerjaan terakhir), tempel di sini, lalu tekan Baca laporan. Setiap pekerjaan (🔧) di tiap lokasi (📍) jadi satu entri di Data laporan, lengkap dengan SN, problem, detail, parameter, progress, status, backlog, dan next plan.</p>
+    <textarea id="watxt" rows="12" placeholder="⚙ *LAPORAN PEKERJAAN*&#10;_Jumat, 4 Desember 2026_&#10;&#10;📍 *01 | PPTJ*&#10;🔧 *TOH Engine Genset CAT G3516 No. 10*&#10;_SN. ZBA00682_&#10;*Detail:*&#10;• PJSM&#10;..." style="width:100%;font:13px/1.45 inherit;padding:12px;border:1px solid var(--line);border-radius:12px">${esc(driTxt)}</textarea>
+    <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn" data-waread="1">Baca laporan</button>${driTxt?'<button class="btn lite" data-waclr="1">Kosongkan</button>':''}</div></div>`;
+  const n=W.jobs.filter(j=>j.on).length,nd=W.jobs.filter(j=>j.dup).length;
+  return `<div class="card"><h2>Periksa sebelum disimpan</h2>${driErr?`<p class="err">${esc(driErr)}</p>`:''}
+  <p class="hint">${nf(W.jobs.length)} pekerjaan terbaca${nd?`, ${nf(nd)} sudah ada di data dan tidak dicentang`:''}. Lokasi, equipment, tipe, dan status bisa diubah sebelum disimpan.</p>
+  <div class="addf" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))"><label>Tanggal laporan<input type="date" data-wag="date" value="${esc(W.date)}"></label><label>PIC<input data-wag="pic" value="${esc(W.pic)}" placeholder="Nama PIC"></label><label>Kontraktor<input data-wag="k" value="${esc(W.k)}"></label></div>
+  ${W.jobs.length?`<div class="scroll"><table class="stack"><thead><tr><th></th><th>Pekerjaan</th><th>Lokasi</th><th>Equipment</th><th>Tipe</th><th>Status</th></tr></thead><tbody>${W.jobs.map((j,i)=>`<tr${j.on?'':' style="opacity:.55"'}>
+    <td data-l="Simpan"><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" style="width:20px;height:20px;flex:none" data-wai="${i}" data-wak="on"${j.on?' checked':''}> ${i+1}${j.dup?' <span class="hint">(sudah ada)</span>':''}</label></td>
+    <td data-l="Pekerjaan" class="wapk"><b>${esc(j.title)}</b>${j.sn.length?`<br><span class="hint">${esc(j.sn.join(' · '))}</span>`:''}${j.prob?`<br><span class="hint">Problem: ${esc(j.prob)}</span>`:''}<br><span class="hint">${nf(j.det.length)} poin detail${j.backlog.length?`, ${j.backlog.length} backlog`:''}${j.next.length?`, ${j.next.length} next plan`:''}${j.param.length?', parameter':''}</span></td>
+    <td data-l="Lokasi"><input data-wai="${i}" data-wak="l" value="${esc(j.loc.l)}" list="dri-l" style="width:140px;max-width:100%"><br><span class="hint">${esc(j.loc.hd)}${j.loc.w?' · '+esc(j.loc.w):''} · ${esc(j.loc.st||'—')}</span></td>
+    <td data-l="Equipment"><select data-wai="${i}" data-wak="e" style="max-width:150px">${so(WA_EQS.includes(j.e)?WA_EQS:[j.e,...WA_EQS],j.e)}</select></td>
+    <td data-l="Tipe"><select data-wai="${i}" data-wak="ty" style="max-width:150px">${so(WA_TYS,j.ty)}</select></td>
+    <td data-l="Status"><select data-wai="${i}" data-wak="statE" style="max-width:125px">${so(['In Progress','Completed','Cancel'],j.statE)}</select><br><span class="hint">${[j.stat,j.pp!=null?'Progress '+nf(j.pp)+'%':''].filter(Boolean).map(esc).join(' · ')}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Tidak ada pekerjaan yang terbaca. Pastikan setiap lokasi diawali 📍 dan setiap pekerjaan diawali 🔧, seperti format laporan WhatsApp.</p>'}
+  <datalist id="dri-l">${[...new Set((DR||[]).map(r=>r.l).filter(Boolean))].sort().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+  <div class="row" style="justify-content:flex-start;gap:8px;margin-top:12px;flex-wrap:wrap">${n?`<button class="btn" data-wasave="1"${driBusy?' disabled':''}>${driBusy?'Menyimpan…':`Simpan ${nf(n)} laporan`}</button>`:''}<button class="btn lite" data-waback="1">Ubah teks</button><button class="btn lite" data-wacancel="1">Batal</button></div></div>`}
+async function waSave(){if(!CANED())throw new Error('Hanya admin yang bisa menambah laporan.');if(!IX)throw new Error('Data Daily Report belum selesai dimuat, coba lagi sebentar.');
+  const W=driWA;if(!/^\d{4}-\d{2}-\d{2}$/.test(W.date))throw new Error('Tanggal laporan belum diisi.');
+  const recs=waRecs(W);const have=new Set(RAW.map(o=>o.key.replace(/-\d+$/,'')));const fresh=recs.filter(x=>!have.has(rowBase(x)));
+  if(!fresh.length)throw new Error('Semua pekerjaan yang dicentang sudah ada di data.');
+  await saveDRX({name:'laporan WhatsApp',cols:Object.keys(IX).sort((a,b)=>IX[a]-IX[b]),recs:fresh,fresh,dup:[]});return fresh}
+{
+const P=document.getElementById('pg');
+P.addEventListener('input',e=>{if(e.target.id==='watxt')driTxt=e.target.value});
+P.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.querySelector('#dri')&&driD)driD.open=d.open},true);
+P.addEventListener('change',e=>{const t=e.target;if(!driWA)return;
+  if(t.dataset.wag){driWA[t.dataset.wag]=t.value;return}
+  if(t.dataset.wai!=null){const j=driWA.jobs[+t.dataset.wai],k=t.dataset.wak;if(!j)return;if(k==='on'){j.on=t.checked;show(cur,true)}else if(k==='l')j.loc={...j.loc,l:t.value.trim()};else j[k]=t.value}});
+P.addEventListener('click',e=>{
+  if(e.target.closest('[data-waread]')){const ta=document.getElementById('watxt');driTxt=ta?ta.value:driTxt;driErr='';flash='';
+    if(!driTxt.trim()){driErr='Tempel dulu teks laporan WhatsApp.';show(cur,true);return}
+    if(!DR){driErr='Data Daily Report belum selesai dimuat, coba lagi sebentar.';show(cur,true);return}
+    driWA=waRead(driTxt);if(!driWA.jobs.length){driErr='Tidak ada pekerjaan yang terbaca. Pastikan setiap lokasi diawali 📍 dan setiap pekerjaan diawali 🔧.';driWA=null}show(cur,true);return}
+  if(e.target.closest('[data-waclr]')){driTxt='';driErr='';show(cur,true);return}
+  if(e.target.closest('[data-waback]')){driWA=null;driErr='';show(cur,true);return}
+  if(e.target.closest('[data-wacancel]')){driWA=null;driTxt='';driErr='';show(cur,true);return}
+  const sv=e.target.closest('[data-wasave]');if(sv&&!driBusy){driBusy=true;driErr='';show(cur,true);
+    waSave().then(L=>{driBusy=false;const d=driWA.date;driWA=null;driTxt='';flash=`${nf(L.length)} pekerjaan dari laporan ${fmtD(d)} tersimpan di Data laporan.`;show(cur,true);scrollTo({top:0,behavior:'smooth'})})
+    .catch(er=>{driBusy=false;driErr='Gagal menyimpan: '+(er.message||er);show(cur,true)})}
+});
+}
 function drInput(){
   if(!driD)driD=driNew();const v=k=>esc(driD[k]??'');
   const ops=(k,base=[])=>[...new Set([...base,...(DR||[]).map(r=>r[k])].filter(z=>z&&z!=='—'))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true}));
@@ -2695,8 +2822,8 @@ function drInput(){
   const ta=(k,lab,rows,ph,req)=>`<label style="grid-column:1/-1">${lab}<textarea name="${k}" rows="${rows}"${req?' required':''} placeholder="${ph}" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px">${v(k)}</textarea></label>`;
   const ip=(k,lab,ph,req,type='text')=>`<label>${lab}<input name="${k}" type="${type}" value="${v(k)}"${type==='text'?` list="dri-${k}" autocomplete="off"`:''}${ph?` placeholder="${ph}"`:''}${req?' required':''}></label>`;
   const H=t=>`<h3 style="grid-column:1/-1;margin:6px 0 0;font-size:15px">${t}</h3>`;
-  return `<div class="card"><h2>Tambah laporan harian</h2>${flashP()}${driErr?`<p class="err">${esc(driErr)}</p>`:''}
-  <p class="hint">Isi satu pekerjaan per formulir, sama seperti satu baris di sheet Mechanical Rotary. Kategori, unit, merk, tipe, dan SN diisi otomatis dari teks dan data equipment, persis seperti upload Excel. Isian tersimpan sementara di perangkat ini sampai dikirim.</p>
+  return drPaste()+`<details class="card" style="margin-top:16px"${driD&&driD.open?' open':''}><summary style="cursor:pointer;font-weight:700;font-size:16px">Isi manual satu pekerjaan</summary>
+  <p class="hint" style="margin-top:10px">Isi satu pekerjaan per formulir, sama seperti satu baris di sheet Mechanical Rotary. Kategori, unit, merk, tipe, dan SN diisi otomatis dari teks dan data equipment, persis seperti upload Excel. Isian tersimpan sementara di perangkat ini sampai dikirim.</p>
   <form class="addf" id="dri" autocomplete="off">
   ${H('Waktu')}
   ${ip('sub','Tanggal laporan *','',true,'date')}${ip('s','Mulai','',false,'date')}${ip('f','Selesai','',false,'date')}
@@ -2716,7 +2843,7 @@ function drInput(){
   ${ta('kd','Kendala',2,'Kosongkan bila tidak ada')}${ta('nx','Next action',2,'Rencana tindak lanjut')}
   <div class="drib" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit"${driBusy?' disabled':''}>${driBusy?'Menyimpan…':'Simpan laporan'}</button><button class="btn lite" type="button" data-drireset="1">Kosongkan form</button></div>
   ${dl('e',[])}${dl('mt',[])}${dl('st',[])}${dl('l',[])}${dl('w',[])}${dl('pg',['Pekerjaan Selesai','On Progress Pekerjaan','Penyusunan RAB','Penyusunan SPK','Survey'])}${dl('k',['SWAKELOLA'])}${dl('pic',[])}
-  </form></div>`}
+  </form></details>`}
 async function driSubmit(){
   if(!CANED())throw new Error('Hanya admin yang bisa menambah laporan.');
   if(!IX)throw new Error('Data Daily Report belum selesai dimuat, coba lagi sebentar.');
