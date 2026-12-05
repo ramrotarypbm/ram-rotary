@@ -147,6 +147,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .pill.r{background:#fde8e6;color:#c0392b}
 .addf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;align-items:end;margin-bottom:12px;padding:16px;border-radius:12px;background:var(--blue-s)}
 .addf .btn{width:100%}
+.addf .drib .btn{width:auto;flex:1 1 180px}
 .ac{position:relative;display:block}.ac>input{width:100%}
 .acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.16);max-height:300px;overflow:auto;padding:4px}
 .acl[hidden]{display:none}
@@ -2593,6 +2594,12 @@ function xsn(x){const M=(MDR||{}).sn||[];const tt=['mt','t','jt','u'].map(k=>Str
   for(const c of 'epb'){if(out[c])continue;let cand=M.filter(m=>m[0]===loc&&m[1]===c);const all=cand.length;if(n)cand=cand.filter(m=>m[2]===n);if(cand.length===1&&(n||all===1))out[c]=cand[0][3]}
   return [out.e,out.p,out.b]}
 const XH={'subfungsi ram':'sf','subfungsi':'sf','equipment name':'e','manufacture and type':'mt','structure':'st','location category':'lc','location':'l','well location':'w','maintenance type':'ty','title of work':'t','information detail':'det','start':'s','finish':'f','status':'stat','progress':'pg','progress (%)':'pp','kendala':'kd','next action':'nx','kontraktor':'k','pic':'pic','tanggal submit daily report':'sub','tipe anggaran':'ag','anggaran':'ag'};
+/* satu baris Daily Report (dari Excel atau form input) diolah jadi entri yang sama persis */
+function drxRec(R,dt){
+    const d=dt(R.sub)||dt(R.s),t=titleMain(R.t);let stat=xcl(R.stat);stat=stat?stat.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):'';if(stat==='In progress')stat='In Progress';
+    const x={m:d?mIdx(d):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:'',u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};x.c=probOf(x);agOH(x);
+    [x.pf,x.pk,x.pt]=xpump(x);[x.snE,x.snP,x.snB]=xsn(x);
+    return x}
 async function parseDRX(buf,name){
   const X=await loadLib('lib/xlsx.full.min.js','XLSX');
   const wb=X.read(buf,{type:'array'});
@@ -2610,10 +2617,7 @@ async function parseDRX(buf,name){
   for(let i=hr+1;i<A.length;i++){const r=A[i]||[];const R={};for(const k in H)R[k]=r[H[k]];
     if(!xcl(R.t)&&!xcl(R.det))continue;
     if(xcl(R.sf)&&!/rotary/i.test(xcl(R.sf)))continue;   // hanya subfungsi Mechanical Rotary
-    const d=dt(R.sub)||dt(R.s),t=titleMain(R.t);let stat=xcl(R.stat);stat=stat?stat.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):'';if(stat==='In progress')stat='In Progress';
-    const x={m:d?mIdx(d):'',d,s:dt(R.s),f:dt(R.f),e:xcl(R.e)||'—',mt:xcl(R.mt).slice(0,60),st:xcl(R.st),lc:xcl(R.lc),l:xcl(R.l),w:xcl(R.w),ty:xcl(R.ty)||'—',t,det:xml(R.det),stat:stat||'—',pg:xcl(R.pg),k:xcl(R.k),pic:xcl(R.pic),c:'',u:xunit(R,t),hd:xhead(R),jt:xjob(R.t),nx:xml(R.nx),kd:xml(R.kd),pp:typeof R.pp==='number'?R.pp:null,ag:xcl(R.ag).toUpperCase()};x.c=probOf(x);agOH(x);
-    [x.pf,x.pk,x.pt]=xpump(x);[x.snE,x.snP,x.snB]=xsn(x);
-    recs.push(x)}
+    recs.push(drxRec(R,dt))}
   const cols=Object.keys(IX).sort((a,b)=>IX[a]-IX[b]);
   const have={};RAW.forEach(R=>{const b=R.key.replace(/-\d+$/,'');have[b]=(have[b]||0)+1});
   const cnt={};const fresh=[],dup=[];
@@ -2678,14 +2682,74 @@ P.addEventListener('click',e=>{
   const ls=e.target.closest('[data-lhsave]');if(ls){const v=document.getElementById('lht').value;lhEdit=false;calSaveList([[lhKey(),{txt:v}]]).then(()=>{flash='Teks laporan tersimpan.';show(cur,true)}).catch(er=>alertEd(er));return}
 });
 }
+/* ---------- Form input laporan harian (alternatif selain upload Excel) ---------- */
+const DRI_K='ram-dri-draft',dToday=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
+let driD=(()=>{try{return JSON.parse(localStorage.getItem(DRI_K)||'null')}catch(_){return null}})(),driErr='',driBusy=false;
+const driNew=()=>({sub:dToday(),s:dToday(),f:'',e:'',mt:'',st:'',lc:'',l:'',w:'',ty:'',ag:'',t:'',det:'',stat:'In Progress',pg:'',pp:'',kd:'',nx:'',k:'SWAKELOLA',pic:(typeof user!=='undefined'&&user&&user.name&&user.name!=='Pengguna')?user.name:''});
+function driSaveDraft(){try{localStorage.setItem(DRI_K,JSON.stringify(driD))}catch(_){}}
+function drInput(){
+  if(!driD)driD=driNew();const v=k=>esc(driD[k]??'');
+  const ops=(k,base=[])=>[...new Set([...base,...(DR||[]).map(r=>r[k])].filter(z=>z&&z!=='—'))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true}));
+  const dl=(k,base)=>`<datalist id="dri-${k}">${ops(k,base).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+  const sel=(k,list,blank)=>`<select name="${k}">${blank!=null?`<option value="">${blank}</option>`:''}${list.map(o=>`<option${o===driD[k]?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const ta=(k,lab,rows,ph,req)=>`<label style="grid-column:1/-1">${lab}<textarea name="${k}" rows="${rows}"${req?' required':''} placeholder="${ph}" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px">${v(k)}</textarea></label>`;
+  const ip=(k,lab,ph,req,type='text')=>`<label>${lab}<input name="${k}" type="${type}" value="${v(k)}"${type==='text'?` list="dri-${k}" autocomplete="off"`:''}${ph?` placeholder="${ph}"`:''}${req?' required':''}></label>`;
+  const H=t=>`<h3 style="grid-column:1/-1;margin:6px 0 0;font-size:15px">${t}</h3>`;
+  return `<div class="card"><h2>Tambah laporan harian</h2>${flashP()}${driErr?`<p class="err">${esc(driErr)}</p>`:''}
+  <p class="hint">Isi satu pekerjaan per formulir, sama seperti satu baris di sheet Mechanical Rotary. Kategori, unit, merk, tipe, dan SN diisi otomatis dari teks dan data equipment, persis seperti upload Excel. Isian tersimpan sementara di perangkat ini sampai dikirim.</p>
+  <form class="addf" id="dri" autocomplete="off">
+  ${H('Waktu')}
+  ${ip('sub','Tanggal laporan *','',true,'date')}${ip('s','Mulai','',false,'date')}${ip('f','Selesai','',false,'date')}
+  ${H('Equipment & lokasi')}
+  ${ip('e','Equipment *','mis. Pompa Reciprocating',true)}${ip('mt','Merk & tipe','mis. Gardner Denver FXZ-172 SN 511656')}
+  ${ip('st','Struktur','mis. TLJ')}<label>Kategori lokasi${sel('lc',ops('lc',['Oil Plant','Sumur','Utilities Plant','Workshop','Fasilitas Umum']).filter(z=>z!=='TLJ'),'—')}</label>
+  ${ip('l','Lokasi *','mis. SP 6 TLJ',true)}${ip('w','Sumur / well','mis. TLJ-152')}
+  ${H('Pekerjaan')}
+  <label>Tipe maintenance *${sel('ty',ops('ty',['Corrective Maintenance','Preventive Maintenance','Predictive Maintenance','Small Project','Support Activity']),'Pilih…').replace('<select','<select required')}</label>
+  <label>Tipe anggaran${sel('ag',['ABO','ABI'],'—')}</label>
+  ${ta('t','Judul pekerjaan (Title of work) *',3,'mis. Perbaikan kebocoran packing Oil Transfer Pump No. 2',true)}
+  ${ta('det','Detail informasi',6,'Uraian pekerjaan yang dilakukan, temuan, part yang diganti…')}
+  ${H('Status & tindak lanjut')}
+  <label>Status${sel('stat',['In Progress','Completed','Cancel'])}</label>
+  ${ip('pg','Progress','mis. Pekerjaan Selesai')}${ip('pp','Progress (%)','0–100',false,'number').replace('type="number"','type="number" min="0" max="100" step="1" inputmode="numeric"')}
+  ${ip('k','Kontraktor','SWAKELOLA')}${ip('pic','PIC','Nama PIC')}
+  ${ta('kd','Kendala',2,'Kosongkan bila tidak ada')}${ta('nx','Next action',2,'Rencana tindak lanjut')}
+  <div class="drib" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit"${driBusy?' disabled':''}>${driBusy?'Menyimpan…':'Simpan laporan'}</button><button class="btn lite" type="button" data-drireset="1">Kosongkan form</button></div>
+  ${dl('e',[])}${dl('mt',[])}${dl('st',[])}${dl('l',[])}${dl('w',[])}${dl('pg',['Pekerjaan Selesai','On Progress Pekerjaan','Penyusunan RAB','Penyusunan SPK','Survey'])}${dl('k',['SWAKELOLA'])}${dl('pic',[])}
+  </form></div>`}
+async function driSubmit(){
+  if(!CANED())throw new Error('Hanya admin yang bisa menambah laporan.');
+  if(!IX)throw new Error('Data Daily Report belum selesai dimuat, coba lagi sebentar.');
+  const D=driD,dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v):'';
+  if(!dt(D.sub))throw new Error('Tanggal laporan wajib diisi.');
+  for(const [k,n] of [['e','Equipment'],['l','Lokasi'],['ty','Tipe maintenance'],['t','Judul pekerjaan']])if(!String(D[k]||'').trim())throw new Error(n+' wajib diisi.');
+  if(dt(D.f)&&dt(D.s)&&D.f<D.s)throw new Error('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+  const pp=String(D.pp).trim()===''?null:Math.max(0,Math.min(100,+D.pp))/100;
+  const R={...D,pp:pp==null||isNaN(pp)?null:pp};
+  const x=drxRec(R,dt);
+  if(RAW.some(o=>o.key.replace(/-\d+$/,'')===rowBase(x)))throw new Error('Laporan yang sama persis (tanggal, judul, lokasi, detail) sudah ada.');
+  const cols=Object.keys(IX).sort((a,b)=>IX[a]-IX[b]);
+  await saveDRX({name:'form input',cols,recs:[x],fresh:[x],dup:[]});
+  return x}
+{
+const P=document.getElementById('pg');
+const upd=e=>{const f=e.target.form;if(!f||f.id!=='dri'||!e.target.name)return;driD[e.target.name]=e.target.value;driSaveDraft()};
+P.addEventListener('input',upd);P.addEventListener('change',upd);
+P.addEventListener('click',e=>{if(!e.target.closest('[data-drireset]'))return;driD=driNew();driErr='';flash='';driSaveDraft();show(cur,true)});
+P.addEventListener('submit',e=>{if(e.target.id!=='dri')return;e.preventDefault();e.stopPropagation();if(driBusy)return;
+  [...e.target.elements].forEach(el=>{if(el.name)driD[el.name]=el.value});driErr='';flash='';driBusy=true;show(cur,true);
+  driSubmit().then(x=>{driBusy=false;const keep={sub:driD.sub,pic:driD.pic,k:driD.k};driD={...driNew(),...keep};driSaveDraft();
+    flash=`Laporan "${tidyTitle(x.jt||x.t)}" (${fmtD(x.d)}, ${x.l}) tersimpan dan sudah masuk ke Data laporan.`;show(cur,true);scrollTo({top:0,behavior:'smooth'})})
+  .catch(er=>{driBusy=false;driErr='Gagal menyimpan: '+(er.message||er);show(cur,true)})},true);
+}
 function drView(){
   if(drErr)return `<div class="card"><p class="empty">${esc(drErr)}</p></div>`;
   if(!DR){loadDR();return `<div class="card"><p class="empty">Memuat data Daily Report…</p></div>`}
   const B=drBase();
-  const tabs=[['tren','Ringkasan & tren'],['ulang','Kejadian berulang'],['data','Data laporan'],['harian','Laporan harian'],...(CANED()?[['upload',matchMedia('(max-width:860px)').matches?'Kamus ejaan':'Upload Excel & kamus']]:[])];if(drTab==='upload'&&!CANED())drTab='tren';
+  const tabs=[['tren','Ringkasan & tren'],['ulang','Kejadian berulang'],['data','Data laporan'],['harian','Laporan harian'],...(CANED()?[['input','Tambah laporan'],['upload',matchMedia('(max-width:860px)').matches?'Kamus ejaan':'Upload Excel & kamus']]:[])];if((drTab==='upload'||drTab==='input')&&!CANED())drTab='tren';
   return `<p class="hint" style="margin:-12px 0 14px">Sumber: sheet Mechanical Rotary, Daily Report Mekanikal ${(()=>{let a='9',b='0';DR.forEach(x=>{if(x.d<a)a=x.d;if(x.d>b)b=x.d});const m=d=>DMF[+d.slice(5,7)-1]+' '+d.slice(0,4);return a.slice(0,7)===b.slice(0,7)?m(a):m(a).replace(' '+a.slice(0,4),a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(0,4))+'–'+m(b)})()} (${nf(DR.length)} entri).</p>
   ${drFilters()}<div class="tabs chips" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-drt="${k}" class="${k===drTab?'on':''}">${t}</button>`).join('')}</div>
-  ${drTab==='tren'?drTrend(B):drTab==='ulang'?drRepeat(B):drTab==='harian'?drDaily():drTab==='upload'?drUpload():drData(B)}`;
+  ${drTab==='tren'?drTrend(B):drTab==='ulang'?drRepeat(B):drTab==='harian'?drDaily():drTab==='upload'?drUpload():drTab==='input'?drInput():drData(B)}`;
 }
 
 /* ---------- Pompa & Engine dari Daily Report ---------- */
@@ -3928,7 +3992,8 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   function mFRef(){const l=$('#mxlist');if(!l)return;l.innerHTML=mRepRows();const c=$('#pg .mx-chips');if(c)c.innerHTML=mRepChips();const a=$('#mxfact');if(a)a.innerHTML=mFBar();const b=$('#pg [data-mxflt]');if(b){const k=mFAct().length;b.classList.toggle('on',k>0);b.innerHTML=mFIco+'Filter'+(k?`<i>${k}</i>`:'')}}
   const mFIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
   function mRep(){if(!DR&&!drErr)loadDR();
-    return `<div class="mx-seg"><button type="button" class="${MX.r==='list'?'on':''}" data-mxr="list">Laporan</button><button type="button" class="${MX.r==='ana'?'on':''}" data-mxr="ana">Analisis lengkap</button></div>
+    return `<div class="mx-seg"><button type="button" class="${MX.r==='list'?'on':''}" data-mxr="list">Laporan</button><button type="button" class="${MX.r==='ana'?'on':''}" data-mxr="ana">Analisis lengkap</button>${CANED()?`<button type="button" class="${MX.r==='add'?'on':''}" data-mxr="add">+ Tambah</button>`:''}</div>
+    ${MX.r==='add'&&CANED()?(DR?drInput():'<p class="empty">Memuat data Daily Report…</p>'):''}
     ${MX.r==='list'?`<div class="mx-sbar"><label class="mx-search">${IC.search}<input id="mxq" type="search" placeholder="Cari unit, lokasi, mekanik" autocomplete="off" value="${esc(MX.q)}"></label><button type="button" class="mx-fbtn${mFAct().length?' on':''}" data-mxflt aria-label="Filter lengkap">${mFIco}Filter${mFAct().length?`<i>${mFAct().length}</i>`:''}</button></div><div class="mx-fact" id="mxfact">${mFBar()}</div><div class="mx-chips">${mRepChips()}</div><div id="mxlist">${mRepRows()}</div>`:''}`;
   }
   function mDetail(k){const x=(DR||[]).find(r=>r.key===k);if(!x)return;const T=tyOf(x);
