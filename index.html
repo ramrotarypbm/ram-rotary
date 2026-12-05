@@ -628,6 +628,9 @@ select.sps{min-width:175px}
  .mx-rep .ttl{font-weight:700;color:var(--head);font-size:14.5px;line-height:1.35}
  .mx-rep .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);min-width:0}
  .mx-rep .meta span:last-child{margin-left:auto}
+ .mx-rep .meta>span:not(.mx-av){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .mx-rep .meta>span:nth-child(2){flex:0 1 auto;max-width:48%}
+ .mx-rep .meta>span.un{flex:1 1 0;text-align:right}
  .mx-av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none}
  .mx-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.02em;flex:none}
  .mx-ag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#7a5a12;background:#f6ecd4;flex:none}
@@ -2158,7 +2161,7 @@ function snFix(o,fromText){const S=snMaster();const w0=o.sn;delete o._snw;const 
     o.sn=''}
   const f=snFind(o,S,cls);if(f)o.sn=f}
 /* satu laporan untuk beberapa unit ("No. 01 dan No. 03", "No. 1, 2 & 4"): semua SN dicari, bukan hanya unit pertama */
-const MULTI_NO=/\b(?:No\.?|#)\s*0?(\d{1,2})((?:\s*(?:,|&|\+|\/|\bdan\b)\s*(?:No\.?\s*|#\s*)?0?\d{1,2}\b)+)/i;
+const MULTI_NO=/\b(?:No\.?|#)\s*0?(\d{1,2})((?:\s*(?:,|&|\+|\/|\bdan\b|\bke\b|\bs\.?d\.?\b|\bsampai\b)\s*(?:No\.?\s*|#\s*)?0?\d{1,2}\b)+)/i;
 function snMulti(o){delete o.sns;const cls=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2==='mnr')?'e':o.k2?'p':'';if(!cls)return;
   const txt=[o.jt,o.t,o.mt].map(v=>String(v||'')).find(v=>MULTI_NO.test(v));const S=snMaster();
   const L=[];const add=v=>{if(v&&!L.some(z=>snKey0(z)===snKey0(v)))L.push(v)};
@@ -2168,6 +2171,9 @@ function snMulti(o){delete o.sns;const cls=o.k2==='bpu'?'b':(o.k2==='cat'||o.k2=
   /* beberapa SN ditulis langsung (mis. "SN. 7DB01732 & 7DB01288" atau dua baris SN) */
   const tx=[o.jt,o.t,o.mt].join('\n');const found=[...tx.matchAll(SNTX)].map(m=>m[2].replace(/[.\-\/]+$/,''));
   if(found.length>1&&S)found.forEach(v=>{const mm=S.by.get(snKey0(v));if(mm&&(!mm.c||mm.c===cls))add(mm.u.sn)});
+  /* baris "No. 02 SN. 239328" di detail */
+  {const nos=[];for(const m of String(o.det||'').slice(0,800).matchAll(/(?:^|\n)[\s•\-*]*No\.?\s*0?(\d{1,2})\s*[-:,]?\s*S\.?\s?N\.?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\/.]{1,18}[A-Z0-9])/gi)){const mm=S&&S.by.get(snKey0(m[2]));add(mm?mm.u.sn:m[2]);nos.push(+m[1])}
+    if(nos.length>1&&!(o.no||'').includes('&'))o.no=' No. '+[...new Set(nos)].map(n=>pad(n)).join(' & ')}
   if(L.length>1){if(!o.sn||!L.some(z=>snKey0(z)===snKey0(o.sn)))o.sn=L[0];o.sns=[o.sn,...L.filter(z=>snKey0(z)!==snKey0(o.sn))]}}
 const snAll=x=>x.sns&&x.sns.length>1?x.sns:x.sn?[x.sn]:[];
 /* penulisan SN di judul/detail dibetulkan sesuai data equipment (tampilan saja, data asli di database tidak diubah) */
@@ -2576,7 +2582,7 @@ const HDRX=/^[.\d\s;)]*(lokasi\b|sp[ugi]?\s|spu\b|wps\b|wtp\b|workshop\b|meterin
 const isHd=s=>{s=String(s||'').trim();return /^job\s*:/i.test(s)||(s.length<=32&&HDRX.test(s)&&!/:\s*\S{3}/.test(s))};
 function xjob(t){let L=xtl(t);if(L.length>=2&&(L[0].endsWith(':')||isHd(L[0])))L=L.slice(1);return xstrip(xstrip((L[0]||'').replace(/^[*\-•> ]+/,'').trim(),' :'),' ').trim()}
 /* merek & model pompa (sama seperti olahan data awal) */
-const XBR=[['Emsco',/emsco|\bD\s?[-.]?\s?2[25]5\b/i],['Gardner Denver',/gardne?r|gardener|\bGD\b|\bFX[ZXDN]\b|FX[ZXD][- ]?\d|GD-?200T|\bQAF\b|FXGC/i],['Dawson Downie',/dawson|d\.?\s?d[ao]wnie|\bhdcp\b/i],['IDP',/\bIDP\b|4\s?x\s?11/i],['Torishima',/to?h?ri?shima|thorisima|torisima|\bMMK\b|ETA[- ]?N/i],['KSB',/\bKSB\b/i],['Ebara',/ebb?ara/i],['Jaffa',/jaffa/i],['Ideco',/ideco|\bMM\s?200\b/i],['National',/national|\bNOV\b|J375|J-?165|SP50100/i],['Mudking',/mud\s?king|\bMKP?R?[- ]?P?300|MK300/i],['Rotor',/\brotor\b|DRFY/i],['Elite',/\belite\b/i],['Shin-Shin',/shin[- ]?shin/i],['Teco',/\bteco\b/i],['Goulds',/gou?ld(s)?\s?pump|gould/i],['Allis Chalmers',/allis|a\.\s?chalmers?/i],['H Tyler',/tyler/i],['Andritz',/andritz/i],['Gaso',/\bgaso\b/i],['Werkspoor',/werkspo/i]];
+const XBR=[['Emsco',/emsco|\bD\s?[-.]?\s?2[25]5\b/i],['Gardner Denver',/gardne?r|gardener|\bGD\b|\bFX[ZXDN]\b|FX[ZXD][- ]?\d|GD-?200T|\bQAF\b|FXGC/i],['Dawson Downie',/dawson|d\.?\s?d[ao]wnie|\bhdcp\b/i],['IDP',/\bIDP\b|4\s?x\s?11|ingersoll[\s-]*dresser/i],['Torishima',/to?h?ri?shima|thorisima|torisima|\bMMK\b|ETA[- ]?N/i],['KSB',/\bKSB\b/i],['Ebara',/ebb?ara/i],['Jaffa',/jaffa/i],['Ideco',/ideco|\bMM\s?200\b/i],['National',/national|\bNOV\b|J375|J-?165|SP50100/i],['Mudking',/mud\s?king|\bMKP?R?[- ]?P?300|MK300/i],['Rotor',/\brotor\b|DRFY/i],['Elite',/\belite\b/i],['Shin-Shin',/shin[- ]?shin/i],['Teco',/\bteco\b/i],['Goulds',/gou?ld(s)?\s?pump|gould/i],['Allis Chalmers',/allis|a\.\s?chalmers?/i],['H Tyler',/tyler/i],['Andritz',/andritz/i],['Gaso',/\bgaso\b/i],['Werkspoor',/werkspo/i]];
 function xmodel(b,t){const T=t.toUpperCase();let g;
   if(b==='Emsco')return 'D225';
   if(b==='Gardner Denver'){g=T.match(/\b(FX[ZXD])\s?-?\s?(172|200)\b/);if(!g&&/\bGD\s?-?\s?172\b/.test(T))return 'FXZ-172';if(!g&&/\bFXX\b/.test(T))return 'FXX';if(g)return g[1]+'-'+g[2];if(/GD\s?-?\s?200\s?T/.test(T))return 'GD200T';g=T.match(/\b(FXGC|QAF)\b/);return g?g[1]:''}
@@ -4121,7 +4127,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
     L=L.slice().sort(drSort);
     if(!L.length)return '<p class="mx-empty">Tidak ada laporan yang cocok.</p>';
     let h='',last='';L.slice(0,MX.n).forEach(x=>{if(x.d!==last){last=x.d;h+=`<div class="mx-day">${esc(dayLbl(x.d))}</div>`}const T=tyOf(x);
-      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(locW(x)||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div>${x.c&&x.c!=='Lainnya'?`<div class="mx-pb${PB_WORK.some(w=>w[0]===x.c)?' wk':''}">${esc(x.c)}</div>`:''}<div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span>${esc(unitOf(x))}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
+      h+=`<button type="button" class="mx-rep" data-mxrep="${esc(x.key)}"><div class="top"><span class="mx-tag ${T[1]}">${esc(T[0])}</span>${stOf(x)}${x.ag?`<span class="mx-ag">${esc(x.ag)}</span>`:''}<span class="loc">${esc(locW(x)||x.st||'')}</span></div><div class="ttl">${esc(ttlOf(x))}</div>${x.c&&x.c!=='Lainnya'?`<div class="mx-pb${PB_WORK.some(w=>w[0]===x.c)?' wk':''}">${esc(x.c)}</div>`:''}<div class="meta"><span class="mx-av" style="background:${avc(x.pic)}">${esc(ini(x.pic))}</span><span>${esc(x.pic||'—')}</span><span class="un">${(()=>{const u=unitOf(x),tl=String(ttlOf(x)).toLowerCase();return u.length>22&&tl.includes(u.toLowerCase())?'':esc(u)})()}</span></div>${(()=>{const v=ppOf(x);return v!=null&&x.stat!=='Completed'?`<div class="mx-ppr">${ppBar(v)}<b>${Math.round(v*100)}%</b></div>`:''})()}</button>`});
     if(L.length>MX.n)h+=`<button type="button" class="mx-load" data-mxmore>Muat lebih banyak (${nf(L.length-MX.n)} lagi)</button>`;
     return h;
   }
