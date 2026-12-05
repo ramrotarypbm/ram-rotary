@@ -5,7 +5,7 @@
    - Background Sync 'ram-sync': perubahan yang dibuat saat offline diunggah begitu HP online,
      walau aplikasi tertutup (Android/Chrome). Di iPhone diunggah saat aplikasi dibuka lagi.
    Naikkan VERSI kalau ingin memaksa semua HP membuang cache lama. */
-const VERSI = 'ram-rotary-v3';
+const VERSI = 'ram-rotary-v4';
 const INTI = [
   './',
   'config.js',
@@ -15,7 +15,12 @@ const INTI = [
   'icon-192.png',
   'apple-touch-icon.png',
   'phr-logo.png',
-  'phr-logo-t.png'
+  'phr-logo-t.png',
+  'fonts/pjs-400.woff2',
+  'fonts/pjs-500.woff2',
+  'fonts/pjs-600.woff2',
+  'fonts/pjs-700.woff2',
+  'fonts/pjs-800.woff2'
 ];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
