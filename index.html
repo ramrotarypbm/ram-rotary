@@ -2773,6 +2773,8 @@ function waTy(t){t=String(t);if(/^(support|mobilisasi|demobilisasi|loading|pengi
   if(/^(lanjutan\s+)?PdM\b|predictive|vibration|vibrasi/i.test(t))return 'Predictive Maintenance';
   if(/^(lanjutan\s+)?(CM|perbaikan|troubleshoot\w*|repair|penggantian)\b|\bdan CM\b/i.test(t))return 'Corrective Maintenance';
   if(/^(lanjutan\s+)?(PM|cek rutin|pengecekan|inspeksi|inspection|service|servis|greasing|penambahan)\b/i.test(t))return 'Preventive Maintenance';return 'Corrective Maintenance'}
+/* tipe anggaran otomatis: TOH/GOH/IOH/overhaul = ABI, selain itu ABO (pola data laporan sebelumnya) */
+const agAuto=t=>OH_RE.test(String(t||''))?'ABI':'ABO';
 function waStat(j){const s=String(j.stat||'').toLowerCase();if(/cancel|batal/.test(s))return 'Cancel';if(/continue|progress|lanjut|belum|pending|menunggu|on going|ongoing/.test(s)||(j.pp!=null&&j.pp<100&&!/finish|selesai|close/.test(s)))return 'In Progress';return 'Completed'}
 /* satu pekerjaan hasil baca → baris mentah (format sama seperti baris Excel) */
 function waRow(j,date,base){
@@ -2793,7 +2795,7 @@ function waRecs(W){const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(
     return x})}
 let driWA=null,driTxt='';
 function waRead(txt){const P=waParse(txt);const W={date:P.date||dToday(),k:'SWAKELOLA',jobs:P.jobs.map(j=>{const loc=waLoc(j.hd||'LAINNYA',j.well);j.pic=locPic(loc.l,loc.st);const all=[j.title,...j.sn,...j.info].join(' ');return {...j,loc,e:waEq(all),ty:waTy(j.title),statE:'',on:true}})};
-  W.jobs.forEach(j=>j.statE=waStat(j));
+  W.jobs.forEach(j=>{j.statE=waStat(j);j.ag=agAuto(j.title+' '+j.loc.hd+' '+j.info.join(' '))});
   const have=new Set(RAW.map(o=>o.key.replace(/-\d+$/,'')));W.jobs.forEach(j=>{j.dup=false});
   try{waRecs(W).forEach((x,i)=>{if(have.has(rowBase(x))){W.jobs[i].dup=true;W.jobs[i].on=false}})}catch(_){}
   return W}
@@ -2807,15 +2809,15 @@ function drPaste(){
     <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn" data-waread="1">Baca laporan</button>${driTxt?'<button class="btn lite" data-waclr="1">Kosongkan</button>':''}</div></div>`;
   const n=W.jobs.filter(j=>j.on).length,nd=W.jobs.filter(j=>j.dup).length;
   return `<div class="card"><h2>Periksa sebelum disimpan</h2>${driErr?`<p class="err">${esc(driErr)}</p>`:''}
-  <p class="hint">${nf(W.jobs.length)} pekerjaan terbaca${nd?`, ${nf(nd)} sudah ada di data dan tidak dicentang`:''}. Lokasi, PIC (otomatis sesuai lokasi), equipment, tipe, dan status bisa diubah sebelum disimpan.</p>
+  <p class="hint">${nf(W.jobs.length)} pekerjaan terbaca${nd?`, ${nf(nd)} sudah ada di data dan tidak dicentang`:''}. Lokasi, PIC (otomatis sesuai lokasi), equipment, tipe, tipe anggaran (otomatis: TOH/GOH/IOH = ABI, lainnya ABO), dan status bisa diubah sebelum disimpan.</p>
   <div class="addf" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))"><label>Tanggal laporan<input type="date" data-wag="date" value="${esc(W.date)}"></label><label>Kontraktor<input data-wag="k" value="${esc(W.k)}"></label></div>
-  ${W.jobs.length?`<div class="scroll"><table class="stack"><thead><tr><th></th><th>Pekerjaan</th><th>Lokasi</th><th>PIC</th><th>Equipment</th><th>Tipe</th><th>Status</th></tr></thead><tbody>${W.jobs.map((j,i)=>`<tr${j.on?'':' style="opacity:.55"'}>
+  ${W.jobs.length?`<div class="scroll"><table class="stack"><thead><tr><th></th><th>Pekerjaan</th><th>Lokasi</th><th>PIC</th><th>Equipment</th><th>Tipe & anggaran</th><th>Status</th></tr></thead><tbody>${W.jobs.map((j,i)=>`<tr${j.on?'':' style="opacity:.55"'}>
     <td data-l="Simpan"><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" style="width:20px;height:20px;flex:none" data-wai="${i}" data-wak="on"${j.on?' checked':''}> ${i+1}${j.dup?' <span class="hint">(sudah ada)</span>':''}</label></td>
     <td data-l="Pekerjaan" class="wapk"><b>${esc(j.title)}</b>${j.sn.length?`<br><span class="hint">${esc(j.sn.join(' · '))}</span>`:''}${j.prob?`<br><span class="hint">Problem: ${esc(j.prob)}</span>`:''}<br><span class="hint">${nf(j.det.length)} poin detail${j.backlog.length?`, ${j.backlog.length} backlog`:''}${j.next.length?`, ${j.next.length} next plan`:''}${j.param.length?', parameter':''}</span></td>
     <td data-l="Lokasi"><input data-wai="${i}" data-wak="l" value="${esc(j.loc.l)}" list="dri-l" style="width:140px;max-width:100%"><br><span class="hint">${esc(j.loc.hd)}${j.loc.w?' · '+esc(j.loc.w):''} · ${esc(j.loc.st||'—')}</span></td>
     <td data-l="PIC"><input data-wai="${i}" data-wak="pic" value="${esc(j.pic||'')}" list="dri-pics" placeholder="PIC" style="width:150px;max-width:100%"></td>
     <td data-l="Equipment"><select data-wai="${i}" data-wak="e" style="max-width:150px">${so(WA_EQS.includes(j.e)?WA_EQS:[j.e,...WA_EQS],j.e)}</select></td>
-    <td data-l="Tipe"><select data-wai="${i}" data-wak="ty" style="max-width:150px">${so(WA_TYS,j.ty)}</select></td>
+    <td data-l="Tipe"><select data-wai="${i}" data-wak="ty" style="max-width:150px">${so(WA_TYS,j.ty)}</select><select data-wai="${i}" data-wak="ag" style="max-width:150px;margin-top:6px" aria-label="Tipe anggaran">${so(['ABO','ABI'],j.ag)}</select></td>
     <td data-l="Status"><select data-wai="${i}" data-wak="statE" style="max-width:125px">${so(['In Progress','Completed','Cancel'],j.statE)}</select><br><span class="hint">${[j.stat,j.pp!=null?'Progress '+nf(j.pp)+'%':''].filter(Boolean).map(esc).join(' · ')}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Tidak ada pekerjaan yang terbaca. Pastikan setiap lokasi diawali 📍 dan setiap pekerjaan diawali 🔧, seperti format laporan WhatsApp.</p>'}
   <datalist id="dri-pics">${[...new Set((DR||[]).map(r=>r.pic).filter(Boolean))].sort().map(o=>`<option value="${esc(o)}">`).join('')}</datalist><datalist id="dri-l">${[...new Set((DR||[]).map(r=>r.l).filter(Boolean))].sort().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
   <div class="row" style="justify-content:flex-start;gap:8px;margin-top:12px;flex-wrap:wrap">${n?`<button class="btn" data-wasave="1"${driBusy?' disabled':''}>${driBusy?'Menyimpan…':`Simpan ${nf(n)} laporan`}</button>`:''}<button class="btn lite" data-waback="1">Ubah teks</button><button class="btn lite" data-wacancel="1">Batal</button></div></div>`}
@@ -2863,7 +2865,7 @@ function drInput(){
   ${ip('l','Lokasi *','mis. SP 6 TLJ',true)}${ip('w','Sumur / well','mis. TLJ-152')}
   ${H('Pekerjaan')}
   <label>Tipe maintenance *${sel('ty',ops('ty',['Corrective Maintenance','Preventive Maintenance','Predictive Maintenance','Small Project','Support Activity']),'Pilih…').replace('<select','<select required')}</label>
-  <label>Tipe anggaran${sel('ag',['ABO','ABI'],'—')}</label>
+  <label>Tipe anggaran${sel('ag',['ABO','ABI'],'Otomatis')}</label>
   ${ta('t','Judul pekerjaan (Title of work) *',3,'mis. Perbaikan kebocoran packing Oil Transfer Pump No. 2',true)}
   ${ta('det','Detail informasi',6,'Uraian pekerjaan yang dilakukan, temuan, part yang diganti…')}
   ${H('Status & tindak lanjut')}
@@ -2883,7 +2885,7 @@ async function driSubmit(){
   if(dt(D.f)&&dt(D.s)&&D.f<D.s)throw new Error('Tanggal selesai tidak boleh sebelum tanggal mulai.');
   const pp=String(D.pp).trim()===''?null:Math.max(0,Math.min(100,+D.pp))/100;
   const R={...D,pic:String(D.pic||'').trim()||locPic(D.l,D.st),pp:pp==null||isNaN(pp)?null:pp};
-  const x=drxRec(R,dt);
+  const x=drxRec(R,dt);if(!x.ag)x.ag=agAuto([x.jt,x.t,x.hd].join(' '));
   if(RAW.some(o=>o.key.replace(/-\d+$/,'')===rowBase(x)))throw new Error('Laporan yang sama persis (tanggal, judul, lokasi, detail) sudah ada.');
   const cols=Object.keys(IX).sort((a,b)=>IX[a]-IX[b]);
   await saveDRX({name:'form input',cols,recs:[x],fresh:[x],dup:[]});
