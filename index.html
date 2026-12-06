@@ -947,6 +947,22 @@ tr.opn td{background:#eef3fd}tr.opn td:first-child{box-shadow:inset 3px 0 0 rgba
 .edrow{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pst{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:860px){.pst{grid-template-columns:1fr 1fr}.pst .stat:first-child{grid-column:auto}}
+
+/* tab PPTJ: satu kartu per unit GEG */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
+.pun{min-width:0}.pun-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.pun-h h2{margin:0 0 2px}
+.pun-c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.pun-c div{background:#f4f7fe;border-radius:12px;padding:8px 10px;min-width:0}.pun-c b{display:block;font-size:20px;color:var(--head)}.pun-c span{font-size:12px;color:var(--mute)}
+.pev{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;min-width:0}
+.pev-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.pev-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-bottom:8px}.pev-g>div{min-width:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pev-g .hint{flex-basis:100%;font-size:12px}
+.pev .lb{flex-basis:100%;font-size:10.5px;font-weight:700;color:#8a93a3;text-transform:uppercase;letter-spacing:.05em}
+.pev-l{display:flex;flex-direction:column;gap:6px}
+.prow{border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;min-width:0;transition:background-color .18s ease,border-color .18s ease,box-shadow .2s ease}
+.prow:hover{background:#f7f9fe}.prow.opn{border-color:rgba(36,83,230,.35);background:#f4f7fe;box-shadow:0 8px 20px -14px rgba(36,83,230,.5)}
+.prow-t{font-size:14px;overflow-wrap:anywhere}.prow-m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.prow-m .hint{font-size:12px;flex:1;min-width:120px}.prow-m .edb{min-height:32px;padding:4px 10px}
+.prow-d{padding:8px 2px 4px;animation:drin .22s ease;min-width:0}.prow-d .wa{max-width:none}
+.pill.d{width:auto;padding:4px 10px;border-radius:999px;text-align:left}
+.pun .pill{flex:none;white-space:nowrap;max-width:none;overflow:visible;position:static;margin:0}.pun-h>.hint{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -3091,21 +3107,26 @@ function pptjEvents(){
     e.st=e.oh?'Lanjut '+e.oh.k:F.some(x=>x.d===last.d&&(x.stat==='Completed'||x.auto))?'Completed':'In Progress'});
   return {ev:ev.filter(e=>e.R.size||e.cek.length).sort((a,b)=>a.from<b.from?1:-1),n:all.length,oh:all.filter(oh).length}}
 function pptjView(){
-  const {ev,n,oh}=pptjEvents(),cnt=k=>ev.filter(e=>e.R.has(k)).length,cek=ev.filter(e=>!e.R.size||e.cek.length);
+  const {ev,oh}=pptjEvents(),cnt=k=>ev.filter(e=>e.R.has(k)).length,cek=ev.filter(e=>!e.R.size);
   const evDone=e=>e.st==='Completed';
-  const unit=u=>u?`<b>GEG No. ${String(u).padStart(2,'0')}</b>${GEG_PPTJ[u]?`<br><span class="hint">SN ${GEG_PPTJ[u]}</span>`:''}`:'GEG (nomor tidak tertulis)';
   const tag=(k,on)=>`<span class="pill ${on?'d':'q'}">${PPTJ_C.find(c=>c[0]===k)[1]}${on?'':' ?'}</span>`;
-  const flat=[],tbl=list=>{const P=list.flatMap(e=>e.rows.map(r=>({x:r.x,e})));const st=flat.length;flat.push(...P.map(p=>p.x));
-    return `<div class="scroll"><table class="stack drt"><thead><tr><th>Tanggal</th><th>Equipment</th><th>Lokasi</th><th>Tipe</th><th>Anggaran</th><th>Pekerjaan</th><th>Masalah</th><th>Komponen</th><th>Status</th><th>PIC</th><th></th></tr></thead><tbody>${P.map(({x,e},i)=>{const id=st+i;return `<tr class="dr-row${eqF.open===id?' opn':''}" data-eo="${id}"><td>${fmtD(x.d)}</td><td>${unit(e.u)}${e.cy.size?`<span class="hint"> · Cyl. ${[...e.cy].sort((a,b)=>a-b).join(', ')}</span>`:''}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${x.ag?`<span class="agp">${esc(x.ag)}</span>`:'<span class="hint">—</span>'}</td><td>${esc(tidyTitle(x.jt&&!/^\.?pptj$|^job\b/i.test(x.jt)?x.jt:x.t))}</td><td>${x.c==='Lainnya'?'<span class="hint">—</span>':esc(x.c)}</td><td>${[...e.R].map(k=>tag(k,1)).join(' ')} ${e.cek.map(k=>tag(k,0)).join(' ')}${e.oh?`<br><span class="pill w" title="Unit masuk ${e.oh.k} setelah kejadian ini">Lanjut ${e.oh.k}</span><br><span class="hint">mulai ${fmtD(e.oh.d)} · ${esc(e.oh.stat)}</span>`:''}</td><td>${evPill(e)}<br><span class="hint">${e.oh?`${e.oh.k} mulai ${fmtD(e.oh.d)} · ${esc(e.oh.stat)}`:`laporan terakhir ${fmtD(e.last.d)}${e.fu?` (${e.fu} laporan lanjutan)`:''}`}</span></td><td>${esc(x.pic)}</td><td><span class="edrow"><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button>${x.edited?'<span class="pill no">diedit</span>':''}</span></td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${eqF.open===id?`<tr class="drd"><td colspan="11">${jobBox(x,'e'+id)}</td></tr>`:''}`}).join('')}</tbody></table></div>`};
   const pill=s=>`<span class="pill ${s==='Completed'?'d':s==='In Progress'?'w':'no'}">${esc(s)}</span>`,evPill=e=>e.oh?`<span class="pill q">${esc(e.st)}</span>`:pill(e.st);
-  const units=[...new Set(ev.filter(e=>e.R.size).map(e=>e.u))].sort((a,b)=>a-b);
-  const yes=ev.filter(e=>e.R.size);
-  return `<div class="stats pst">${PPTJ_C.map(([k,l])=>`<div class="card stat"><span>${l}</span><b>${nf(cnt(k))}</b><small>${(()=>{const E=ev.filter(e=>e.R.has(k)),c=E.filter(evDone).length;const t=E.filter(e=>e.oh).length;return `${nf(c)} Completed · ${nf(E.length-c-t)} In Progress${t?` · ${nf(t)} Lanjut TOH`:''}`})()}</small></div>`).join('')}<div class="card stat"><span>Perlu dicek</span><b>${nf(cek.filter(e=>!e.R.size).length)}</b><small>${(()=>{const E=cek.filter(e=>!e.R.size),c=E.filter(evDone).length;const t=E.filter(e=>e.oh).length;return `${nf(c)} Completed · ${nf(E.length-c-t)} In Progress${t?` · ${nf(t)} Lanjut TOH`:''}`})()}</small></div></div>
-  <div class="card" style="margin-bottom:16px"><h2>PPTJ · Genset CAT G3516 2026</h2>
-  <p class="hint">Dihitung otomatis dari Daily Report Power Plant TLJ sepanjang 2026, <b>di luar pekerjaan TOH/GOH/IOH</b> (${nf(oh)} entri overhaul tidak dihitung). Satu kali penggantian = satu kejadian per unit GEG; laporan lanjutan unit yang sama dalam 7 hari digabung. Komponen dihitung bila laporan menyebut komponen itu diganti, baru, new, atau ex rekondisi. Pada laporan valve guttering, cylinder head atau piston yang ditulis rusak/broken juga dihitung diganti.</p>
-  ${units.length?`<div class="scroll"><table class="stack"><thead><tr><th>Unit</th>${PPTJ_C.map(c=>`<th class="num">${c[1]}</th>`).join('')}</tr></thead><tbody>${units.map(u=>`<tr><td>${unit(u)}</td>${PPTJ_C.map(([k])=>`<td class="num">${nf(yes.filter(e=>e.u===u&&e.R.has(k)).length)}</td>`).join('')}</tr>`).join('')}<tr><td><b>Total</b></td>${PPTJ_C.map(([k])=>`<td class="num"><b>${nf(cnt(k))}</b></td>`).join('')}</tr></tbody></table></div>`:''}</div>
-  <div class="card" style="margin-bottom:16px"><h2>Kejadian penggantian</h2>${yes.length?`<table class="stack"><p class="hint">Klik baris untuk melihat detail laporan.</p>${tbl(yes)}`:'<p class="empty">Belum ada penggantian tercatat di 2026.</p>'}</div>
-  ${cek.filter(e=>!e.R.size).length?`<div class="card"><h2>Perlu dicek</h2><p class="hint">Laporan menyebut komponen rusak tetapi tidak menulis komponen itu diganti (dan bukan kasus valve guttering untuk head/piston). Tidak masuk hitungan di atas. Jika ternyata diganti, tambahkan kata "baru" atau "ganti" di detail laporan lewat ✎ Edit, hitungan ikut berubah.</p>${tbl(cek.filter(e=>!e.R.size))}</div>`:''}${(eqLast=flat,'')}`;
+  const sum=E=>{const c=E.filter(evDone).length,t=E.filter(e=>e.oh).length;return `${nf(c)} Completed · ${nf(E.length-c-t)} In Progress${t?` · ${nf(t)} Lanjut TOH`:''}`};
+  const ttl=x=>tidyTitle(x.jt&&!/^\.?pptj$|^job\b/i.test(x.jt)?x.jt:x.t);
+  const flat=[];
+  const evBox=e=>`<div class="pev"><div class="pev-h"><b>${fmtD(e.from)}${e.to!==e.from?' – '+fmtD(e.to):''}</b>${e.cy.size?`<span class="hint">Cylinder No. ${[...e.cy].sort((a,b)=>a-b).join(', ')}</span>`:''}</div>
+    <div class="pev-g"><div><span class="lb">Komponen diganti</span>${e.R.size?[...e.R].map(k=>tag(k,1)).join(' '):'<span class="hint">tidak tertulis diganti</span>'} ${e.cek.map(k=>tag(k,0)).join(' ')}</div>
+    <div><span class="lb">Status</span>${evPill(e)}<span class="hint">${e.oh?`${e.oh.k} mulai ${fmtD(e.oh.d)} · ${esc(e.oh.stat)}`:`laporan terakhir ${fmtD(e.last.d)}${e.fu?` · ${e.fu} laporan lanjutan`:''}`}</span></div>
+    <div><span class="lb">Masalah</span>${esc([...new Set(e.rows.map(r=>r.x.c).filter(c=>c&&c!=='Lainnya'))].join(', ')||'—')}</div></div>
+    <div class="pev-l">${e.rows.map(({x})=>{const id=flat.push(x)-1;return `<div class="prow${eqF.open===id?' opn':''}" data-eo="${id}"><div class="prow-t"><span class="hint">${fmtD(x.d)}</span> ${esc(ttl(x))}${x.edited?' <span class="pill no">diedit</span>':''}</div><div class="prow-m">${pill(x.stat)}<span class="hint">${esc(x.ty.replace(' Maintenance',''))}${x.ag?' · '+esc(x.ag):''} · PIC ${esc(x.pic||'—')}</span><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button></div></div>${eqF.edit===x.key?`<div class="prow-d">${edForm(x)}</div>`:''}${eqF.open===id?`<div class="prow-d">${jobBox(x,'e'+id)}</div>`:''}`}).join('')}</div></div>`;
+  const byU=new Map();ev.forEach(e=>{if(!byU.has(e.u))byU.set(e.u,[]);byU.get(e.u).push(e)});
+  const U=[...byU].sort((a,b)=>a[1][0].from<b[1][0].from?1:-1);
+  const ucard=([u,E])=>`<div class="card pun"><div class="pun-h"><div><h2>${u?`GEG No. ${String(u).padStart(2,'0')}`:'GEG (nomor tidak tertulis)'}</h2><span class="hint">Genset CAT G3516${GEG_PPTJ[u]?' · SN '+GEG_PPTJ[u]:''} · Power Plant TLJ</span></div><span class="hint">${nf(E.length)} kejadian</span></div>
+    <div class="pun-c">${PPTJ_C.map(([k,l])=>`<div><b>${nf(E.filter(e=>e.R.has(k)).length)}</b><span>${l}</span></div>`).join('')}</div>
+    <p class="hint" style="margin:0 0 4px">${sum(E)}</p>${E.map(evBox).join('')}</div>`;
+  return `<div class="stats pst">${PPTJ_C.map(([k,l])=>`<div class="card stat"><span>${l}</span><b>${nf(cnt(k))}</b><small>${sum(ev.filter(e=>e.R.has(k)))}</small></div>`).join('')}<div class="card stat"><span>Perlu dicek</span><b>${nf(cek.length)}</b><small>${sum(cek)}</small></div></div>
+  <p class="hint" style="margin:0 0 14px">Penggantian cylinder head, liner & piston Genset CAT G3516 Power Plant TLJ sepanjang 2026, <b>di luar TOH/GOH/IOH</b> (${nf(oh)} entri overhaul tidak dihitung). Laporan lanjutan unit yang sama dalam 7 hari digabung jadi satu kejadian. Komponen dihitung bila ditulis diganti/baru/new/ex rekondisi, atau pada valve guttering cylinder head/piston ditulis rusak/broken. Label kuning "?" = rusak tapi penggantian tidak tertulis. Klik laporan untuk detail.</p>
+  ${U.length?`<div class="pgrid">${U.map(ucard).join('')}</div>`:'<div class="card"><p class="empty">Belum ada kejadian tercatat di 2026.</p></div>'}${(eqLast=flat,'')}`;
 }
 function eqView(k){
   if(eqTab==='pptj'&&k!=='cat')eqTab='bln';
