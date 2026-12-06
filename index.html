@@ -4147,9 +4147,15 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
   {
   const MX={r:'list',q:'',t:'Semua',n:40,j:'week',wk:0,sel:''};
   /* tarik-untuk-refresh: simpan posisi (tab/segmen/scroll) lalu pulihkan setelah halaman dimuat ulang */
-  window.__ptrSave=()=>{try{sessionStorage.setItem('ram-ptr-st',JSON.stringify({h:location.hash,mx:{r:MX.r,q:MX.q,t:MX.t,j:MX.j,wk:MX.wk,sel:MX.sel},drTab,rdDate,drPage,y:scrollY}))}catch(_){}};
+  const PTRO={drF,eqF,EQF,spF},PTRV=()=>({filter,whQ,whK,mvQ,calM:calM.toISOString(),calF,calS,calSel,calT,drOpen,eqTab,WO:{q:WO.q,l:WO.l,e:WO.e,s:WO.s,open:WO.open}});
+  window.__ptrSave=()=>{try{const o={};for(const k in PTRO)o[k]={...PTRO[k]};sessionStorage.setItem('ram-ptr-st',JSON.stringify({h:location.hash,p:cur,mx:{r:MX.r,q:MX.q,t:MX.t,j:MX.j,wk:MX.wk,sel:MX.sel},drTab,rdDate,drPage,y:scrollY,o,v:PTRV()}))}catch(_){}};
   {let st=null;try{st=JSON.parse(sessionStorage.getItem('ram-ptr-st')||'null');sessionStorage.removeItem('ram-ptr-st')}catch(_){}
-    if(st&&st.h===location.hash){Object.assign(MX,st.mx||{});if(st.drTab)drTab=st.drTab;if(st.rdDate)rdDate=st.rdDate;if(st.drPage)drPage=st.drPage;
+    if(st&&st.p&&views[st.p]&&st.h!=='#'+st.p){try{history.replaceState(history.state,'','#'+st.p)}catch(_){}}
+    if(st&&(st.h===location.hash||(st.p&&location.hash==='#'+st.p))){Object.assign(MX,st.mx||{});
+      try{if(st.o)for(const k in PTRO)if(st.o[k])Object.assign(PTRO[k],st.o[k]);const v=st.v||{};
+        if(v.filter!=null)filter=v.filter;if(v.whQ!=null)whQ=v.whQ;if(v.whK!=null)whK=v.whK;if(v.mvQ!=null)mvQ=v.mvQ;if(v.calM){const d=new Date(v.calM);if(!isNaN(d))calM=d}
+        if(v.calF)calF=v.calF;if(v.calS)calS=v.calS;if(v.calSel)calSel=v.calSel;if(v.calT)calT=v.calT;if(v.drOpen!=null)drOpen=v.drOpen;if(v.eqTab)eqTab=v.eqTab;if(v.WO)Object.assign(WO,v.WO);
+        if(st.p&&views[st.p])cur=st.p}catch(_){}if(st.drTab)drTab=st.drTab;if(st.rdDate)rdDate=st.rdDate;if(st.drPage)drPage=st.drPage;
       if(st.y>0){let moved=false;const mv=()=>{moved=true};addEventListener('touchstart',mv,{once:true,passive:true});addEventListener('wheel',mv,{once:true,passive:true});
         [400,1200,2500,4000].forEach(t=>setTimeout(()=>{if(!moved&&Math.abs(scrollY-st.y)>40)scrollTo(0,Math.min(st.y,document.documentElement.scrollHeight))},t))}}}
   const IC={
