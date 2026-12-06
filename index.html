@@ -927,6 +927,26 @@ select.sps{min-width:175px}
 /* aplikasi Android (APK, WebView): perilaku sama seperti PWA yang dipasang */
 html.ram-apk,html.ram-apk body{overscroll-behavior-y:none}html.ram-apk body{-webkit-user-select:none;user-select:none}html.ram-apk :is(input,textarea,select,[contenteditable],td,.drop,.ntoast,p){-webkit-user-select:text;user-select:text}
 .pwa-out{display:none!important}@media(max-width:860px){.pwa-out{display:flex!important;color:#ffb3ba!important}}
+
+/* ---------- interaksi klik halus di seluruh website ---------- */
+*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid rgba(36,83,230,.5)!important;outline-offset:2px;border-radius:10px}
+button,.btn,a,[role=tab],.dr-row,.lnk,.chips button,summary{transition:transform .14s ease,background-color .18s ease,box-shadow .2s ease,border-color .18s ease,color .18s ease,opacity .18s ease}
+@media(hover:none){button:active,.btn:active,[role=tab]:active,.chips button:active{transform:scale(.96)}.dr-row:active{transform:scale(.99)}}
+@media(hover:hover){button:active,.btn:active{transform:scale(.97)}}
+.dr-row td{transition:background-color .2s ease}
+tr.opn td{background:#eef3fd}tr.opn td:first-child{box-shadow:inset 3px 0 0 rgba(36,83,230,.7)}
+@media(max-width:860px){
+  .stack tr.dr-row{transition:transform .14s ease,box-shadow .25s ease,border-color .25s ease}
+  .stack tr.opn{border:1px solid rgba(36,83,230,.35)!important;box-shadow:0 10px 24px -14px rgba(36,83,230,.45)!important}
+  .stack tr.drd{border:1px solid rgba(36,83,230,.35)!important;border-top:0!important;background:#f7f9fe!important;animation:drin .22s ease}
+  .stack tr.eqdet{border:1px solid rgba(36,83,230,.35)!important;border-top:0!important;background:#f7f9fe!important;animation:drin .22s ease}
+}
+@keyframes drin{from{opacity:0;transform:translateY(-6px)}}
+.edrow{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pst{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.pst{grid-template-columns:1fr 1fr}.pst .stat:first-child{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -3067,16 +3087,16 @@ function pptjEvents(){
 function pptjView(){
   const {ev,n,oh}=pptjEvents(),cnt=k=>ev.filter(e=>e.R.has(k)).length,cek=ev.filter(e=>!e.R.size||e.cek.length);
   const evDone=e=>{const L=e.rows[e.rows.length-1].x;return L.stat==='Completed'||!!L.auto};
-  const unit=u=>u?`GEG No. ${String(u).padStart(2,'0')}${GEG_PPTJ[u]?` <span class="hint">SN ${GEG_PPTJ[u]}</span>`:''}`:'GEG (nomor tidak tertulis)';
+  const unit=u=>u?`<b>GEG No. ${String(u).padStart(2,'0')}</b>${GEG_PPTJ[u]?`<br><span class="hint">SN ${GEG_PPTJ[u]}</span>`:''}`:'GEG (nomor tidak tertulis)';
   const tag=(k,on)=>`<span class="pill ${on?'d':'q'}">${PPTJ_C.find(c=>c[0]===k)[1]}${on?'':' ?'}</span>`;
   const flat=[],tbl=list=>{const P=list.flatMap(e=>e.rows.map(r=>({x:r.x,e})));const st=flat.length;flat.push(...P.map(p=>p.x));
-    return `<div class="scroll"><table class="stack drt"><thead><tr><th>Tanggal</th><th>Equipment</th><th>Lokasi</th><th>Tipe</th><th>Anggaran</th><th>Pekerjaan</th><th>Masalah</th><th>Komponen</th><th>Status</th><th>PIC</th><th></th></tr></thead><tbody>${P.map(({x,e},i)=>{const id=st+i;return `<tr class="dr-row${eqF.open===id?' opn':''}" data-eo="${id}"><td>${fmtD(x.d)}</td><td>${unit(e.u)}${e.cy.size?`<br><span class="hint">Cylinder No. ${[...e.cy].sort((a,b)=>a-b).join(', ')}</span>`:''}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${x.ag?`<span class="agp">${esc(x.ag)}</span>`:'<span class="hint">—</span>'}</td><td>${esc(tidyTitle(x.jt&&!/^\.?pptj$|^job\b/i.test(x.jt)?x.jt:x.t))}</td><td>${x.c==='Lainnya'?'<span class="hint">—</span>':esc(x.c)}</td><td>${[...e.R].map(k=>tag(k,1)).join(' ')} ${e.cek.map(k=>tag(k,0)).join(' ')}${e.oh?`<br><span class="pill w" title="Unit masuk ${e.oh.k} setelah kejadian ini">Lanjut ${e.oh.k}</span><br><span class="hint">mulai ${fmtD(e.oh.d)} · ${esc(e.oh.stat)}</span>`:''}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint" title="Status asli In Progress">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button>${x.edited?'<br><span class="pill no">diedit</span>':''}</td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${eqF.open===id?`<tr class="drd"><td colspan="11">${jobBox(x,'e'+id)}</td></tr>`:''}`}).join('')}</tbody></table></div>`};
+    return `<div class="scroll"><table class="stack drt"><thead><tr><th>Tanggal</th><th>Equipment</th><th>Lokasi</th><th>Tipe</th><th>Anggaran</th><th>Pekerjaan</th><th>Masalah</th><th>Komponen</th><th>Status</th><th>PIC</th><th></th></tr></thead><tbody>${P.map(({x,e},i)=>{const id=st+i;return `<tr class="dr-row${eqF.open===id?' opn':''}" data-eo="${id}"><td>${fmtD(x.d)}</td><td>${unit(e.u)}${e.cy.size?`<span class="hint"> · Cyl. ${[...e.cy].sort((a,b)=>a-b).join(', ')}</span>`:''}</td><td>${esc(x.l)}${x.w?`<br><span class="hint">${esc(x.w)}</span>`:''}</td><td>${esc(x.ty.replace(' Maintenance',''))}</td><td>${x.ag?`<span class="agp">${esc(x.ag)}</span>`:'<span class="hint">—</span>'}</td><td>${esc(tidyTitle(x.jt&&!/^\.?pptj$|^job\b/i.test(x.jt)?x.jt:x.t))}</td><td>${x.c==='Lainnya'?'<span class="hint">—</span>':esc(x.c)}</td><td>${[...e.R].map(k=>tag(k,1)).join(' ')} ${e.cek.map(k=>tag(k,0)).join(' ')}${e.oh?`<br><span class="pill w" title="Unit masuk ${e.oh.k} setelah kejadian ini">Lanjut ${e.oh.k}</span><br><span class="hint">mulai ${fmtD(e.oh.d)} · ${esc(e.oh.stat)}</span>`:''}</td><td>${pill(x.stat)}${x.auto?`<br><span class="hint" title="Status asli In Progress">otomatis, selesai ${fmtD(x.auto)}</span>`:''}</td><td>${esc(x.pic)}</td><td><span class="edrow"><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button>${x.edited?'<span class="pill no">diedit</span>':''}</span></td></tr>${eqF.edit===x.key?`<tr class="drd"><td colspan="11">${edForm(x)}</td></tr>`:''}${eqF.open===id?`<tr class="drd"><td colspan="11">${jobBox(x,'e'+id)}</td></tr>`:''}`}).join('')}</tbody></table></div>`};
   const pill=s=>`<span class="pill ${s==='Completed'?'d':s==='In Progress'?'w':'no'}">${esc(s)}</span>`;
   const units=[...new Set(ev.filter(e=>e.R.size).map(e=>e.u))].sort((a,b)=>a-b);
   const yes=ev.filter(e=>e.R.size);
-  return `<div class="card" style="margin-bottom:16px"><h2>PPTJ · Genset CAT G3516: penggantian cylinder head, liner & piston 2026</h2>
+  return `<div class="stats pst">${PPTJ_C.map(([k,l])=>`<div class="card stat"><span>${l}</span><b>${nf(cnt(k))}</b><small>${(()=>{const E=ev.filter(e=>e.R.has(k)),c=E.filter(evDone).length;return `${nf(c)} Completed · ${nf(E.length-c)} In Progress`})()}</small></div>`).join('')}<div class="card stat"><span>Perlu dicek</span><b>${nf(cek.filter(e=>!e.R.size).length)}</b><small>${(()=>{const E=cek.filter(e=>!e.R.size),c=E.filter(evDone).length;return `${nf(c)} Completed · ${nf(E.length-c)} In Progress`})()}</small></div></div>
+  <div class="card" style="margin-bottom:16px"><h2>PPTJ · Genset CAT G3516 2026</h2>
   <p class="hint">Dihitung otomatis dari Daily Report Power Plant TLJ sepanjang 2026, <b>di luar pekerjaan TOH/GOH/IOH</b> (${nf(oh)} entri overhaul tidak dihitung). Satu kali penggantian = satu kejadian per unit GEG; laporan lanjutan unit yang sama dalam 7 hari digabung. Komponen dihitung bila laporan menyebut komponen itu diganti, baru, new, atau ex rekondisi. Pada laporan valve guttering, cylinder head atau piston yang ditulis rusak/broken juga dihitung diganti.</p>
-  <div class="stats">${PPTJ_C.map(([k,l])=>`<div class="card stat"><span>Penggantian ${l.toLowerCase()}</span><b>${nf(cnt(k))}</b><small>${(()=>{const E=ev.filter(e=>e.R.has(k)),c=E.filter(evDone).length;return `${nf(c)} Completed · ${nf(E.length-c)} In Progress`})()}</small></div>`).join('')}<div class="card stat"><span>Perlu dicek</span><b>${nf(cek.filter(e=>!e.R.size).length)}</b><small>${(()=>{const E=cek.filter(e=>!e.R.size),c=E.filter(evDone).length;return `${nf(c)} Completed · ${nf(E.length-c)} In Progress`})()}</small></div></div>
   ${units.length?`<div class="scroll"><table class="stack"><thead><tr><th>Unit</th>${PPTJ_C.map(c=>`<th class="num">${c[1]}</th>`).join('')}</tr></thead><tbody>${units.map(u=>`<tr><td>${unit(u)}</td>${PPTJ_C.map(([k])=>`<td class="num">${nf(yes.filter(e=>e.u===u&&e.R.has(k)).length)}</td>`).join('')}</tr>`).join('')}<tr><td><b>Total</b></td>${PPTJ_C.map(([k])=>`<td class="num"><b>${nf(cnt(k))}</b></td>`).join('')}</tr></tbody></table></div>`:''}</div>
   <div class="card" style="margin-bottom:16px"><h2>Kejadian penggantian</h2>${yes.length?`<table class="stack"><p class="hint">Klik baris untuk melihat detail laporan.</p>${tbl(yes)}`:'<p class="empty">Belum ada penggantian tercatat di 2026.</p>'}</div>
   ${cek.filter(e=>!e.R.size).length?`<div class="card"><h2>Perlu dicek</h2><p class="hint">Laporan menyebut komponen rusak tetapi tidak menulis komponen itu diganti (dan bukan kasus valve guttering untuk head/piston). Tidak masuk hitungan di atas. Jika ternyata diganti, tambahkan kata "baru" atau "ganti" di detail laporan lewat ✎ Edit, hitungan ikut berubah.</p>${tbl(cek.filter(e=>!e.R.size))}</div>`:''}${(eqLast=flat,'')}`;
