@@ -3107,7 +3107,7 @@ function pptjEvents(){
     const F=[...e.rows.map(r=>r.x),...FU.filter(r=>r.u===e.u&&r.x.d>=e.from&&r.x.d<=L&&(!e.oh||r.x.d<e.oh.d)).map(r=>r.x)].filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
     const last=F[F.length-1];e.fu=F.filter(x=>!e.rows.some(r=>r.x===x)).length;e.last=last;
     e.st=e.oh?'Lanjut '+e.oh.k:F.some(x=>x.d===last.d&&(x.stat==='Completed'||x.auto))?'Completed':'In Progress'});
-  ev.forEach(e=>{e.vg=e.rows.some(r=>pptjVG(r.x));e.vgi=e.vg&&!e.rows.some(r=>/\b(ditemukan|temuan)\b[^.\n]{0,60}valve|valve\s*(hancur|rusak|broken)/i.test(r.x.det||''))&&e.rows.some(r=>/indikasi/i.test([r.x.jt,r.x.t,r.x.det].join(' ')))});
+  ev.forEach(e=>{e.vg=e.rows.some(r=>pptjVG(r.x));e.vgi=e.vg&&!(e.R.has('head')||e.R.has('piston'))&&!e.rows.some(r=>/\b(ditemukan|temuan)\b[^.\n]{0,60}valve|valve\s*(hancur|rusak|broken)/i.test(r.x.det||''))&&e.rows.some(r=>/indikasi/i.test([r.x.jt,r.x.t,r.x.det].join(' ')))});
   return {ev:ev.filter(e=>e.R.size||e.cek.length||e.vg).sort((a,b)=>a.from<b.from?1:-1),n:all.length,oh:all.filter(oh).length}}
 function pptjView(){
   const {ev,oh}=pptjEvents(),cnt=k=>ev.filter(e=>e.R.has(k)).length,cek=ev.filter(e=>!e.R.size);
