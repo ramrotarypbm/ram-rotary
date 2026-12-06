@@ -2563,7 +2563,15 @@ function pbPair(s){let best=null,fb='',fi=1e9;
     if(!m[0].length)re.lastIndex++}});
   return best?{p:best.p}:{s:fb}}
 const pbCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-function probOf(x){const p=probOf0(x);return p.replace(/^Radiator (habis|kurang)/,'Air radiator kurang')}
+/* G3516: valve guttering ditulis langsung, atau saat troubleshooting ditemukan busi/liner/cylinder head rusak */
+const VG_RE=/valve\s*-?\s*g[ua]t+h?[ae]ring|valve\s*gathering/i,VG_PART=/busi|spark\s*-?\s*plugs?|liner|cyl(?:inder|\.)?\s*-?\s*head|head\s*(?:cyl|silinder)|silinder\s*head|cylinderhead/i,VG_BAD=/rusak|kerusakan|hancur|broken|patah|scoring|pecah|retak|crack|tidak bisa dilepas|sulit dilepas/i;
+function isVG(x){const T=[x.jt,x.t,x.hd].join(' '),all=T+' '+String(x.det||'');
+  if(!(x.em==='G3516'||x.gu||/G\.?\s?3516/i.test(all)))return false;
+  if(/\b(toh|goh|ioh)\b|overhaul/i.test(T))return false;
+  if(VG_RE.test(all))return true;
+  if(!/\b(ts|t\/s|troubleshoot\w*|trouble\s*shoot\w*)\b/i.test(T+' '+String(x.det||'').slice(0,120)))return false;
+  return String(x.det||'').split(/\n|•/).some(l=>{const a=l.match(VG_PART),b=l.match(VG_BAD);return a&&b&&Math.abs(a.index-b.index)<=80})}
+function probOf(x){if(isVG(x))return 'Valve Guttering';const p=probOf0(x);return p.replace(/^Radiator (habis|kurang)/,'Air radiator kurang')}
 function probOf0(x){
   const T=String(x.jt||x.t||'').toLowerCase().replace(/shut ?down/g,' mati '),D=String(x.det||'').replace(/\r/g,'').toLowerCase(),K=String(x.kd||'').toLowerCase();
   const lines=D.split('\n').map(s=>s.replace(/^[\s*•\-'⁠]+/,'').trim()).filter(Boolean);
