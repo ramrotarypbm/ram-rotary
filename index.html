@@ -3076,28 +3076,30 @@ const hbars=(arr,key,color)=>{const mx=Math.max(1,...arr.map(a=>a[1]));return `<
 const PPTJ_C=[['head','Cylinder head',/\bcyl(?:inder|\.)?\s*-?\s*head|\bcylinderhead\b|\bsilinder\s*head\b/i],['liner','Liner',/\b(?:cylinder\s+)?liner\b/i],['piston','Piston',/\bpiston\b/i]];
 const PPTJ_NEW=/\b(baru|new|ex[\s-]*rekondisi|rekondisi)\b/i,PPTJ_RV=/\b(ganti|mengganti|diganti|penggantian|replace|replacement)\b/i,PPTJ_BAD=/\b(rusak|kerusakan|hancur|broken|scoring|pecah|retak|crack|aus)\b/i;
 function pptjLine(s){return String(s||'').replace(/piston\s*(ring|cooling\s*jet|pin)\b|rubber\s*piston|piston\s*rubber|seal\s*liner|packing\s*liner/gi,' ')}
-function pptjParts(x){const R=new Set(),D=new Set(),cy=new Set();
+const PPTJ_PLAN=/^\W*(next\s*pla\w*|plan(?:ning)?|rencana|backlog|rekomendasi|recomm?endation)\b/i,PPTJ_PREP=/\b(persiapan|menyiapkan|mempersiapkan|disiapkan|siapkan|request|order|pengajuan)\b/i,PPTJ_INS=/\b(memasang|pasang|pemasangan|install\w*|instal\w*|terpasang|assembly)\b/i;
+function pptjParts(x){const R=new Set(),D=new Set(),cy=new Set(),P=new Set(),I=new Set();
   const lines=[x.jt,x.t,...String(x.det||'').split(/\n|•|\s\*\s|^\*\s/)].map(pptjLine);
-  for(const s of lines){if(!s||/rekomendasi|recomm?endation/i.test(s))continue;
+  for(let s of lines){if(!s||PPTJ_PLAN.test(s)||/rekomendasi|recomm?endation/i.test(s))continue;
+    s=s.replace(/\b(next\s*pla\w*|plan)\s*:.*$/i,'');if(!s.trim())continue;const prep=PPTJ_PREP.test(s);
     for(const [k,,re] of PPTJ_C){const m=s.match(re);if(!m)continue;const a=s.slice(m.index),b=s.slice(0,m.index);
       const after=a.slice(m[0].length);
-      if(new RegExp(PPTJ_RV.source+'\\s+(?:\\S+\\s+)?$','i').test(b)&&!/transformer|busi|spark|gasket|valve|seal|baut|bolt/i.test(b.split(PPTJ_RV).pop())||/^[^.;:]{0,30}?\b(baru|new|ex[\s-]*rekondisi|rekondisi)\b/i.test(after)||/^[^.;]{0,20}?\bdiganti\b/i.test(after))R.add(k);
+      if(new RegExp(PPTJ_RV.source+'\\s+(?:\\S+\\s+)?$','i').test(b)&&!/transformer|busi|spark|gasket|valve|seal|baut|bolt/i.test(b.split(PPTJ_RV).pop())||/^[^.;:]{0,30}?\b(baru|new|ex[\s-]*rekondisi|rekondisi)\b/i.test(after)||/^[^.;]{0,20}?\bdiganti\b/i.test(after))(prep?P:R).add(k);
+      if(!prep&&PPTJ_INS.test(s))I.add(k);
       if(PPTJ_BAD.test(s))D.add(k);
       const c=s.match(/(?:cyl(?:inder)?\w*|silinder|head|liner)\s*(?:no\.?|#)\s*0?(\d{1,2})\b/i);if(c)cy.add(+c[1])}}
-  return {R,D,cy}}
+  return {R,D,cy,P,I}}
 function pptjUnit(x){for(const s of [x.jt,x.t,x.hd,String(x.det||'').slice(0,200)]){const m=String(s||'').match(/\bGEG\s*(?:No\.?|#)?\s*0?(\d{1,2})\b|G\.?\s?3516\s*(?:No\.?|#)\s*0?(\d{1,2})\b/i);if(m)return +(m[1]||m[2])}
   const sn=snAll?snAll(x):[];for(const n in GEG_PPTJ)if(sn.some(s=>String(s).toUpperCase().startsWith(GEG_PPTJ[n])))return +n;return 0}
 const pptjVG=x=>x.c==='Valve Guttering'||VG_RE.test([x.jt,x.t,x.det].join(' '));
 function pptjEvents(){
   const all=(DR||[]).filter(x=>x.d&&x.d.startsWith('2026')&&x.pptj&&!/G\.?\s?3406|prime ?mover/i.test((x.jt||'')+' '+x.t)&&(x.gu||x.em==='G3516'||/G\.?\s?3516|\bGEG\b/i.test((x.jt||'')+' '+x.t+' '+(x.hd||''))));
   const oh=x=>x.c==='Overhaul (TOH/GOH/IOH)'||OH_RE.test([x.jt,x.t,x.hd].join(' '));
-  const rows=all.filter(x=>!oh(x)).map(x=>({x,u:pptjUnit(x),...pptjParts(x)})).filter(r=>r.R.size||r.D.size||pptjVG(r.x)||PPTJ_C.some(([,,re])=>re.test(pptjLine(r.x.jt+' '+r.x.t))));
+  const rows=all.filter(x=>!oh(x)).map(x=>({x,u:pptjUnit(x),...pptjParts(x)})).filter(r=>r.R.size||r.D.size||r.P.size||pptjVG(r.x)||PPTJ_C.some(([,,re])=>re.test(pptjLine(r.x.jt+' '+r.x.t))));
   rows.sort((a,b)=>a.u-b.u||(a.x.d<b.x.d?-1:1));
   const ev=[];for(const r of rows){const L=ev[ev.length-1];
     if(L&&L.u===r.u&&(new Date(r.x.d)-new Date(L.to))/864e5<=7){L.rows.push(r);L.to=r.x.d;r.R.forEach(k=>L.R.add(k));r.D.forEach(k=>L.D.add(k));r.cy.forEach(c=>L.cy.add(c))}
     else ev.push({u:r.u,from:r.x.d,to:r.x.d,rows:[r],R:new Set(r.R),D:new Set(r.D),cy:new Set(r.cy)})}
-  /* valve guttering: cylinder head / piston yang dilaporkan rusak atau broken ikut dihitung diganti */
-  ev.forEach(e=>{if(e.rows.some(r=>r.x.c==='Valve Guttering'||VG_RE.test([r.x.jt,r.x.t,r.x.det].join(' '))))['head','piston'].forEach(k=>{if(e.D.has(k))e.R.add(k)});e.cek=[...e.D].filter(k=>!e.R.has(k))});
+  ev.forEach(e=>{e.cek=[...e.D].filter(k=>!e.R.has(k))});
   /* lanjut overhaul: unit yang sama masuk TOH/GOH/IOH dalam 30 hari setelah kejadian */
   const OHR=all.filter(oh).map(x=>({x,u:pptjUnit(x)})).filter(r=>r.u).sort((a,b)=>a.x.d<b.x.d?-1:1);
   ev.forEach(e=>{const r=OHR.find(r=>r.u===e.u&&r.x.d>=e.from&&(new Date(r.x.d)-new Date(e.to))/864e5<=30);if(r){const m=[r.x.jt,r.x.t,r.x.hd].join(' ').match(/\b(TOH|GOH|IOH)\b/i);e.oh={k:m?m[1].toUpperCase():'Overhaul',d:r.x.d,stat:(OHR.filter(q=>q.u===e.u&&q.x.d>=r.x.d).pop()||r).x.stat}}});
@@ -3105,10 +3107,15 @@ function pptjEvents(){
   const FU=all.filter(x=>!oh(x)&&(/\b(cm|ts|t\/s|troubleshoot\w*|perbaikan|repair|lanjut)\b/i.test([x.jt,x.t].join(' '))||/corrective/i.test(x.ty||''))).map(x=>({x,u:pptjUnit(x)})).filter(r=>r.u);
   ev.forEach(e=>{const lim=new Date(e.to);lim.setDate(lim.getDate()+21);const L=lim.toISOString().slice(0,10);
     const F=[...e.rows.map(r=>r.x),...FU.filter(r=>r.u===e.u&&r.x.d>=e.from&&r.x.d<=L&&(!e.oh||r.x.d<e.oh.d)).map(r=>r.x)].filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-    e.fuR=new Set(F.flatMap(x=>[...pptjParts(x).R]));const last=F[F.length-1];e.fu=F.filter(x=>!e.rows.some(r=>r.x===x)).length;e.last=last;
-    e.st=e.oh?'Lanjut '+e.oh.k:F.some(x=>x.d===last.d&&(x.stat==='Completed'||x.auto))?'Completed':'In Progress'});
+    const PI=F.map(x=>pptjParts(x)),Pe=new Set(PI.flatMap(q=>[...q.P])),Ie=new Set(PI.flatMap(q=>[...q.I]));
+    Pe.forEach(k=>{if(Ie.has(k)||Ie.has('head'))e.R.add(k)});e.cek=[...e.D].filter(k=>!e.R.has(k));e.plan=[...Pe].filter(k=>!e.R.has(k));
+    e.fuR=new Set(PI.flatMap(q=>[...q.R]));const last=F[F.length-1];e.fu=F.filter(x=>!e.rows.some(r=>r.x===x)).length;e.last=last;
+    e.st=e.oh?'Lanjut '+e.oh.k:F.some(x=>x.d===last.d&&(x.stat==='Completed'||x.auto))?'Completed':'In Progress';
+    /* valve guttering: head/piston rusak dihitung diganti hanya bila sudah dipasang/selesai (bukan masih rencana / lanjut TOH) */
+    if(!e.oh&&e.rows.some(r=>pptjVG(r.x)))['head','piston'].forEach(k=>{if(e.D.has(k)&&(Ie.has(k)||Ie.has('head')||e.st==='Completed'))e.R.add(k)});
+    e.cek=[...e.D].filter(k=>!e.R.has(k));e.plan=[...Pe].filter(k=>!e.R.has(k))});
   ev.forEach(e=>{e.vg=e.rows.some(r=>pptjVG(r.x));e.vgi=e.vg&&!['head','piston'].some(k=>e.R.has(k)||(e.fuR&&e.fuR.has(k)))&&!e.rows.some(r=>/\b(ditemukan|temuan)\b[^.\n]{0,60}valve|valve\s*(hancur|rusak|broken)/i.test(r.x.det||''))&&e.rows.some(r=>/indikasi/i.test([r.x.jt,r.x.t,r.x.det].join(' ')))});
-  return {ev:ev.filter(e=>e.R.size||e.cek.length||e.vg).sort((a,b)=>a.from<b.from?1:-1),n:all.length,oh:all.filter(oh).length}}
+  return {ev:ev.filter(e=>e.R.size||e.cek.length||e.vg||(e.plan&&e.plan.length)).sort((a,b)=>a.from<b.from?1:-1),n:all.length,oh:all.filter(oh).length}}
 function pptjView(){
   const {ev,oh}=pptjEvents(),cnt=k=>ev.filter(e=>e.R.has(k)).length,cek=ev.filter(e=>!e.R.size);
   const evDone=e=>e.st==='Completed';
@@ -3118,7 +3125,7 @@ function pptjView(){
   const ttl=x=>tidyTitle(x.jt&&!/^\.?pptj$|^job\b/i.test(x.jt)?x.jt:x.t);
   const flat=[];
   const evBox=e=>`<div class="pev"><div class="pev-h"><b>${fmtD(e.from)}${e.to!==e.from?' – '+fmtD(e.to):''}${e.vg?` <span class="pill ${e.vgi?'q':'no'}">${e.vgi?'Indikasi valve guttering':'Valve guttering'}</span>`:''}</b>${e.cy.size?`<span class="hint">Cylinder No. ${[...e.cy].sort((a,b)=>a-b).join(', ')}</span>`:''}</div>
-    <div class="pev-g"><div><span class="lb">Komponen diganti</span>${e.R.size?[...e.R].map(k=>tag(k,1)).join(' '):'<span class="hint">tidak tertulis diganti</span>'} ${e.cek.map(k=>tag(k,0)).join(' ')}</div>
+    <div class="pev-g"><div><span class="lb">Komponen diganti</span>${e.R.size?[...e.R].map(k=>tag(k,1)).join(' '):'<span class="hint">tidak tertulis diganti</span>'} ${e.cek.map(k=>tag(k,0)).join(' ')}${(e.plan||[]).filter(k=>!e.cek.includes(k)).map(k=>`<span class="pill no">${PPTJ_C.find(c=>c[0]===k)[1]} (rencana)</span>`).join(' ')}</div>
     <div><span class="lb">Status</span>${evPill(e)}<span class="hint">${e.oh?`${e.oh.k} mulai ${fmtD(e.oh.d)} · ${esc(e.oh.stat)}`:`laporan terakhir ${fmtD(e.last.d)}${e.fu?` · ${e.fu} laporan lanjutan`:''}`}</span></div>
     <div><span class="lb">Masalah</span>${esc([...new Set(e.rows.map(r=>r.x.c).filter(c=>c&&c!=='Lainnya'))].join(', ')||'—')}</div></div>
     <div class="pev-l">${e.rows.map(({x})=>{const id=flat.push(x)-1;return `<div class="prow${eqF.open===id?' opn':''}" data-eo="${id}"><div class="prow-t"><span class="hint">${fmtD(x.d)}</span> ${esc(ttl(x))}${x.edited?' <span class="pill no">diedit</span>':''}</div><div class="prow-m">${pill(x.stat)}<span class="hint">${esc(x.ty.replace(' Maintenance',''))}${x.ag?' · '+esc(x.ag):''} · PIC ${esc(x.pic||'—')}</span><button class="btn lite edb" type="button" data-eedit="${esc(x.key)}" aria-label="Edit entri">✎ Edit</button></div></div>${eqF.edit===x.key?`<div class="prow-d">${edForm(x)}</div>`:''}${eqF.open===id?`<div class="prow-d">${jobBox(x,'e'+id)}</div>`:''}`}).join('')}</div></div>`;
@@ -3128,7 +3135,7 @@ function pptjView(){
     <div class="pun-c">${PPTJ_C.map(([k,l])=>`<div><b>${nf(E.filter(e=>e.R.has(k)).length)}</b><span>${l}</span></div>`).join('')}<div class="vg"><b>${nf(E.filter(e=>e.vg).length)}</b><span>Valve guttering${E.some(e=>e.vgi)?` (${nf(E.filter(e=>e.vgi).length)} indikasi)`:''}</span></div></div>
     ${E.length?`<p class="hint" style="margin:0 0 4px">${sum(E)}</p>${E.map(evBox).join('')}`:'<p class="hint" style="margin:6px 0 0">Belum ada record penggantian atau valve guttering di 2026 (di luar TOH/GOH/IOH).</p>'}</div>`;
   return `<div class="stats pst">${PPTJ_C.map(([k,l])=>`<div class="card stat"><span>${l}</span><b>${nf(cnt(k))}</b><small>${sum(ev.filter(e=>e.R.has(k)))}</small></div>`).join('')}<div class="card stat"><span>Valve guttering</span><b>${nf(ev.filter(e=>e.vg).length)}</b><small>${nf(ev.filter(e=>e.vgi).length)} masih indikasi · ${sum(ev.filter(e=>e.vg))}</small></div></div>
-  <p class="hint" style="margin:0 0 14px">Penggantian cylinder head, liner & piston Genset CAT G3516 Power Plant TLJ sepanjang 2026, <b>di luar TOH/GOH/IOH</b> (${nf(oh)} entri overhaul tidak dihitung). Laporan lanjutan unit yang sama dalam 7 hari digabung jadi satu kejadian. Komponen dihitung bila ditulis diganti/baru/new/ex rekondisi, atau pada valve guttering cylinder head/piston ditulis rusak/broken. Label kuning "?" = rusak tapi penggantian tidak tertulis. Klik laporan untuk detail.</p>
+  <p class="hint" style="margin:0 0 14px">Penggantian cylinder head, liner & piston Genset CAT G3516 Power Plant TLJ sepanjang 2026, <b>di luar TOH/GOH/IOH</b> (${nf(oh)} entri overhaul tidak dihitung). Laporan lanjutan unit yang sama dalam 7 hari digabung jadi satu kejadian. Komponen dihitung bila ditulis diganti/baru/new/ex rekondisi, atau pada valve guttering cylinder head/piston ditulis rusak/broken dan sudah dipasang/selesai. Penggantian yang masih rencana/next plan/persiapan belum dihitung. Label kuning "?" = rusak tapi penggantian belum tercatat. Klik laporan untuk detail.</p>
   ${U.length?`<div class="pgrid">${U.map(ucard).join('')}</div>`:'<div class="card"><p class="empty">Belum ada kejadian tercatat di 2026.</p></div>'}${(eqLast=flat,'')}`;
 }
 function eqView(k){
