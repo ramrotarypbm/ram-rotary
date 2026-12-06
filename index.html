@@ -3087,6 +3087,10 @@ function pptjParts(x){const R=new Set(),D=new Set(),cy=new Set(),P=new Set(),I=n
       if(!prep&&PPTJ_INS.test(s))I.add(k);
       if(PPTJ_BAD.test(s))D.add(k);
       const c=s.match(/(?:cyl(?:inder)?\w*|silinder|head|liner)\s*(?:no\.?|#)\s*0?(\d{1,2})\b/i);if(c)cy.add(+c[1])}}
+  /* Next plan yang isinya log kerja (Memasang/Instalasi komponen new/ex rekondisi) = penggantian yang sudah dikerjakan */
+  for(const s0 of String(x.nx||'').split(/\n|•/)){const s=pptjLine(s0);if(!/^\W*(memasang|pasang|dipasang|terpasang|pemasangan\s+(?:sudah|selesai)|instal(?:l|asi|ed)?\w*|mengganti|diganti|ganti)\b/i.test(s)||PPTJ_PREP.test(s))continue;
+    for(const [k,,re] of PPTJ_C){const m=s.match(re);if(!m)continue;if(/\b(baru|new|ex[\s-]*rekondisi|rekondisi)\b/i.test(s)||/^\W*(mengganti|diganti|ganti)\b/i.test(s)){R.add(k);I.add(k)}
+      const c=s.match(/(?:cyl(?:inder)?\w*|silinder|head|liner)\s*(?:no\.?|#)\s*0?(\d{1,2})\b/i);if(c)cy.add(+c[1])}}
   return {R,D,cy,P,I}}
 function pptjUnit(x){for(const s of [x.jt,x.t,x.hd,String(x.det||'').slice(0,200)]){const m=String(s||'').match(/\bGEG\s*(?:No\.?|#)?\s*0?(\d{1,2})\b|G\.?\s?3516\s*(?:No\.?|#)\s*0?(\d{1,2})\b/i);if(m)return +(m[1]||m[2])}
   const sn=snAll?snAll(x):[];for(const n in GEG_PPTJ)if(sn.some(s=>String(s).toUpperCase().startsWith(GEG_PPTJ[n])))return +n;return 0}
