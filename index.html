@@ -4477,8 +4477,8 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
 }
 /* PWA: service worker (cache offline + notifikasi di HP). */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='buka-notif'&&!$('#app').classList.contains('hide')){const d=$('#drop');if(d&&d.classList.contains('hide'))$('#bell').click()}})}
-/* Login khusus username: domain apa pun yang diketik dibuang, lalu diganti @pertamina.com (format akun di Supabase). */
-const DOMAIN='@pertamina.com',keEmail=u=>u.split('@')[0]+DOMAIN,keUser=e=>String(e||'').split('@')[0];
+/* Login khusus username: domain apa pun yang diketik dibuang, lalu diganti @gmail.com (format akun di Supabase). Jadi ketik username, @gmail, @yahoo, atau @pertamina.com tetap bisa masuk. */
+const DOMAIN='@gmail.com',keEmail=u=>u.split('@')[0]+DOMAIN,keUser=e=>String(e||'').split('@')[0];
 $('#lf').addEventListener('submit',e=>{
   e.preventDefault();
   const un=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
