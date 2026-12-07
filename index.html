@@ -1197,12 +1197,12 @@ tr.opn td{background:#eef3fd}tr.opn td:first-child{box-shadow:inset 3px 0 0 rgba
     <div class="phr" id="phrLogo" title="PT Pertamina Hulu Rokan — Zona 4"><div class="phr-in"><img src="phr-logo-t.png" alt="Pertamina Hulu Rokan"><span class="phr-shine" aria-hidden="true"></span></div></div>
     <form id="lf" novalidate>
       <div><img class="mlg-phr" src="phr-logo-t.png" alt="Pertamina Hulu Rokan"><h1>Masuk</h1><p class="hint">Silakan masuk dengan akun Anda.</p></div>
-      <label for="em">Email<input id="em" type="email" autocomplete="username" placeholder="nama@email.com"></label>
+      <label for="em">Username<input id="em" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="username"></label>
       <label for="pw">Kata sandi<span class="pwrap"><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="pwt" id="pwt" aria-label="Tampilkan atau sembunyikan kata sandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C3.7 7.9 7.5 5 12 5s8.3 2.9 9.5 7c-1.2 4.1-5 7-9.5 7s-8.3-2.9-9.5-7z"/><circle cx="12" cy="12" r="3"/><path class="pw-x" d="M3 3l18 18"/></svg></button></span></label>
       <div class="row"><label><input type="checkbox" id="rm"> Ingat saya</label><a href="#login" id="lfpw">Lupa kata sandi?</a></div>
       <p class="err" id="er" role="alert"></p>
       <button class="btn lbtn" type="submit"><span>Masuk</span><i class="sp" aria-hidden="true"></i></button>
-      <p class="hint" id="lh">Ini contoh tampilan: isi email dan kata sandi apa saja untuk mencoba.</p>
+      <p class="hint" id="lh">Ini contoh tampilan: isi username dan kata sandi apa saja untuk mencoba.</p>
     </form>
   </div>
 </section>
@@ -4082,7 +4082,7 @@ function usersView(){
   return `<div class="card"><h2>Tambah user</h2>
   <form class="addf" id="uf" autocomplete="off">
     <label>Nama<input name="name" placeholder="Nama lengkap"></label>
-    <label>Email<input name="email" type="email" required placeholder="nama@pertamina.com"></label>
+    <label>Username<input name="email" type="text" required pattern="[^\\s@]+(@[^\\s@]+\\.[^\\s@]+)?" autocapitalize="none" spellcheck="false" placeholder="username (tanpa @pertamina.com)"></label>
     <label>Kata sandi<input name="password" type="password" required minlength="6" placeholder="Min. 6 karakter" autocomplete="new-password"></label>
     <label>Role${roleField('name="role"','Sr. Technician Mechanical Rotary')}</label>
     <label class="row" style="display:flex;gap:8px;align-items:center;justify-content:flex-start;min-height:46px"><input type="checkbox" name="is_admin" style="width:20px;height:20px;min-height:0;flex:none"> Jadikan admin</label>
@@ -4096,7 +4096,7 @@ function usersView(){
 $('#pg').addEventListener('submit',e=>{
   if(e.target.id!=='uf')return;e.preventDefault();e.stopPropagation();const f=e.target;
   if(!f.checkValidity()){f.reportValidity();return}
-  umDo({action:'create',name:f.name.value.trim(),email:f.email.value.trim(),password:f.password.value,role:roleVal(f.role),is_admin:f.is_admin.checked},`User ${f.email.value.trim()} berhasil ditambahkan.`);
+  const uem=keEmail(f.email.value.trim().toLowerCase());umDo({action:'create',name:f.name.value.trim(),email:uem,password:f.password.value,role:roleVal(f.role),is_admin:f.is_admin.checked},`User ${uem} berhasil ditambahkan.`);
 },true);
 $('#pg').addEventListener('click',e=>{
   if(cur!=='users')return;const t=e.target.closest('button');if(!t)return;const q=a=>document.querySelector(a);
@@ -4174,7 +4174,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
 /* PWA: tab bawah, menu samping, tombol pasang aplikasi (hanya tampil di layar HP) */
 {
   const app=$('#app'),openNav=v=>app.classList.toggle('mnav',v);
-  {const mq=matchMedia('(max-width:860px)'),ph=()=>{$('#em').placeholder=mq.matches?'Email':'nama@email.com';$('#pw').placeholder=mq.matches?'Kata sandi':'••••••••'};ph();mq.addEventListener&&mq.addEventListener('change',ph)}
+  {const mq=matchMedia('(max-width:860px)'),ph=()=>{$('#em').placeholder=mq.matches?'Username':'username';$('#pw').placeholder=mq.matches?'Kata sandi':'••••••••'};ph();mq.addEventListener&&mq.addEventListener('change',ph)}
   $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;openNav(false);if(location.hash.slice(1)===t)show(t,true);else location.hash=t;scrollTo(0,0)});
   $('#mscrim').addEventListener('click',()=>openNav(false));
   $('#mMenu').addEventListener('click',e=>{e.stopPropagation();openNav(!app.classList.contains('mnav'))});
@@ -4477,15 +4477,18 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
 }
 /* PWA: service worker (cache offline + notifikasi di HP). */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='buka-notif'&&!$('#app').classList.contains('hide')){const d=$('#drop');if(d&&d.classList.contains('hide'))$('#bell').click()}})}
+/* Login pakai username: otomatis ditambah @pertamina.com (kalau diisi email lengkap tetap dipakai apa adanya). */
+const DOMAIN='@pertamina.com',keEmail=u=>u.includes('@')?u:u+DOMAIN;
 $('#lf').addEventListener('submit',e=>{
   e.preventDefault();
-  const em=$('#em').value.trim(),pw=$('#pw').value;
-  if(!/^\S+@\S+\.\S+$/.test(em)){$('#er').textContent='Masukkan email yang benar.';return}
+  const un=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
+  if(!un||/\s/.test(un)){$('#er').textContent='Masukkan username yang benar.';return}
+  const em=keEmail(un);
   if(pw.length<4){$('#er').textContent='Kata sandi minimal 4 karakter.';return}
   $('#er').textContent='';
   const name=em.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
   const role='Sr. Technician Mechanical Rotary';
-  if(SB){const btn=$('#lf button[type=submit]');btn.disabled=true;SB.auth.signInWithPassword({email:em,password:pw}).then(({data,error})=>{btn.disabled=false;if(error){$('#er').textContent='Email atau kata sandi salah.';return}sbProfile(data.user).then(p=>enter(p.name,p.role,p.admin))});return}
+  if(SB){const btn=$('#lf button[type=submit]');btn.disabled=true;SB.auth.signInWithPassword({email:em,password:pw}).then(({data,error})=>{btn.disabled=false;if(error){$('#er').textContent='Username atau kata sandi salah.';return}sbProfile(data.user).then(p=>enter(p.name,p.role,p.admin))});return}
   try{if($('#rm').checked)localStorage.setItem('rcram',JSON.stringify({name,role}))}catch(_){}
   enter(name,role);
 });
@@ -4582,7 +4585,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.nwrap'))drop.classL
   const ph=document.getElementById('phrLogo');if(ph){ph.addEventListener('mousemove',e=>{const r=ph.getBoundingClientRect();ph.style.transform=`perspective(700px) rotateX(${((e.clientY-r.top-r.height/2)/(r.height/2))*-8}deg) rotateY(${((e.clientX-r.left-r.width/2)/(r.width/2))*10}deg) scale(1.05)`});ph.addEventListener('mouseleave',()=>ph.style.transform='')}
   const pt=document.getElementById('pwt'),pw=document.getElementById('pw');
   pt.addEventListener('click',()=>{const s=pw.type==='password';pw.type=s?'text':'password';pt.classList.toggle('on',s);pw.focus()});
-  document.getElementById('lfpw').addEventListener('click',e=>{e.preventDefault();const v=document.getElementById('em').value.trim(),er=document.getElementById('er');er.style.color='#1D54B8';er.textContent=v?`Untuk reset kata sandi ${v}, silakan hubungi admin RAM Rotary.`:'Masukkan email Anda terlebih dahulu, atau hubungi admin RAM Rotary untuk reset kata sandi.'});
+  document.getElementById('lfpw').addEventListener('click',e=>{e.preventDefault();const v=document.getElementById('em').value.trim(),er=document.getElementById('er');er.style.color='#1D54B8';er.textContent=v?`Untuk reset kata sandi ${v}, silakan hubungi admin RAM Rotary.`:'Masukkan username Anda terlebih dahulu, atau hubungi admin RAM Rotary untuk reset kata sandi.'});
   document.getElementById('lf').addEventListener('submit',()=>{document.getElementById('er').style.color=''},true);
 })();
 
