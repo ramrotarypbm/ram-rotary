@@ -4074,15 +4074,15 @@ function usersView(){
   const rows=UM.list.map(u=>{const self=u.id===UM.me,id=esc(u.id);
     let act=`<button class="btn" data-usave="${id}"${dis}>Simpan</button> <button class="btn lite" data-upw="${id}"${dis}>Ganti sandi</button>${self?'':` <button class="btn lite" data-udel="${id}"${dis} style="color:#c0392b">Hapus</button>`}`;
     if(UM.pw===u.id)act=`<input type="password" data-upwv="${id}" placeholder="Sandi baru (min 6)" style="max-width:180px" autocomplete="new-password"> <button class="btn" data-upwok="${id}"${dis}>Simpan sandi</button> <button class="btn lite" data-ucancel="1">Batal</button>`;
-    if(UM.del===u.id)act=`<b>Hapus ${esc(u.email)}?</b> <button class="btn" data-udelok="${id}" style="background:#c0392b"${dis}>Ya, hapus</button> <button class="btn lite" data-ucancel="1">Batal</button>`;
-    return `<tr data-uid="${id}"><td><input data-un="${id}" value="${esc(u.name||'')}" aria-label="Nama" style="min-width:170px"></td><td>${esc(u.email||'')}${self?' <span class="pill">kamu</span>':''}</td>
+    if(UM.del===u.id)act=`<b>Hapus ${esc(keUser(u.email))}?</b> <button class="btn" data-udelok="${id}" style="background:#c0392b"${dis}>Ya, hapus</button> <button class="btn lite" data-ucancel="1">Batal</button>`;
+    return `<tr data-uid="${id}"><td><input data-un="${id}" value="${esc(u.name||'')}" aria-label="Nama" style="min-width:170px"></td><td>${esc(keUser(u.email))}${self?' <span class="pill">kamu</span>':''}</td>
     <td>${roleField(`data-ur="${id}"`,u.role)}</td>
     <td><label class="row" style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="ck" data-ua="${id}"${u.is_admin?' checked':''}${self?' disabled title="Tidak bisa mencabut admin dari akun sendiri"':''}></label></td>
     <td>${esc(fmtTS(u.last_sign_in_at))}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${act}</div></td></tr>`}).join('');
   return `<div class="card"><h2>Tambah user</h2>
   <form class="addf" id="uf" autocomplete="off">
     <label>Nama<input name="name" placeholder="Nama lengkap"></label>
-    <label>Username<input name="email" type="text" required pattern="[^\\s@]+(@[^\\s@]+\\.[^\\s@]+)?" autocapitalize="none" spellcheck="false" placeholder="username (tanpa @pertamina.com)"></label>
+    <label>Username<input name="email" type="text" required pattern="[^\\s@]+" title="Username saja, tanpa @ dan spasi" autocapitalize="none" spellcheck="false" placeholder="username"></label>
     <label>Kata sandi<input name="password" type="password" required minlength="6" placeholder="Min. 6 karakter" autocomplete="new-password"></label>
     <label>Role${roleField('name="role"','Sr. Technician Mechanical Rotary')}</label>
     <label class="row" style="display:flex;gap:8px;align-items:center;justify-content:flex-start;min-height:46px"><input type="checkbox" name="is_admin" style="width:20px;height:20px;min-height:0;flex:none"> Jadikan admin</label>
@@ -4091,12 +4091,12 @@ function usersView(){
   ${UM.msg?`<p class="flash" role="status">${esc(UM.msg)}</p>`:''}${UM.err?`<p class="err" role="alert">${esc(UM.err)}</p>`:''}
   <h2 style="margin-top:18px">Daftar user (${UM.list.length})</h2>
   <p class="hint">Ubah nama, role, atau hak admin, lalu klik Simpan pada baris itu. Admin bisa membuka halaman ini untuk mengelola user.</p>
-  <div class="scroll"><table class="stack um"><thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Admin</th><th>Terakhir masuk</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  <div class="scroll"><table class="stack um"><thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Admin</th><th>Terakhir masuk</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 $('#pg').addEventListener('submit',e=>{
   if(e.target.id!=='uf')return;e.preventDefault();e.stopPropagation();const f=e.target;
   if(!f.checkValidity()){f.reportValidity();return}
-  const uem=keEmail(f.email.value.trim().toLowerCase());umDo({action:'create',name:f.name.value.trim(),email:uem,password:f.password.value,role:roleVal(f.role),is_admin:f.is_admin.checked},`User ${uem} berhasil ditambahkan.`);
+  const uem=keEmail(f.email.value.trim().toLowerCase());umDo({action:'create',name:f.name.value.trim(),email:uem,password:f.password.value,role:roleVal(f.role),is_admin:f.is_admin.checked},`User ${keUser(uem)} berhasil ditambahkan.`);
 },true);
 $('#pg').addEventListener('click',e=>{
   if(cur!=='users')return;const t=e.target.closest('button');if(!t)return;const q=a=>document.querySelector(a);
@@ -4120,7 +4120,7 @@ function profView(){
   <form class="addf" id="pff" style="grid-template-columns:minmax(0,1fr)${PF.src?';display:none':''}">
     <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="pfav" style="${av?`background-image:url('${av}');color:transparent`:''}">${esc(String(user.name||'?')[0].toUpperCase())}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lite" type="button" data-pfpick="1" style="width:auto">Ganti foto</button><input type="file" id="pfimg" accept="image/*" class="hide">${av?'<button class="btn lite" type="button" data-pfnoav="1" style="width:auto">Hapus foto</button>':''}</div></div>
-    <label>Email<input value="${esc(MYEMAIL)}" disabled></label>
+    <label>Username<input value="${esc(keUser(MYEMAIL))}" disabled></label>
     <label>Nama tampilan<input name="n" value="${esc(user.name||'')}" required minlength="2" maxlength="60"></label>
     <label>Role<input value="${esc(user.role||'')}" disabled></label>
     <button class="btn" type="submit" style="width:auto"${PF.busy?' disabled':''}>${PF.busy?'Menyimpan…':'Simpan profil'}</button></form></div>
@@ -4367,7 +4367,7 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
       <button type="button" class="mx-bigav" data-pfpick="1" aria-label="Ganti foto profil"${av?` style="background-image:url('${esc(av)}')"`:''}>${av?'':esc(nm[0].toUpperCase())}<span class="mx-cam">${CAM}</span></button>
       <input type="file" id="pfimg" accept="image/*" hidden>
       <label class="mx-nm"><input name="n" value="${esc(nm)}" required minlength="2" maxlength="60" aria-label="Nama tampilan" enterkeyhint="done"><span>${PEN}</span></label>
-      <small>${esc(user&&user.role||'')}</small>${MYEMAIL?`<small class="mx-em">${esc(MYEMAIL)}</small>`:''}
+      <small>${esc(user&&user.role||'')}</small>${MYEMAIL?`<small class="mx-em">${esc(keUser(MYEMAIL))}</small>`:''}
       ${av?'<button type="button" class="mx-lnk" data-pfnoav="1">Hapus foto</button>':''}
       ${MX.pw?'':PF.busy?'<p class="mx-msg">Menyimpan…</p>':PF.err?`<p class="mx-msg err" role="alert">${esc(PF.err)}</p>`:PF.msg?`<p class="mx-msg ok">${esc(PF.msg)}</p>`:''}</form>
       <div class="mx-sect"><h3>Keamanan</h3></div><div class="mx-grp">${row('#0f172a',KEY,'Ubah kata sandi',IC.chev,'data-mxpw="1"')}</div>
@@ -4477,8 +4477,8 @@ addEventListener('hashchange',()=>{if(!$('#app').classList.contains('hide'))show
 }
 /* PWA: service worker (cache offline + notifikasi di HP). */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='buka-notif'&&!$('#app').classList.contains('hide')){const d=$('#drop');if(d&&d.classList.contains('hide'))$('#bell').click()}})}
-/* Login pakai username: otomatis ditambah @pertamina.com (kalau diisi email lengkap tetap dipakai apa adanya). */
-const DOMAIN='@pertamina.com',keEmail=u=>u.includes('@')?u:u+DOMAIN;
+/* Login khusus username: domain apa pun yang diketik dibuang, lalu diganti @pertamina.com (format akun di Supabase). */
+const DOMAIN='@pertamina.com',keEmail=u=>u.split('@')[0]+DOMAIN,keUser=e=>String(e||'').split('@')[0];
 $('#lf').addEventListener('submit',e=>{
   e.preventDefault();
   const un=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
