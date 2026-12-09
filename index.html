@@ -3510,11 +3510,12 @@ function snAlMap(){const o=(typeof EDITS!=='undefined'&&EDITS||{})['sn:alias'];i
 function snDisp(s){if(!s)return s;const m=snAlMap();if(!m.size)return s;const v=m.get(snKey0(s))||m.get(snKey0(s).replace(/([A-Z])0+(\d)/g,'$1$2'));return v||s}
 const snKey=s=>snKey0(snDisp(s));
 let EQIX=null;
-function eqBySN(sn){if(!EQ)return -1;if(!EQIX){EQIX=new Map();EQ.forEach((u,i)=>{const k=snKey(u.sn);if(k&&u.sn!=='-'&&!EQIX.has(k))EQIX.set(k,i)})}const k=snKey(sn);return k&&EQIX.has(k)?EQIX.get(k):-1}
+const snZ=k=>String(k||'').replace(/^0+/,'')||k; /* 07Y03760 = 7Y03760: nol di depan SN diabaikan */
+function eqBySN(sn){if(!EQ)return -1;if(!EQIX){EQIX=new Map();EQ.forEach((u,i)=>{const k=snKey(u.sn);if(k&&u.sn!=='-'&&!EQIX.has(k))EQIX.set(k,i)});EQ.forEach((u,i)=>{const k=snZ(snKey(u.sn));if(k&&k.length>=4&&u.sn!=='-'&&!EQIX.has(k))EQIX.set(k,i)})}const k=snKey(sn);if(!k)return -1;if(EQIX.has(k))return EQIX.get(k);const z=snZ(k);return z.length>=4&&EQIX.has(z)?EQIX.get(z):-1}
 let HB=null,HBsrc=null;
 function snLink(sn){return eqBySN(sn)>=0?`<a href="#equip" data-eqsn="${esc(sn)}" title="Lihat data equipment">SN ${esc(sn)}</a>`:'SN '+esc(sn)}
-function histBy(){if(HB&&HBsrc===DR)return HB;HB=new Map();HBsrc=DR;if(DR)DR.forEach(x=>{const ks=new Set(snAll(x).map(snKey).filter(Boolean));ks.forEach(k=>{if(!HB.has(k))HB.set(k,[]);HB.get(k).push(x)})});return HB}
-const histOf=u=>{const k=snKey(u.sn);return k&&u.sn!=='-'?(histBy().get(k)||[]).slice().sort((a,b)=>a.d<b.d?1:-1):[]};
+function histBy(){if(HB&&HBsrc===DR)return HB;HB=new Map();HBsrc=DR;if(DR)DR.forEach(x=>{const ks=new Set(snAll(x).map(v=>snZ(snKey(v))).filter(Boolean));ks.forEach(k=>{if(!HB.has(k))HB.set(k,[]);HB.get(k).push(x)})});return HB}
+const histOf=u=>{const k=snZ(snKey(u.sn));return k&&u.sn!=='-'?(histBy().get(k)||[]).slice().sort((a,b)=>a.d<b.d?1:-1):[]};
 const EQC={b:'BPU',e:'Engine',p:'Pompa'};
 let eqLoading=false;
 function loadEQ(){
